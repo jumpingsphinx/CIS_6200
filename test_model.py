@@ -91,6 +91,21 @@ def test_cached_generate_matches_uncached():
     assert same > 0.999
 
 
+def test_chunked_generate_matches_unchunked():
+    """With sampling replaced by argmax, generation is deterministic, so chunking (rows
+    written back to the right place, caches kept per chunk) cannot change the output."""
+    from unittest import mock
+    torch.manual_seed(6)
+    m = Policy().eval()
+    pool = make_pool(TaskConfig(H=8), 40, np.random.default_rng(7))
+    greedy = lambda p, n, generator=None: p.argmax(-1, keepdim=True)
+    with mock.patch("model.torch.multinomial", greedy):
+        ta, a = generate(m, pool.offers, pool.hints, 8, chunk=10_000)
+        tb, b = generate(m, pool.offers, pool.hints, 8, chunk=7)
+    assert np.array_equal(a, b) and torch.equal(ta, tb)
+    assert len(np.unique(a)) > 1  # not a degenerate constant output
+
+
 def test_size():
     n = n_params(Policy())
     print(f"params: {n / 1e6:.2f}M")
@@ -102,5 +117,6 @@ if __name__ == "__main__":
     test_encoding_and_teacher_kinds()
     test_kv_cache_matches_full_forward()
     test_cached_generate_matches_uncached()
+    test_chunked_generate_matches_unchunked()
     test_size()
     print("PASS")

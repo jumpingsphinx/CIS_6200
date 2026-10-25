@@ -117,6 +117,7 @@ def signature(H, ckpt, iters, seeds, out):
         meta = {"blind_err": grpo.base_blind_error(policy, tcfg), "iters": iters}
         json.dump(meta, open(meta_path, "w"))
         del policy
+        torch.cuda.empty_cache()
     err = meta["blind_err"]
     log(f"H={H}: blind_spot aggregate error on base rollouts {err:.4f}; {iters} iterations per run")
     conds = []
@@ -133,6 +134,7 @@ def signature(H, ckpt, iters, seeds, out):
             t0 = time.time()
             hist, _ = grpo.run(replace(cfg, seed=s), verbose=False)
             np.savez(path, **hist)
+            torch.cuda.empty_cache()
             log(f"H={H} s{s} {credit:9s} {name:20s} success peak {hist['success'].max():.3f}"
                 f" final {hist['success'][-5:].mean():.3f}  pi(other|switch) {hist['pi_other_switch'][-1]:.3f}"
                 f"  ({(time.time() - t0) / 60:.1f} min)")
@@ -154,11 +156,17 @@ def main():
     ap.add_argument("--H", type=int, nargs="+", default=[16, 32])
     ap.add_argument("--seeds", type=int, default=3)
     args = ap.parse_args()
+    if torch.cuda.is_available():
+        # Windows drivers fall back to system RAM instead of raising OOM, and a run whose
+        # tensors land there is >2x slower. Capping the allocator makes it free its cache
+        # and retry inside VRAM instead (runs need <2 GB; H=32 peak measured 1.7 GB).
+        torch.cuda.set_per_process_memory_fraction(0.85)
     with keep_awake():
         for H in args.H:
             out = f"results/tf_H{H}"
             os.makedirs(out, exist_ok=True)
             ckpt = ensure_base(H)
+            torch.cuda.empty_cache()
             if ckpt is not None:
                 signature(H, ckpt, size_budget(H, ckpt, out), args.seeds, out)
     log("pipeline done")

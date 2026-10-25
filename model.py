@@ -92,23 +92,26 @@ class Policy(nn.Module):
 
 
 @torch.no_grad()
-def generate(policy, offers, hints, G, gen=None):
+def generate(policy, offers, hints, G, gen=None, chunk=1024):
     """Sample G rollouts per prompt. offers [B, H, 2], hints [B, H] (numpy).
     Returns tokens [B*G, 1+4H] (torch, on the policy's device) and arrangements
     [B, G, H] (numpy). KV-cached: each step feeds only the tokens since the last action
-    (previous ARR, then this step's offers and hint)."""
+    (previous ARR, then this step's offers and hint). Rollouts are generated `chunk` at a
+    time: the cache for 8000 rollouts at H=32 is ~6 GB, more than the GPU has."""
     from teacher import act_pos, encode
     B, H = hints.shape
     dev = next(policy.parameters()).device
     tok = torch.tensor(encode(offers, hints), device=dev).repeat_interleave(G, 0)
     pos = act_pos(H)
-    past, start = None, 0
-    for t in range(H):
-        logits, past = policy.forward_cached(tok[:, start:pos[t] + 1], past)
-        logits = logits[:, -1, ARR:ARR + S]
-        a = torch.multinomial(torch.softmax(logits.float(), -1), 1, generator=gen)[:, 0]
-        tok[:, pos[t] + 1] = ARR + a
-        start = pos[t] + 1
+    for lo in range(0, tok.shape[0], chunk):
+        rows = tok[lo:lo + chunk]
+        past, start = None, 0
+        for t in range(H):
+            logits, past = policy.forward_cached(rows[:, start:pos[t] + 1], past)
+            logits = logits[:, -1, ARR:ARR + S]
+            a = torch.multinomial(torch.softmax(logits.float(), -1), 1, generator=gen)[:, 0]
+            rows[:, pos[t] + 1] = ARR + a
+            start = pos[t] + 1
     arrs = (tok[:, pos + 1] - ARR).view(B, G, H).cpu().numpy()
     return tok, arrs
 
