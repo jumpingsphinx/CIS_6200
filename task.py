@@ -1,0 +1,159 @@
+"""Toy state-tracking task + exact Bayes verifier (forward filter).
+
+NOTE: reconstructed from the handoff spec because the original validated task.py was
+not attached. If your original differs (swap scheme, defaults), swap it in and keep
+the interface below: sample_episode / forward_filter(_batch) / apply_actions / CAYLEY.
+
+World: 4 items in a permutation (S = 24 arrangements). At each step t = 0..H-1 the
+environment offers two position-swaps that share exactly one position (so they do
+NOT commute). A hidden 2-state Markov mode m_t picks which offered swap is applied to
+the true arrangement. A hint h_t reports m_t, flipped w.p. eps_hint. The offers and
+hints are observed; modes and arrangements are hidden.
+
+Offers are resampled per step: with one fixed pair of overlapping swaps only the 6
+arrangements of S_3 are reachable, while per-step offers reach all 24.
+
+Arrangements are indices into PERMS; a_t is the arrangement AFTER step t's swap,
+starting from INIT (identity) before step 0.
+"""
+import itertools
+from dataclasses import dataclass
+
+import numpy as np
+
+N_ITEMS = 4
+PERMS = list(itertools.permutations(range(N_ITEMS)))
+PERM_INDEX = {p: i for i, p in enumerate(PERMS)}
+S = len(PERMS)
+INIT = PERM_INDEX[tuple(range(N_ITEMS))]
+
+TRANSPOSITIONS = list(itertools.combinations(range(N_ITEMS), 2))  # 6 position swaps
+
+
+def _swap(p, ij):
+    i, j = ij
+    q = list(p)
+    q[i], q[j] = q[j], q[i]
+    return tuple(q)
+
+
+# SWAP_TABLE[s, k]: arrangement s after swapping the positions in TRANSPOSITIONS[k].
+SWAP_TABLE = np.array([[PERM_INDEX[_swap(p, ij)] for ij in TRANSPOSITIONS] for p in PERMS])
+
+# Unordered pairs of transpositions sharing exactly one position (12 of them).
+OFFER_PAIRS = [(a, b) for a, b in itertools.combinations(range(len(TRANSPOSITIONS)), 2)
+               if len(set(TRANSPOSITIONS[a]) & set(TRANSPOSITIONS[b])) == 1]
+
+
+def _cycles(p):
+    seen, c = set(), 0
+    for i in range(len(p)):
+        if i not in seen:
+            c += 1
+            while i not in seen:
+                seen.add(i)
+                i = p[i]
+    return c
+
+
+def _cayley(p, q):
+    # Minimum number of transpositions turning p into q: n - #cycles(p^-1 q).
+    pinv = np.argsort(p)
+    return N_ITEMS - _cycles(tuple(pinv[list(q)]))
+
+
+CAYLEY = np.array([[_cayley(p, q) for q in PERMS] for p in PERMS])
+
+
+@dataclass
+class TaskConfig:
+    H: int = 8
+    p_stay: float = 0.85
+    eps_hint: float = 0.05
+
+
+@dataclass
+class Episode:
+    offers: np.ndarray  # [H, 2] transposition ids; offers[t, m] is the swap mode m applies
+    modes: np.ndarray   # [H] hidden mode m_t
+    hints: np.ndarray   # [H] observed hint h_t
+    states: np.ndarray  # [H] true arrangement a_t after step t
+
+
+def sample_episode(cfg: TaskConfig, rng) -> Episode:
+    H = cfg.H
+    pairs = np.array(OFFER_PAIRS)[rng.integers(len(OFFER_PAIRS), size=H)]
+    flip_order = rng.random(H) < 0.5
+    offers = np.where(flip_order[:, None], pairs[:, ::-1], pairs)
+    modes = np.empty(H, dtype=int)
+    modes[0] = rng.integers(2)
+    for t in range(1, H):
+        modes[t] = modes[t - 1] if rng.random() < cfg.p_stay else 1 - modes[t - 1]
+    hints = np.where(rng.random(H) < cfg.eps_hint, 1 - modes, modes)
+    states = apply_actions(offers, modes)
+    return Episode(offers, modes, hints, states)
+
+
+def apply_actions(offers, actions, init=INIT):
+    """Arrangements produced by a sequence of actions; works batched over leading dims.
+
+    offers [..., H, 2], actions [..., H] with 0/1 = apply offered swap 0/1, 2 = no-op.
+    Returns [..., H] arrangement indices.
+    """
+    actions = np.asarray(actions)
+    cur = np.full(actions.shape[:-1], init, dtype=int)
+    out = np.empty(actions.shape, dtype=int)
+    for t in range(actions.shape[-1]):
+        a = actions[..., t]
+        k = np.take_along_axis(offers[..., t, :], np.minimum(a, 1)[..., None], -1)[..., 0]
+        cur = np.where(a == 2, cur, SWAP_TABLE[cur, k])
+        out[..., t] = cur
+    return out
+
+
+def _transition(cfg):
+    p = cfg.p_stay
+    return np.array([[p, 1 - p], [1 - p, p]])
+
+
+def _hint_lik(cfg, h):
+    # [..., 2]: P(h | m) for m = 0, 1.
+    e = cfg.eps_hint
+    return np.where(np.arange(2) == np.asarray(h)[..., None], 1 - e, e)
+
+
+def forward_filter(offers, hints, cfg: TaskConfig):
+    """Exact FILTERING posterior (hints up to t only), single episode.
+
+    Returns post_m [H, 2] = P(m_t | h_{0:t}) and post_a [H, S] = P(a_t | h_{0:t}).
+    Recursion over the joint (m_t, a_t): 48 states.
+    """
+    pm, pa = forward_filter_batch(offers[None], hints[None], cfg)
+    return pm[0], pa[0]
+
+
+def forward_filter_batch(offers, hints, cfg: TaskConfig):
+    """forward_filter vectorized over episodes: offers [N, H, 2], hints [N, H]."""
+    N, H = hints.shape
+    T = _transition(cfg)
+    lik = _hint_lik(cfg, hints)  # [N, H, 2]
+    post_m = np.empty((N, H, 2))
+    post_a = np.empty((N, H, S))
+    n = np.arange(N)[:, None]
+    # prior over (m_{-1}, a_{-1}) collapsed: a_{-1} = INIT, P(m_0) uniform.
+    joint = np.zeros((N, 2, S))
+    for t in range(H):
+        if t == 0:
+            mix = np.zeros((N, 2, S))
+            mix[:, :, INIT] = 0.5
+        else:
+            mix = np.einsum('ij,nis->njs', T, joint)  # predicted mode, pre-swap arrangement
+        pred = np.empty_like(mix)
+        for m in range(2):
+            # swaps are involutions: P(a_t = s') = mix[SWAP(s', k)]
+            pred[:, m, :] = mix[n, m, SWAP_TABLE[:, offers[:, t, m]].T]
+        joint = pred * lik[:, t, :, None]
+        joint /= joint.sum(axis=(1, 2), keepdims=True)
+        post_m[:, t] = joint.sum(2)
+        post_a[:, t] = joint.sum(1)
+    return post_m, post_a

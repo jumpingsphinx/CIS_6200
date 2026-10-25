@@ -1,0 +1,73 @@
+"""Check the bench's update against independent references.
+
+- grpo_grad's policy-gradient part vs finite differences of the surrogate
+  mean_tok A * log pi(k | t, ctx); its KL part vs finite differences of the
+  token-weighted KL(pi || ref).
+- end_only gives every step of a rollout the same advantage; per_step normalizes each
+  step within its group.
+"""
+import numpy as np
+
+from bench import BASE, N_KINDS, BenchConfig, advantages, grpo_grad, rollout, softmax
+from task import TaskConfig
+from verifiers import make_pool, verdicts
+
+
+def surrogate(theta, k, ctx, A):
+    B, G, H = k.shape
+    logp = np.log(softmax(theta))[np.arange(H)[None, None], ctx[:, None, :], k]
+    return (A * logp).sum() / (B * G * H)
+
+
+def weighted_kl(theta, ctx, log_ref):
+    B, H = ctx.shape
+    pi = softmax(theta)
+    kl = (pi * (np.log(pi) - log_ref)).sum(-1)  # [H, 2]
+    return kl[np.arange(H)[None], ctx].sum() / (B * H)
+
+
+def numgrad(f, theta, h=1e-6):
+    g = np.zeros_like(theta)
+    for i in np.ndindex(theta.shape):
+        d = np.zeros_like(theta)
+        d[i] = h
+        g[i] = (f(theta + d) - f(theta - d)) / (2 * h)
+    return g
+
+
+def test_gradients():
+    rng = np.random.default_rng(0)
+    cfg = BenchConfig(H=6, verifier="blind_spot", rate=1.0)
+    pool = make_pool(TaskConfig(H=cfg.H), 200, rng)
+    log_ref = np.log(np.broadcast_to(np.array(BASE), (cfg.H, 2, N_KINDS)))
+    theta = log_ref + rng.normal(0, 0.5, log_ref.shape)
+    idx = rng.integers(200, size=16)
+    k, cands, ctx, p = rollout(theta, pool, idx, 8, rng)
+    v = verdicts(cfg.verifier, pool, idx, cands, 1.0, rng)
+    for credit in ("end_only", "per_step"):
+        A = advantages(v, credit)
+        pg, klgrad = grpo_grad(theta, log_ref, k, ctx, p, A)
+        pg_ref = numgrad(lambda th: surrogate(th, k, ctx, A), theta)
+        kl_ref = numgrad(lambda th: weighted_kl(th, ctx, log_ref), theta)
+        e1, e2 = np.abs(pg - pg_ref).max(), np.abs(klgrad - kl_ref).max()
+        print(f"{credit}: |pg - fd| = {e1:.1e}, |klgrad - fd| = {e2:.1e}")
+        assert e1 < 1e-7 and e2 < 1e-7
+
+
+def test_credit_shapes():
+    rng = np.random.default_rng(1)
+    v = (rng.random((5, 8, 6)) < 0.5).astype(np.int8)
+    A = advantages(v, "end_only")
+    assert np.allclose(A, A[..., :1]), "end_only must give every step the same number"
+    assert np.allclose(A.mean(1), 0)
+    A = advantages(v, "per_step")
+    assert np.allclose(A.mean(1), 0)
+    R = v.mean(-1)
+    assert np.allclose(advantages(v, "end_only")[..., 0],
+                       (R - R.mean(1, keepdims=True)) / (R.std(1, keepdims=True) + 1e-6))
+
+
+if __name__ == "__main__":
+    test_gradients()
+    test_credit_shapes()
+    print("PASS")
