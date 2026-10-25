@@ -19,7 +19,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from task import INIT, SWAP_TABLE, TaskConfig, forward_filter_batch, sample_episode
+from task import INIT, SWAP_TABLE, TaskConfig, forward_filter_batch, prev_arrangement, sample_episode
 
 VERIFIERS = ("bayes", "random_flip", "blind_spot")
 KINDS = ("correct", "wrong_mode", "stale", "other")
@@ -32,6 +32,7 @@ class EpisodePool:
     offers: np.ndarray   # [N, H, 2]
     modes: np.ndarray    # [N, H]
     hints: np.ndarray    # [N, H]
+    reveal: np.ndarray   # [N, H] revealed a_{t-1} at reveal steps, else -1
     states: np.ndarray   # [N, H] true a_t
     post_m: np.ndarray   # [N, H, 2]
     post_a: np.ndarray   # [N, H, S]
@@ -47,16 +48,17 @@ def make_pool(cfg: TaskConfig, n: int, rng) -> EpisodePool:
     offers = np.stack([e.offers for e in eps])
     hints = np.stack([e.hints for e in eps])
     states = np.stack([e.states for e in eps])
-    post_m, post_a = forward_filter_batch(offers, hints, cfg)
+    reveal = np.stack([e.reveal for e in eps])
+    post_m, post_a = forward_filter_batch(offers, hints, cfg, reveal)
     map_m = post_m.argmax(-1)
     map_a = post_a.argmax(-1)
     switch = np.zeros_like(map_m, dtype=bool)
     switch[:, 1:] = map_m[:, 1:] != map_m[:, :-1]
-    prev_map = np.concatenate([np.full((n, 1), INIT), map_a[:, :-1]], axis=1)
+    prev_map = prev_arrangement(map_a, reveal)
     prev_mode = np.concatenate([map_m[:, :1], map_m[:, :-1]], axis=1)
     lag_swap = np.take_along_axis(offers, prev_mode[..., None], -1)[..., 0]
     blind = SWAP_TABLE[prev_map, lag_swap]
-    return EpisodePool(cfg, offers, np.stack([e.modes for e in eps]), hints, states,
+    return EpisodePool(cfg, offers, np.stack([e.modes for e in eps]), hints, reveal, states,
                        post_m, post_a, map_m, map_a, switch, blind,
                        margin_profile(post_a, states))
 

@@ -3,13 +3,14 @@
   python task_properties.py
 
 Per task: whether the filter's mode call needs the hint history (or is just the latest
-hint), the success of always following the filter (the ceiling) by H, and accidental
+hint), success of always following the filter's mode call and of outputting the filter's
+MAP arrangement (Bayes-optimal) by H, the true margin at switch / stable steps, and accidental
 recovery: of teacher rollouts that leave the true arrangement, how many match it again later.
 Off track is supposed to be permanent in the no-recovery case of the theory.
 """
 import numpy as np
 
-from task import TASKS, task_config
+from task import SWAP_TABLE, TASKS, apply_actions, prev_arrangement, task_config
 from teacher import teacher_rollouts
 from verifiers import make_pool
 
@@ -17,11 +18,21 @@ from verifiers import make_pool
 def properties(task, rng):
     p16 = make_pool(task_config(task, 16), 4000, rng)
     out = {"mode call = latest hint": np.mean(p16.map_m == p16.hints)}
+    # true margin on track: P(truth) - P(the other swap applied to the true previous arrangement)
+    x, m = p16.states, p16.modes
+    prev = prev_arrangement(x, p16.reveal)
+    other = SWAP_TABLE[prev, np.take_along_axis(p16.offers, (1 - m)[..., None], -1)[..., 0]]
+    pa = p16.post_a
+    marg = (np.take_along_axis(pa, x[..., None], -1) - np.take_along_axis(pa, other[..., None], -1))[..., 0][:, 1:]
+    tsw = m[:, 1:] != m[:, :-1]
+    out["margin at true switches"] = marg[tsw].mean()
+    out["margin at true switches < 0"] = (marg[tsw] < 0).mean()
+    out["margin at stable steps"] = marg[~tsw].mean()
     for H in (4, 8, 16, 32, 64):
         p = make_pool(task_config(task, H), 2000, rng)
-        from task import apply_actions
-        c = apply_actions(p.offers, p.map_m)
-        out[f"ceiling H={H}"] = np.mean(c[:, -1] == p.states[:, -1])
+        c = apply_actions(p.offers, p.map_m, resync=p.reveal)
+        out[f"always-follow success H={H}"] = np.mean(c[:, -1] == p.states[:, -1])
+        out[f"filter MAP success H={H}"] = np.mean(p.map_a[:, -1] == p.states[:, -1])
     cands, _ = teacher_rollouts(p16, np.arange(4000), rng, G=4)
     on = cands == p16.states[:, None]
     left = (~on).cumsum(-1) > 0                       # has been off track at some step <= t

@@ -47,10 +47,12 @@ def bench_curves(results, out, metrics=("success", "step_acc", "pi_other_switch"
     print(f"wrote {out}.png")
 
 
-def success_vs_H(table, Hs, out, ceiling=None):
+def success_vs_H(table, Hs, out, refs=None, ceiling=None):
     """table: {(credit, condition, H): final success per seed}. Two rows: absolute
-    success (with the reachable ceiling, if given) and success relative to the bayes
-    verifier at the same H and credit."""
+    success (with reference curves {label: values}, if given) and success relative to the
+    bayes verifier at the same H and credit. `ceiling` is the old single-curve form."""
+    if ceiling is not None:
+        refs = {"always follow filter": ceiling}
     credits = sorted({c for c, _, _ in table}, key=["end_only", "per_step"].index)
     names = list(dict.fromkeys(n for _, n, _ in table))
     fig, axes = plt.subplots(2, len(credits), figsize=(5.5 * len(credits), 6.4), sharex=True,
@@ -67,9 +69,9 @@ def success_vs_H(table, Hs, out, ceiling=None):
                 ax.plot(Hs, val, color=color, ls=ls, marker="o", label=name)
                 ax.fill_between(Hs, lo, hi, color=color, alpha=0.1, lw=0)
             flat[f"{credit}|{name}"] = y
-        if ceiling is not None:
-            axes[0, j].plot(Hs, ceiling, color="0.6", ls="--", label="ceiling (follow filter)")
-            flat["ceiling"] = np.array(ceiling)
+        for (label, vals), ls in zip((refs or {}).items(), ("--", ":")):
+            axes[0, j].plot(Hs, vals, color="0.6", ls=ls, label=label)
+            flat[f"ref|{label}"] = np.array(vals)
         axes[0, j].set_title(credit)
         axes[-1, j].set_xlabel("horizon H")
         axes[-1, j].set_xscale("log", base=2)

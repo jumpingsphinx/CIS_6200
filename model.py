@@ -19,7 +19,7 @@ class ModelConfig:
     n_layer: int = 6
     n_head: int = 4
     d_mlp: int = 512
-    max_len: int = 1 + 4 * 64
+    max_len: int = 1 + 5 * 128
 
 
 class Block(nn.Module):
@@ -92,16 +92,16 @@ class Policy(nn.Module):
 
 
 @torch.no_grad()
-def generate(policy, offers, hints, G, gen=None, chunk=1024):
-    """Sample G rollouts per prompt. offers [B, H, 2], hints [B, H] (numpy).
+def generate(policy, offers, hints, G, gen=None, chunk=1024, reveal=None):
+    """Sample G rollouts per prompt. offers [B, H, 2], hints [B, H], reveal [B, H] or None.
     Returns tokens [B*G, 1+4H] (torch, on the policy's device) and arrangements
     [B, G, H] (numpy). KV-cached: each step feeds only the tokens since the last action
-    (previous ARR, then this step's offers and hint). Rollouts are generated `chunk` at a
+    (previous ARR, then this step's reveal slot, offers and hint). Rollouts go `chunk` at a
     time: the cache for 8000 rollouts at H=32 is ~6 GB, more than the GPU has."""
     from teacher import act_pos, encode
     B, H = hints.shape
     dev = next(policy.parameters()).device
-    tok = torch.tensor(encode(offers, hints), device=dev).repeat_interleave(G, 0)
+    tok = torch.tensor(encode(offers, hints, reveal=reveal), device=dev).repeat_interleave(G, 0)
     pos = act_pos(H)
     for lo in range(0, tok.shape[0], chunk):
         rows = tok[lo:lo + chunk]

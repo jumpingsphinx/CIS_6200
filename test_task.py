@@ -13,11 +13,14 @@ import numpy as np
 
 from task import (CAYLEY, FIXED_OFFER, INIT, OFFER_PAIRS, PERMS, S, SWAP_TABLE, TRANSPOSITIONS,
                   TaskConfig, apply_actions, forward_filter, forward_filter_batch,
-                  sample_episode, task_config)
+                  prev_arrangement, sample_episode, task_config)
 
 
-def brute_force(offers, hints, cfg, t, hints_used=None):
-    """P(m_t, a_t | h_{0:hints_used}) by enumerating all mode paths of length t+1.
+def brute_force(offers, hints, cfg, t, hints_used=None, reveal=None):
+    """P(m_t, a_t | h_{0:hints_used}, reveals at steps <= t) by enumerating mode paths.
+
+    A reveal at step u (reveal[u] >= 0) shows the arrangement after step u-1; a path that
+    does not pass through it gets weight 0.
 
     hints_used defaults to t (filtering). Passing H-1 with paths of length H gives
     smoothing, used only to show the test distinguishes the two.
@@ -33,6 +36,8 @@ def brute_force(offers, hints, cfg, t, hints_used=None):
             p *= 1 - cfg.eps_hint if hints[u] == path[u] else cfg.eps_hint
         s = INIT
         for u in range(t + 1):
+            if reveal is not None and reveal[u] >= 0 and s != reveal[u]:
+                p = 0.0
             s = SWAP_TABLE[s, offers[u, path[u]]]
         joint[path[t], s] += p
     return joint / joint.sum()
@@ -50,6 +55,44 @@ def test_filter_vs_bruteforce():
                 worst = max(worst, np.abs(pm[t] - ref.sum(1)).max(), np.abs(pa[t] - ref.sum(0)).max())
     print(f"filter vs causal brute force: max abs err = {worst:.2e}")
     assert worst < 1e-12
+
+
+def test_filter_with_reveals_vs_bruteforce():
+    rng = np.random.default_rng(13)
+    worst, n_checked = 0.0, 0
+    for name in ("designed_r2", "designed_r4"):
+        cfg = task_config(name, 9)
+        for _ in range(15):
+            ep = sample_episode(cfg, rng)
+            pm, pa = forward_filter(ep.offers, ep.hints, cfg, ep.reveal)
+            for t in range(cfg.H):
+                ref = brute_force(ep.offers, ep.hints, cfg, t, reveal=ep.reveal)
+                worst = max(worst, np.abs(pm[t] - ref.sum(1)).max(), np.abs(pa[t] - ref.sum(0)).max())
+                n_checked += 1
+            # causality: reveals after t cannot move the posterior at t
+            t = 3
+            later = ep.reveal.copy()
+            later[t + 1:] = -1
+            assert np.allclose(forward_filter(ep.offers, ep.hints, cfg, later)[1][t], pa[t])
+            # and a reveal does move it (the test can see the observation being used)
+            none = np.full(cfg.H, -1)
+            assert not np.allclose(forward_filter(ep.offers, ep.hints, cfg, none)[1][-1], pa[-1])
+    print(f"filter with reveals vs causal brute force: max abs err = {worst:.2e} ({n_checked} posteriors)")
+    assert worst < 1e-12
+
+
+def test_reveal_dynamics():
+    rng = np.random.default_rng(14)
+    for r in (2, 4, 8):
+        cfg = task_config(f"designed_r{r}", 17)
+        ep = sample_episode(cfg, rng)
+        assert np.array_equal(np.flatnonzero(ep.reveal >= 0), np.arange(r, 17, r))
+        assert np.array_equal(ep.reveal[r::r], ep.states[r - 1:16:r])
+        assert np.array_equal(apply_actions(ep.offers, ep.modes, resync=ep.reveal), ep.states)
+        # an agent that is wrong everywhere is back on track right after each reveal
+        wrong = apply_actions(ep.offers, 1 - ep.modes, resync=ep.reveal)
+        prev = prev_arrangement(wrong, ep.reveal)
+        assert np.array_equal(prev[r::r], ep.states[r - 1:16:r])
 
 
 def test_reference_is_causal_and_not_smoothing():
@@ -99,7 +142,7 @@ def test_noncommuting_and_reachability():
     for a, b in OFFER_PAIRS:
         assert any(SWAP_TABLE[SWAP_TABLE[s, a], b] != SWAP_TABLE[SWAP_TABLE[s, b], a] for s in range(S))
     rng = np.random.default_rng(3)
-    for name, n_reach in (("rebuild", len(PERMS)), ("original", 6)):
+    for name, n_reach in (("designed", len(PERMS)), ("rebuild", len(PERMS)), ("original", 6)):
         cfg = task_config(name, 12)
         seen = set()
         for _ in range(500):
@@ -148,6 +191,8 @@ def test_original_task_reproduced():
 
 if __name__ == "__main__":
     test_filter_vs_bruteforce()
+    test_filter_with_reveals_vs_bruteforce()
+    test_reveal_dynamics()
     test_reference_is_causal_and_not_smoothing()
     test_batch_filter_matches_single()
     test_cayley_vs_bfs()

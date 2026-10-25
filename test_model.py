@@ -12,8 +12,9 @@ import torch
 
 from bench import BASE
 from model import Policy, generate, n_params
-from task import TaskConfig
-from teacher import ARR, HINT, VOCAB, act_pos, encode, policy_kinds, teacher_rollouts
+from task import TaskConfig, task_config
+from teacher import (ARR, BLOCK, HINT, REV, REV_NONE, VOCAB, act_pos, encode, policy_kinds,
+                     seq_len, teacher_rollouts)
 from verifiers import make_pool
 
 
@@ -22,7 +23,7 @@ def test_causality():
     m = Policy().eval()
     H = 8
     rng = np.random.default_rng(0)
-    tok = torch.tensor(rng.integers(VOCAB, size=(4, 1 + 4 * H)))
+    tok = torch.tensor(rng.integers(VOCAB, size=(4, seq_len(H))))
     pos = act_pos(H)
     with torch.no_grad():
         base = m.arr_logits(tok, pos)
@@ -40,10 +41,21 @@ def test_encoding_and_teacher_kinds():
     pool = make_pool(TaskConfig(H=8), 3000, rng)
     idx = np.arange(3000)
     cands, k = teacher_rollouts(pool, idx, rng, G=4)
-    tok = encode(pool.offers[idx[:5]], pool.hints[idx[:5]], cands[:5, 0])
+    tok = encode(pool.offers[idx[:5]], pool.hints[idx[:5]], cands[:5, 0], pool.reveal[idx[:5]])
     pos = act_pos(8)
     assert np.all((tok[:, pos] >= HINT) & (tok[:, pos] < HINT + 2))
     assert np.array_equal(tok[:, pos + 1] - ARR, cands[:5, 0])
+    assert np.all(tok[:, pos - 3] == REV_NONE)  # no reveals on this task
+    # with reveals: the REV slot of a reveal step carries the revealed arrangement
+    rpool = make_pool(task_config("designed_r4", 12), 20, rng)
+    rtok = encode(rpool.offers, rpool.hints, reveal=rpool.reveal)
+    rev_slot = 1 + BLOCK * np.arange(12)
+    shown = rpool.reveal >= 0
+    assert shown.any() and np.array_equal(rtok[:, rev_slot][shown] - REV, rpool.reveal[shown])
+    assert np.all(rtok[:, rev_slot][~shown] == REV_NONE)
+    # teacher kinds with reveals: follow / other / stale are measured from the revealed arrangement
+    rc, rk = teacher_rollouts(rpool, np.arange(20), rng, G=4)
+    assert np.array_equal(policy_kinds(rpool, np.arange(20), rc), rk)
     kinds = policy_kinds(pool, idx, cands)
     assert np.array_equal(kinds, k), "kind classifier disagrees with the teacher's own labels"
     rates = np.bincount(kinds.ravel(), minlength=4) / kinds.size
@@ -55,11 +67,11 @@ def test_kv_cache_matches_full_forward():
     torch.manual_seed(1)
     m = Policy().eval()
     rng = np.random.default_rng(2)
-    tok = torch.tensor(rng.integers(VOCAB, size=(6, 1 + 4 * 16)))
+    tok = torch.tensor(rng.integers(VOCAB, size=(6, seq_len(16))))
     with torch.no_grad():
         full = m(tok)
         out, past, s = [], None, 0
-        for n in [3, 1, 4, 7, 2, 4, 4, 10, 30]:  # uneven chunks, incl. the generate() shape
+        for n in [3, 1, 4, 7, 2, 4, 5, 10, tok.shape[1] - 36]:  # uneven chunks, incl. generate()'s
             lg, past = m.forward_cached(tok[:, s:s + n], past)
             out.append(lg)
             s += n

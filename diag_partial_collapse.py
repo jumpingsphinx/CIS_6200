@@ -28,7 +28,7 @@ import numpy as np
 from bench import BASE, advantages, rollout, softmax
 from bench import run as bench_run
 from run import conditions
-from task import INIT, task_config
+from task import prev_arrangement, task_config
 from verifiers import make_pool, verdicts
 
 G = 8
@@ -38,12 +38,12 @@ def gap_stats(thetas, pool, rng):
     """Advantage sums/counts at switch steps per (on/off track, kind), per position."""
     n = len(pool.switch)
     idx = np.arange(n)
-    prev_map = np.concatenate([np.full((n, 1), INIT), pool.map_a[:, :-1]], -1)
+    prev_map = prev_arrangement(pool.map_a, pool.reveal)
     sums = {key: [0.0, 0.0] for key in [(o, k) for o in ("on", "off") for k in (0, 1)]}
     for th in thetas:
         k, c, _, _ = rollout(th, pool, idx, G, rng)
         A = advantages(verdicts("blind_spot", pool, idx, c, 1.0, rng), "per_step")
-        prev_c = np.concatenate([np.full(c.shape[:2] + (1,), INIT), c[..., :-1]], -1)
+        prev_c = prev_arrangement(c, pool.reveal[:, None])
         on = prev_c == prev_map[:, None]
         sw = np.broadcast_to(pool.switch[:, None], c.shape)
         for name, m in (("on", on), ("off", ~on)):
@@ -70,7 +70,7 @@ def analyse(H, seeds, rng, task):
     return np.mean(pis, 0), [np.mean([s[i] for s in stats], 0) for i in range(4)]
 
 
-def main(task="original"):
+def main(task="designed"):
     rng = np.random.default_rng(0)
     fig, axes = plt.subplots(1, 2, figsize=(11, 3.6))
     for ax, H in zip(axes, (8, 32)):
@@ -98,4 +98,4 @@ def main(task="original"):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "original")
+    main(sys.argv[1] if len(sys.argv) > 1 else "designed")

@@ -21,7 +21,7 @@ import torch
 
 from bench import advantages, error_profile
 from model import Policy, device, generate
-from task import INIT, SWAP_TABLE
+from task import SWAP_TABLE, prev_arrangement
 from teacher import ARR, act_pos, policy_kinds
 from verifiers import aggregate_error, make_pool, verdicts
 
@@ -44,7 +44,7 @@ class GRPOConfig:
     n_eval: int = 1000
     eval_every: int = 10
     seed: int = 0
-    ckpt: str = "checkpoints/original/base_H8.pt"
+    ckpt: str = "checkpoints/designed/base_H8.pt"
 
 
 def load_base(path, dev):
@@ -67,13 +67,13 @@ def evaluate(policy, pool, gen):
     """Truth success / step accuracy and the policy's mass on OTHER at switch steps and on
     FOLLOW at stable steps, all on its own sampled trajectories."""
     idx = np.arange(len(pool.switch))
-    tok, arrs = generate(policy, pool.offers, pool.hints, 1, gen)
+    tok, arrs = generate(policy, pool.offers, pool.hints, 1, gen, reveal=pool.reveal)
     truth = pool.states[:, None]
     H = pool.cfg.H
     logp, _ = action_logp(policy, tok, act_pos(H))
     p = logp.exp().cpu().numpy()                                   # [N, H, 24]
     # probability the policy puts on each kind's arrangement, given its own prefix
-    prev = np.concatenate([np.full((len(idx), 1), INIT), arrs[:, 0, :-1]], -1)
+    prev = prev_arrangement(arrs[:, 0], pool.reveal)
     m = pool.map_m
     follow = SWAP_TABLE[prev, np.take_along_axis(pool.offers, m[..., None], -1)[..., 0]]
     other = SWAP_TABLE[prev, np.take_along_axis(pool.offers, (1 - m)[..., None], -1)[..., 0]]
@@ -91,7 +91,7 @@ def base_blind_error(policy, tcfg, n=1000, G=8, seed=7):
     rng = np.random.default_rng(seed)
     pool = make_pool(tcfg, n, rng)
     gen = torch.Generator(device=next(policy.parameters()).device).manual_seed(seed)
-    _, arrs = generate(policy, pool.offers, pool.hints, G, gen)
+    _, arrs = generate(policy, pool.offers, pool.hints, G, gen, reveal=pool.reveal)
     idx = np.arange(n)
     return aggregate_error(verdicts("blind_spot", pool, idx, arrs, 1.0, rng),
                            verdicts("bayes", pool, idx, arrs, 0.0, rng))
@@ -130,7 +130,7 @@ def run(cfg: GRPOConfig, verbose=True):
             break
         idx = rng.integers(cfg.n_pool, size=cfg.B)
         policy.eval()
-        tok, arrs = generate(policy, pool.offers[idx], pool.hints[idx], cfg.G, gen)
+        tok, arrs = generate(policy, pool.offers[idx], pool.hints[idx], cfg.G, gen, reveal=pool.reveal[idx])
         v = verdicts(cfg.verifier, pool, idx, arrs, error_profile(cfg, pool, idx), rng)
         verr.append(aggregate_error(v, verdicts("bayes", pool, idx, arrs, 0.0, rng)))
         A = torch.tensor(advantages(v, cfg.credit), dtype=torch.float32, device=dev).reshape(-1, cfg.H)
@@ -162,7 +162,7 @@ def main():
     ap.add_argument("--iters", type=int, default=300)
     ap.add_argument("--lr", type=float, default=3e-5)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--task", default="original")
+    ap.add_argument("--task", default="designed")
     args = ap.parse_args()
     cfg = GRPOConfig(H=args.H, verifier=args.verifier, credit=args.credit, iters=args.iters, lr=args.lr,
                      seed=args.seed, ckpt=f"checkpoints/{args.task}/base_H{args.H}.pt")

@@ -1,6 +1,6 @@
 """Pretrain the tiny transformer on the imperfect teacher, then audit the base model.
 
-  python pretrain.py --H 8 [--task original]   -> checkpoints/<task>/base_H8.pt
+  python pretrain.py --H 8 [--task designed]   -> checkpoints/<task>/base_H8.pt
 
 Reference point: the teacher's three kinds always give three distinct arrangements, so
 the best achievable per-step cross-entropy is H(BASE) = teacher_entropy() exactly; a model
@@ -32,7 +32,7 @@ def batches(pool, rng, bs):
     """One epoch of (tokens, targets) with fresh teacher noise."""
     n = len(pool.switch)
     arrs, _ = teacher_rollouts(pool, np.arange(n), rng)
-    tok = encode(pool.offers, pool.hints, arrs[:, 0])
+    tok = encode(pool.offers, pool.hints, arrs[:, 0], pool.reveal)
     perm = rng.permutation(n)
     for i in range(0, n - bs + 1, bs):
         j = perm[i:i + bs]
@@ -53,7 +53,7 @@ def eval_ce(policy, pool, rng, dev, bs=1000):
 
 
 def pretrain(H, steps, bs=256, lr=1e-3, n_train=100_000, seed=0, log_every=250, policy=None,
-             task="original"):
+             task="designed"):
     """Train from scratch, or continue training `policy` (fresh data and lr schedule).
     Returns the policy, task config and final val CE."""
     rng = np.random.default_rng(seed)
@@ -101,7 +101,8 @@ def audit(policy, tcfg, n=4000, G=8, seed=123):
         if who == "teacher":
             cands, _ = teacher_rollouts(pool, idx, rng, G=G)
         else:
-            cands = np.concatenate([generate(policy, pool.offers[i:i + 500], pool.hints[i:i + 500], G, gen)[1]
+            cands = np.concatenate([generate(policy, pool.offers[i:i + 500], pool.hints[i:i + 500], G, gen,
+                                             reveal=pool.reveal[i:i + 500])[1]
                                     for i in range(0, n, 500)])
         kinds = policy_kinds(pool, idx, cands)
         ctx = np.broadcast_to(pool.switch[idx][:, None], cands.shape)
@@ -131,7 +132,7 @@ def main():
     ap.add_argument("--H", type=int, default=8)
     ap.add_argument("--steps", type=int, default=4000)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--task", default="original")
+    ap.add_argument("--task", default="designed")
     args = ap.parse_args()
     policy, tcfg, _ = pretrain(args.H, args.steps, seed=args.seed, task=args.task)
     os.makedirs(f"checkpoints/{args.task}", exist_ok=True)

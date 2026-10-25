@@ -30,7 +30,7 @@ BASE = (0.80, 0.10, 0.10)
 @dataclass
 class BenchConfig:
     H: int = 8
-    task: str = "original"     # task.TASKS key
+    task: str = "designed"     # task.TASKS key
     verifier: str = "bayes"
     placement: str = "uniform"
     rate: float = 0.0          # e_t on the placed positions
@@ -68,7 +68,7 @@ def rollout(theta, pool, idx, G, rng):
     m = pool.map_m[idx][:, None, :]
     actions = np.where(k == 0, m, np.where(k == 1, 1 - m, 2))
     offers = np.broadcast_to(pool.offers[idx][:, None], (B, G, H, 2))
-    return k, apply_actions(offers, actions), ctx, p
+    return k, apply_actions(offers, actions, resync=pool.reveal[idx][:, None, :]), ctx, p
 
 
 def advantages(v, credit, eps=1e-6):
@@ -184,7 +184,7 @@ def main():
     ap.add_argument("--H", type=int, default=8)
     ap.add_argument("--iters", type=int, default=400)
     ap.add_argument("--seeds", type=int, default=3)
-    ap.add_argument("--task", default="original")
+    ap.add_argument("--task", default="designed")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
     import plots

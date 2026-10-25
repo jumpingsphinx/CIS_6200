@@ -1,29 +1,34 @@
 """Token encoding and the imperfect teacher for the transformer track.
 
-Sequence: BOS, then per step t the block  OFF0_k  OFF1_k  HINT_h  ARR_c
+Sequence: BOS, then per step t the block  REV  OFF0_k  OFF1_k  HINT_h  ARR_c
+  REV              REV_NONE, or (recovery tasks, reveal steps) the revealed a_{t-1}
   OFF0_k / OFF1_k  the transposition applied by mode 0 / mode 1 (offers[t])
   HINT_h           the hint h_t
   ARR_c            the arrangement the policy writes after step t (one token of 24)
-Offers and hints are exogenous, so they are laid out up front and only ARR slots are
-generated. The ARR token at step t is predicted from the HINT position of step t, so under
-causal attention the policy sees h_{0:t} only, matching the filtering verifier.
+Reveals, offers and hints are exogenous, so they are laid out up front and only ARR slots
+are generated. The ARR token at step t is predicted from the HINT position of step t, so under
+causal attention the policy sees observations up to step t only, matching the filtering
+verifier. (Before 2026-10-26 the block had no REV slot; checkpoints from then don't load.)
 
 The teacher is the bench's base policy: each step it applies, to its OWN previous
 arrangement, the swap of the filter's mode call (FOLLOW), the other swap (OTHER), or none
-(STALE), at rates BASE. Its errors persist, and each kind is in the base model's support.
+(STALE), at rates BASE. At a reveal step it starts from the revealed arrangement. Its errors
+persist until a reveal, and each kind is in the base model's support.
 """
 import numpy as np
 
 from bench import BASE, N_KINDS, rollout
-from task import INIT, S, SWAP_TABLE
+from task import S, SWAP_TABLE, prev_arrangement
 
 BOS = 0
 OFF0 = 1           # 1..6
 OFF1 = 7           # 7..12
 HINT = 13          # 13, 14
 ARR = 15           # 15..38
-VOCAB = ARR + S
-BLOCK = 4
+REV_NONE = ARR + S  # 39
+REV = REV_NONE + 1  # 40..63
+VOCAB = REV + S
+BLOCK = 5
 KINDS = ("follow", "other", "stale", "invalid")
 
 
@@ -33,20 +38,21 @@ def seq_len(H):
 
 def act_pos(H):
     """Positions whose output predicts ARR_t (the HINT token of step t)."""
-    return 1 + BLOCK * np.arange(H) + 2
+    return 1 + BLOCK * np.arange(H) + 3
 
 
-def encode(offers, hints, arrs=None):
-    """offers [N, H, 2], hints [N, H], arrs [N, H] or None (ARR slots left as BOS).
-    Returns int64 tokens [N, 1 + 4H]."""
+def encode(offers, hints, arrs=None, reveal=None):
+    """offers [N, H, 2], hints [N, H], arrs [N, H] or None (ARR slots left as BOS),
+    reveal [N, H] (-1 = none) or None. Returns int64 tokens [N, 1 + 5H]."""
     N, H = hints.shape
     tok = np.full((N, seq_len(H)), BOS, dtype=np.int64)
     base = 1 + BLOCK * np.arange(H)
-    tok[:, base] = OFF0 + offers[..., 0]
-    tok[:, base + 1] = OFF1 + offers[..., 1]
-    tok[:, base + 2] = HINT + hints
+    tok[:, base] = REV_NONE if reveal is None else np.where(reveal >= 0, REV + reveal, REV_NONE)
+    tok[:, base + 1] = OFF0 + offers[..., 0]
+    tok[:, base + 2] = OFF1 + offers[..., 1]
+    tok[:, base + 3] = HINT + hints
     if arrs is not None:
-        tok[:, base + 3] = ARR + arrs
+        tok[:, base + 4] = ARR + arrs
     return tok
 
 
@@ -62,7 +68,7 @@ def policy_kinds(pool, idx, cands):
     """Kind of each written arrangement relative to the policy's OWN previous one and the
     filter's mode call: 0 follow, 1 other, 2 stale, 3 invalid (none of those). [B, G, H]."""
     B, G, H = cands.shape
-    prev = np.concatenate([np.full((B, G, 1), INIT), cands[..., :-1]], -1)
+    prev = prev_arrangement(cands, pool.reveal[idx][:, None])
     m = np.broadcast_to(pool.map_m[idx][:, None], cands.shape)
     off = np.broadcast_to(pool.offers[idx][:, None], (B, G, H, 2))
     follow = SWAP_TABLE[prev, np.take_along_axis(off, m[..., None], -1)[..., 0]]

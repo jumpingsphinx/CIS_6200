@@ -1,6 +1,6 @@
 """Unattended transformer pipeline: for each H, pretrain -> pilot -> signature runs.
 
-  python pipeline.py --H 16 32 8 --seeds 3 [--task original]
+  python pipeline.py --H 16 32 8 --seeds 3 [--task designed]
 
 Per H (outputs in results/<task>/tf_H{H}/):
   1. base model: checkpoints/<task>/base_H{H}.pt, pretrained if missing; one continuation if the
@@ -155,7 +155,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--H", type=int, nargs="+", default=[16, 32])
     ap.add_argument("--seeds", type=int, default=3)
-    ap.add_argument("--task", default="original")
+    ap.add_argument("--task", default="designed")
     args = ap.parse_args()
     if torch.cuda.is_available():
         # Windows drivers fall back to system RAM instead of raising OOM, and a run whose

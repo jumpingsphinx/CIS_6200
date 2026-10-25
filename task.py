@@ -5,7 +5,17 @@ exactly one position (so they do NOT commute) are on offer. A hidden 2-state Mar
 m_t picks which one is applied to the true arrangement. A hint h_t reports m_t, flipped
 w.p. eps_hint. Offers and hints are observed; modes and arrangements are hidden.
 
-Two task variants (TASKS):
+Task variants (TASKS):
+  designed  the paper's task, chosen on purpose (2026-10-26): a fresh random overlapping
+            pair each step (all 24 arrangements reachable, so going off track is
+            near-permanent: an off-track rollout re-meets the truth by chance ~1/24 per step),
+            stay 0.93, hint noise 0.04. Every hint decides the mode call; the true margin is
+            thin but positive right after a switch (~0.15) and thick otherwise (~0.76); the
+            filter's MAP success is ~0.86 / 0.77 / 0.66 / 0.45 at H = 8 / 16 / 32 / 64. Default.
+  designed_r8 / _r4 / _r2
+            the same with controlled recovery: before acting at step t (t = r, 2r, ...) the
+            true arrangement after step t-1 is revealed; the agent's move starts from it, and
+            the filter conditions on it. Off track lasts at most r steps.
   original  the task of task_original.py: the same two swaps (0,1) and (1,2) every step,
             stay 0.8, hint noise 0.2. One hint's evidence (0.8 : 0.2) exactly balances
             the prior odds of staying (0.8 : 0.2), so the filter's mode call depends on
@@ -13,8 +23,9 @@ Two task variants (TASKS):
             arrangements of S_3 on positions 0-2 are reachable. Default.
   rebuild   reconstructed before the original was available: a fresh random overlapping
             pair each step (all 24 arrangements reachable), stay 0.85, hint noise 0.05.
-            Every single hint decides the mode call. Results before 2026-10-26 used this.
-test_task.py checks that `original` reproduces task_original.py's filter exactly.
+            Every single hint decides the mode call. Results in results/ (top level) used this.
+test_task.py checks that `original` reproduces task_original.py's filter exactly, and checks the
+filter with reveals against brute force.
 
 Arrangements are indices into PERMS; a_t is the arrangement AFTER step t's swap,
 starting from INIT (identity) before step 0.
@@ -75,13 +86,19 @@ FIXED_OFFER = (TRANSPOSITIONS.index((0, 1)), TRANSPOSITIONS.index((1, 2)))
 @dataclass
 class TaskConfig:
     H: int = 8
-    p_stay: float = 0.8
-    eps_hint: float = 0.2
-    offers: str = "fixed"  # "fixed" (FIXED_OFFER every step) or "random" (fresh pair per step)
+    p_stay: float = 0.93
+    eps_hint: float = 0.04
+    offers: str = "random"  # "random" (fresh pair per step) or "fixed" (FIXED_OFFER every step)
+    reveal_every: int = 0   # r > 0: true a_{t-1} revealed before acting at t = r, 2r, ...
 
 
-TASKS = {"original": dict(p_stay=0.8, eps_hint=0.2, offers="fixed"),
-         "rebuild": dict(p_stay=0.85, eps_hint=0.05, offers="random")}
+_DESIGNED = dict(p_stay=0.93, eps_hint=0.04, offers="random")
+TASKS = {"designed": dict(_DESIGNED, reveal_every=0),
+         "designed_r8": dict(_DESIGNED, reveal_every=8),
+         "designed_r4": dict(_DESIGNED, reveal_every=4),
+         "designed_r2": dict(_DESIGNED, reveal_every=2),
+         "original": dict(p_stay=0.8, eps_hint=0.2, offers="fixed", reveal_every=0),
+         "rebuild": dict(p_stay=0.85, eps_hint=0.05, offers="random", reveal_every=0)}
 
 
 def task_config(name, H):
@@ -94,6 +111,7 @@ class Episode:
     modes: np.ndarray   # [H] hidden mode m_t
     hints: np.ndarray   # [H] observed hint h_t
     states: np.ndarray  # [H] true arrangement a_t after step t
+    reveal: np.ndarray  # [H] true a_{t-1} shown before acting at t, or -1 (no reveal)
 
 
 def sample_episode(cfg: TaskConfig, rng) -> Episode:
@@ -110,24 +128,40 @@ def sample_episode(cfg: TaskConfig, rng) -> Episode:
         modes[t] = modes[t - 1] if rng.random() < cfg.p_stay else 1 - modes[t - 1]
     hints = np.where(rng.random(H) < cfg.eps_hint, 1 - modes, modes)
     states = apply_actions(offers, modes)
-    return Episode(offers, modes, hints, states)
+    reveal = np.full(H, -1)
+    r = getattr(cfg, "reveal_every", 0)
+    if r:
+        reveal[r::r] = states[r - 1:H - 1:r]
+    return Episode(offers, modes, hints, states, reveal)
 
 
-def apply_actions(offers, actions, init=INIT):
+def apply_actions(offers, actions, init=INIT, resync=None):
     """Arrangements produced by a sequence of actions; works batched over leading dims.
 
     offers [..., H, 2], actions [..., H] with 0/1 = apply offered swap 0/1, 2 = no-op.
-    Returns [..., H] arrangement indices.
+    resync [..., H] (broadcastable; -1 = none): at a reveal step the move starts from the
+    revealed arrangement instead of the previous one. Returns [..., H] arrangement indices.
     """
     actions = np.asarray(actions)
     cur = np.full(actions.shape[:-1], init, dtype=int)
     out = np.empty(actions.shape, dtype=int)
+    if resync is not None:
+        resync = np.broadcast_to(resync, actions.shape)
     for t in range(actions.shape[-1]):
+        if resync is not None:
+            cur = np.where(resync[..., t] >= 0, resync[..., t], cur)
         a = actions[..., t]
         k = np.take_along_axis(offers[..., t, :], np.minimum(a, 1)[..., None], -1)[..., 0]
         cur = np.where(a == 2, cur, SWAP_TABLE[cur, k])
         out[..., t] = cur
     return out
+
+
+def prev_arrangement(arrs, reveal=None):
+    """The arrangement each step's move starts from: INIT at t=0, else the previous one,
+    or the revealed one at reveal steps. arrs [..., H]; reveal broadcastable to it."""
+    prev = np.concatenate([np.full(arrs.shape[:-1] + (1,), INIT), arrs[..., :-1]], -1)
+    return prev if reveal is None else np.where(reveal >= 0, reveal, prev)
 
 
 def _transition(cfg):
@@ -141,18 +175,21 @@ def _hint_lik(cfg, h):
     return np.where(np.arange(2) == np.asarray(h)[..., None], 1 - e, e)
 
 
-def forward_filter(offers, hints, cfg: TaskConfig):
-    """Exact FILTERING posterior (hints up to t only), single episode.
+def forward_filter(offers, hints, cfg: TaskConfig, reveal=None):
+    """Exact FILTERING posterior (observations up to t only), single episode.
 
-    Returns post_m [H, 2] = P(m_t | h_{0:t}) and post_a [H, S] = P(a_t | h_{0:t}).
-    Recursion over the joint (m_t, a_t): 48 states.
+    Returns post_m [H, 2] = P(m_t | obs_{0:t}) and post_a [H, S] = P(a_t | obs_{0:t}), where
+    obs_t is the hint h_t and, at reveal steps, the revealed a_{t-1}. Recursion over the
+    joint (m_t, a_t): 48 states.
     """
-    pm, pa = forward_filter_batch(offers[None], hints[None], cfg)
+    pm, pa = forward_filter_batch(offers[None], hints[None], cfg,
+                                  None if reveal is None else np.asarray(reveal)[None])
     return pm[0], pa[0]
 
 
-def forward_filter_batch(offers, hints, cfg: TaskConfig):
-    """forward_filter vectorized over episodes: offers [N, H, 2], hints [N, H]."""
+def forward_filter_batch(offers, hints, cfg: TaskConfig, reveal=None):
+    """forward_filter vectorized over episodes: offers [N, H, 2], hints [N, H],
+    reveal [N, H] (-1 = none) or None."""
     N, H = hints.shape
     T = _transition(cfg)
     lik = _hint_lik(cfg, hints)  # [N, H, 2]
@@ -166,6 +203,11 @@ def forward_filter_batch(offers, hints, cfg: TaskConfig):
             mix = np.zeros((N, 2, S))
             mix[:, :, INIT] = 0.5
         else:
+            if reveal is not None:  # condition on the revealed a_{t-1}
+                shown = reveal[:, t] >= 0
+                keep = np.where(shown[:, None], np.arange(S) == reveal[:, t, None], True)
+                joint = joint * keep[:, None, :]
+                joint /= joint.sum(axis=(1, 2), keepdims=True)
             mix = np.einsum('ij,nis->njs', T, joint)  # predicted mode, pre-swap arrangement
         pred = np.empty_like(mix)
         for m in range(2):

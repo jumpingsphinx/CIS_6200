@@ -19,7 +19,7 @@ def base_rollouts(pool, idx, G, rng):
     m = pool.map_m[idx][:, None, :]
     actions = np.where(k == 0, m, np.where(k == 1, 1 - m, 2))
     offers = np.broadcast_to(pool.offers[idx][:, None], (B, G, H, 2))
-    return apply_actions(offers, actions)
+    return apply_actions(offers, actions, resync=pool.reveal[idx][:, None, :])
 
 
 def print_table(name, tab):
