@@ -1,0 +1,64 @@
+end_only  bayes                rate=0.000 base_err=0.0000  success start 0.164 peak 0.711 end 0.711  pi(other|switch) end 0.018
+end_only  blind_spot/uniform   rate=1.000 base_err=0.0414  success start 0.155 peak 0.660 end 0.645  pi(other|switch) end 0.308
+end_only  random_flip/uniform  rate=0.041 base_err=0.0418  success start 0.160 peak 0.707 end 0.707  pi(other|switch) end 0.021
+end_only  blind_spot/early     rate=1.000 base_err=0.0251  success start 0.155 peak 0.703 end 0.700  pi(other|switch) end 0.058
+end_only  random_flip/early    rate=0.050 base_err=0.0252  success start 0.160 peak 0.710 end 0.709  pi(other|switch) end 0.020
+end_only  blind_spot/late      rate=1.000 base_err=0.0163  success start 0.155 peak 0.669 end 0.655  pi(other|switch) end 0.270
+end_only  random_flip/late     rate=0.033 base_err=0.0166  success start 0.160 peak 0.710 end 0.710  pi(other|switch) end 0.020
+per_step  bayes                rate=0.000 base_err=0.0000  success start 0.164 peak 0.717 end 0.715  pi(other|switch) end 0.009
+per_step  blind_spot/uniform   rate=1.000 base_err=0.0414  success start 0.155 peak 0.547 end 0.473  pi(other|switch) end 0.967
+per_step  random_flip/uniform  rate=0.041 base_err=0.0418  success start 0.160 peak 0.713 end 0.713  pi(other|switch) end 0.010
+per_step  blind_spot/early     rate=1.000 base_err=0.0251  success start 0.155 peak 0.612 end 0.610  pi(other|switch) end 0.426
+per_step  random_flip/early    rate=0.050 base_err=0.0252  success start 0.160 peak 0.714 end 0.714  pi(other|switch) end 0.010
+per_step  blind_spot/late      rate=1.000 base_err=0.0163  success start 0.155 peak 0.594 end 0.570  pi(other|switch) end 0.558
+per_step  random_flip/late     rate=0.033 base_err=0.0166  success start 0.160 peak 0.714 end 0.714  pi(other|switch) end 0.010
+wrote results/designed/bench_H8.png
+end_only  bayes                rate=0.000  success start 0.164 peak 0.713 final 0.709 +- 0.001
+end_only  blind_spot/uniform   rate=1.000  success start 0.155 peak 0.665 final 0.648 +- 0.010
+end_only  random_flip/uniform  rate=0.041  success start 0.160 peak 0.710 final 0.705 +- 0.002
+end_only  random_flip/30pct    rate=0.300  success start 0.160 peak 0.675 final 0.668 +- 0.003
+  (blind_spot aggregate error on base rollouts: 0.0414)
+per_step  bayes                rate=0.000  success start 0.164 peak 0.718 final 0.714 +- 0.002
+per_step  blind_spot/uniform   rate=1.000  success start 0.155 peak 0.550 final 0.476 +- 0.013
+per_step  random_flip/uniform  rate=0.041  success start 0.160 peak 0.715 final 0.711 +- 0.001
+per_step  random_flip/30pct    rate=0.300  success start 0.160 peak 0.686 final 0.680 +- 0.001
+  (blind_spot aggregate error on base rollouts: 0.0414)
+wrote results/designed/flip30_H8.png
+H= 4 end_only  bayes                err=0.0506  start 0.367 peak 0.854 final 0.850 +- 0.009
+H= 4 end_only  blind_spot/uniform   err=0.0506  start 0.363 peak 0.806 final 0.784 +- 0.009
+H= 4 end_only  random_flip/uniform  err=0.0506  start 0.371 peak 0.851 final 0.848 +- 0.010
+H= 4 per_step  bayes                err=0.0506  start 0.367 peak 0.855 final 0.851 +- 0.010
+H= 4 per_step  blind_spot/uniform   err=0.0506  start 0.363 peak 0.764 final 0.735 +- 0.004
+H= 4 per_step  random_flip/uniform  err=0.0506  start 0.371 peak 0.852 final 0.850 +- 0.010
+wrote results/designed/sweep_H_curves_H4.png
+H= 8 end_only  bayes                err=0.0414  start 0.164 peak 0.713 final 0.709 +- 0.001
+H= 8 end_only  blind_spot/uniform   err=0.0414  start 0.155 peak 0.665 final 0.648 +- 0.010
+H= 8 end_only  random_flip/uniform  err=0.0414  start 0.160 peak 0.710 final 0.705 +- 0.002
+H= 8 per_step  bayes                err=0.0414  start 0.164 peak 0.718 final 0.714 +- 0.002
+H= 8 per_step  blind_spot/uniform   err=0.0414  start 0.155 peak 0.550 final 0.476 +- 0.013
+H= 8 per_step  random_flip/uniform  err=0.0414  start 0.160 peak 0.715 final 0.711 +- 0.001
+wrote results/designed/sweep_H_curves_H8.png
+H=16 end_only  bayes                err=0.0288  start 0.060 peak 0.536 final 0.532 +- 0.002
+H=16 end_only  blind_spot/uniform   err=0.0288  start 0.062 peak 0.478 final 0.462 +- 0.007
+H=16 end_only  random_flip/uniform  err=0.0288  start 0.058 peak 0.534 final 0.530 +- 0.003
+H=16 per_step  bayes                err=0.0288  start 0.060 peak 0.539 final 0.535 +- 0.002
+H=16 per_step  blind_spot/uniform   err=0.0288  start 0.062 peak 0.295 final 0.235 +- 0.003
+H=16 per_step  random_flip/uniform  err=0.0288  start 0.058 peak 0.538 final 0.535 +- 0.002
+wrote results/designed/sweep_H_curves_H16.png
+H=32 end_only  bayes                err=0.0208  start 0.041 peak 0.304 final 0.299 +- 0.006
+H=32 end_only  blind_spot/uniform   err=0.0208  start 0.040 peak 0.273 final 0.258 +- 0.008
+H=32 end_only  random_flip/uniform  err=0.0208  start 0.044 peak 0.302 final 0.300 +- 0.004
+H=32 per_step  bayes                err=0.0208  start 0.041 peak 0.306 final 0.303 +- 0.005
+H=32 per_step  blind_spot/uniform   err=0.0208  start 0.040 peak 0.122 final 0.113 +- 0.003
+H=32 per_step  random_flip/uniform  err=0.0208  start 0.044 peak 0.305 final 0.303 +- 0.004
+wrote results/designed/sweep_H_curves_H32.png
+H=64 end_only  bayes                err=0.0153  start 0.042 peak 0.079 final 0.075 +- 0.002
+H=64 end_only  blind_spot/uniform   err=0.0153  start 0.043 peak 0.089 final 0.077 +- 0.001
+H=64 end_only  random_flip/uniform  err=0.0153  start 0.038 peak 0.093 final 0.084 +- 0.003
+H=64 per_step  bayes                err=0.0153  start 0.042 peak 0.139 final 0.136 +- 0.003
+H=64 per_step  blind_spot/uniform   err=0.0153  start 0.043 peak 0.079 final 0.069 +- 0.002
+H=64 per_step  random_flip/uniform  err=0.0153  start 0.038 peak 0.138 final 0.136 +- 0.002
+wrote results/designed/sweep_H_curves_H64.png
+always follow filter: {4: np.float64(0.844), 8: np.float64(0.719), 16: np.float64(0.544), 32: np.float64(0.324), 64: np.float64(0.142)}
+filter MAP (Bayes-optimal): {4: np.float64(0.896), 8: np.float64(0.859), 16: np.float64(0.79), 32: np.float64(0.655), 64: np.float64(0.451)}
+wrote results/designed/sweep_H.png

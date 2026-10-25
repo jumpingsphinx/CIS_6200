@@ -1,0 +1,24 @@
+H= 8 end_only  bayes                err=0.0633  start 0.369 peak 0.846 final 0.842 +- 0.004
+H= 8 end_only  blind_spot/uniform   err=0.0633  start 0.362 peak 0.795 final 0.776 +- 0.004
+H= 8 end_only  random_flip/uniform  err=0.0633  start 0.363 peak 0.839 final 0.836 +- 0.004
+H= 8 per_step  bayes                err=0.0633  start 0.369 peak 0.847 final 0.845 +- 0.004
+H= 8 per_step  blind_spot/uniform   err=0.0633  start 0.362 peak 0.728 final 0.648 +- 0.005
+H= 8 per_step  random_flip/uniform  err=0.0633  start 0.363 peak 0.845 final 0.841 +- 0.004
+wrote results/designed_r4/sweep_H_curves_H8.png
+H=16 end_only  bayes                err=0.0700  start 0.378 peak 0.855 final 0.853 +- 0.004
+H=16 end_only  blind_spot/uniform   err=0.0700  start 0.372 peak 0.802 final 0.788 +- 0.013
+H=16 end_only  random_flip/uniform  err=0.0700  start 0.373 peak 0.853 final 0.850 +- 0.004
+H=16 per_step  bayes                err=0.0700  start 0.378 peak 0.856 final 0.854 +- 0.004
+H=16 per_step  blind_spot/uniform   err=0.0700  start 0.372 peak 0.725 final 0.648 +- 0.009
+H=16 per_step  random_flip/uniform  err=0.0700  start 0.373 peak 0.855 final 0.853 +- 0.004
+wrote results/designed_r4/sweep_H_curves_H16.png
+H=32 end_only  bayes                err=0.0750  start 0.367 peak 0.850 final 0.849 +- 0.012
+H=32 end_only  blind_spot/uniform   err=0.0750  start 0.370 peak 0.806 final 0.800 +- 0.017
+H=32 end_only  random_flip/uniform  err=0.0750  start 0.362 peak 0.849 final 0.847 +- 0.012
+H=32 per_step  bayes                err=0.0750  start 0.367 peak 0.850 final 0.849 +- 0.013
+H=32 per_step  blind_spot/uniform   err=0.0750  start 0.370 peak 0.670 final 0.649 +- 0.005
+H=32 per_step  random_flip/uniform  err=0.0750  start 0.362 peak 0.851 final 0.849 +- 0.012
+wrote results/designed_r4/sweep_H_curves_H32.png
+always follow filter: {8: np.float64(0.846), 16: np.float64(0.858), 32: np.float64(0.858)}
+filter MAP (Bayes-optimal): {8: np.float64(0.926), 16: np.float64(0.928), 32: np.float64(0.931)}
+wrote results/designed_r4/sweep_H.png

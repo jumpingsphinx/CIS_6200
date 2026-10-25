@@ -1,0 +1,17 @@
+H=16 end_only  bayes                err=0.0478  start 0.157 peak 0.728 final 0.724 +- 0.009
+H=16 end_only  blind_spot/uniform   err=0.0478  start 0.156 peak 0.667 final 0.637 +- 0.006
+H=16 end_only  random_flip/uniform  err=0.0478  start 0.164 peak 0.725 final 0.721 +- 0.010
+H=16 per_step  bayes                err=0.0478  start 0.157 peak 0.728 final 0.726 +- 0.009
+H=16 per_step  blind_spot/uniform   err=0.0478  start 0.156 peak 0.513 final 0.430 +- 0.003
+H=16 per_step  random_flip/uniform  err=0.0478  start 0.164 peak 0.727 final 0.724 +- 0.010
+wrote results/designed_r8/sweep_H_curves_H16.png
+H=32 end_only  bayes                err=0.0528  start 0.156 peak 0.727 final 0.725 +- 0.013
+H=32 end_only  blind_spot/uniform   err=0.0528  start 0.157 peak 0.677 final 0.646 +- 0.011
+H=32 end_only  random_flip/uniform  err=0.0528  start 0.152 peak 0.725 final 0.723 +- 0.013
+H=32 per_step  bayes                err=0.0528  start 0.156 peak 0.727 final 0.726 +- 0.013
+H=32 per_step  blind_spot/uniform   err=0.0528  start 0.157 peak 0.473 final 0.425 +- 0.010
+H=32 per_step  random_flip/uniform  err=0.0528  start 0.152 peak 0.727 final 0.725 +- 0.013
+wrote results/designed_r8/sweep_H_curves_H32.png
+always follow filter: {16: np.float64(0.734), 32: np.float64(0.736)}
+filter MAP (Bayes-optimal): {16: np.float64(0.884), 32: np.float64(0.884)}
+wrote results/designed_r8/sweep_H.png
