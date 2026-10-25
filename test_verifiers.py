@@ -6,7 +6,7 @@ kind is an independent one.
 """
 import numpy as np
 
-from task import TaskConfig, apply_actions
+from task import apply_actions, task_config
 from verifiers import (KINDS, acceptance_table, aggregate_error, classify_kinds, make_pool,
                        margin_profile, placement_profile, verdicts)
 
@@ -28,8 +28,9 @@ def print_table(name, tab):
         print(f"  {c:12s}" + "".join(f"{tab[(c, k)][0]:9.3f} (n={tab[(c, k)][1]:6d})" for k in KINDS))
 
 
-def main():
-    cfg = TaskConfig(H=8)
+def main(task):
+    print(f"=== task: {task}")
+    cfg = task_config(task, 8)
     rng = np.random.default_rng(0)
     pool = make_pool(cfg, 4000, rng)
     idx = np.arange(4000)
@@ -50,7 +51,7 @@ def main():
     m = pool.margin
     assert np.allclose(m, margin_profile(pool.post_a, pool.states))
     print(f"mean true margin: stable {m[~pool.switch].mean():.3f}, switch {m[pool.switch].mean():.3f}")
-    assert m[pool.switch].mean() < m[~pool.switch].mean() - 0.2
+    assert m[pool.switch].mean() < m[~pool.switch].mean() - 0.2 * (task == "rebuild") - 0.1 * (task != "rebuild")
 
     # blind arrangement == wrong_mode kind whenever the filter is right around a true switch
     x, prev = pool.states, np.concatenate([np.zeros((4000, 1), int), pool.states[:, :-1]], 1)
@@ -69,9 +70,16 @@ def main():
     print("per-kind acceptance on base rollouts")
     print_table("bayes", tb)
     print_table("blind_spot", tl)
-    # the per-mode-fate quantity: at switch steps the blind spot accepts wrong_mode above TPR
-    assert tl[("switch", "wrong_mode")][0] > tl[("switch", "correct")][0]
+    # bayes ranks correct above wrong_mode at switch steps on either task
     assert tb[("switch", "wrong_mode")][0] < tb[("switch", "correct")][0]
+    # The per-mode-fate quantity against the TRUTH is a property of the task, not the code:
+    # on `rebuild` (hint noise 0.05) the lagging verifier clearly inverts the ranking; on
+    # `original` (hint noise 0.2) about half of filter-called switches are false alarms, where
+    # keeping the previous mode is right, so the inversion is roughly a tie.
+    gap = tl[("switch", "wrong_mode")][0] - tl[("switch", "correct")][0]
+    print(f"  blind_spot at switch steps: wrong_mode - correct acceptance = {gap:+.3f}")
+    if task == "rebuild":
+        assert gap > 0.2
 
     err_blind = aggregate_error(v_blind, v_bayes)
     e_flip = placement_profile("uniform", cfg.H, err_blind)
@@ -100,4 +108,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    for task in ("original", "rebuild"):
+        main(task)

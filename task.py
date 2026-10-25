@@ -1,17 +1,20 @@
 """Toy state-tracking task + exact Bayes verifier (forward filter).
 
-NOTE: reconstructed from the handoff spec because the original validated task.py was
-not attached. If your original differs (swap scheme, defaults), swap it in and keep
-the interface below: sample_episode / forward_filter(_batch) / apply_actions / CAYLEY.
+World: 4 items in a permutation. At each step t = 0..H-1 two position-swaps that share
+exactly one position (so they do NOT commute) are on offer. A hidden 2-state Markov mode
+m_t picks which one is applied to the true arrangement. A hint h_t reports m_t, flipped
+w.p. eps_hint. Offers and hints are observed; modes and arrangements are hidden.
 
-World: 4 items in a permutation (S = 24 arrangements). At each step t = 0..H-1 the
-environment offers two position-swaps that share exactly one position (so they do
-NOT commute). A hidden 2-state Markov mode m_t picks which offered swap is applied to
-the true arrangement. A hint h_t reports m_t, flipped w.p. eps_hint. The offers and
-hints are observed; modes and arrangements are hidden.
-
-Offers are resampled per step: with one fixed pair of overlapping swaps only the 6
-arrangements of S_3 are reachable, while per-step offers reach all 24.
+Two task variants (TASKS):
+  original  the task of task_original.py: the same two swaps (0,1) and (1,2) every step,
+            stay 0.8, hint noise 0.2. One hint's evidence (0.8 : 0.2) exactly balances
+            the prior odds of staying (0.8 : 0.2), so the filter's mode call depends on
+            the hint history and its margins are thin after a switch. Only the 6
+            arrangements of S_3 on positions 0-2 are reachable. Default.
+  rebuild   reconstructed before the original was available: a fresh random overlapping
+            pair each step (all 24 arrangements reachable), stay 0.85, hint noise 0.05.
+            Every single hint decides the mode call. Results before 2026-10-26 used this.
+test_task.py checks that `original` reproduces task_original.py's filter exactly.
 
 Arrangements are indices into PERMS; a_t is the arrangement AFTER step t's swap,
 starting from INIT (identity) before step 0.
@@ -65,11 +68,24 @@ def _cayley(p, q):
 CAYLEY = np.array([[_cayley(p, q) for q in PERMS] for p in PERMS])
 
 
+# The original task's two swaps, (0,1) for mode 0 and (1,2) for mode 1.
+FIXED_OFFER = (TRANSPOSITIONS.index((0, 1)), TRANSPOSITIONS.index((1, 2)))
+
+
 @dataclass
 class TaskConfig:
     H: int = 8
-    p_stay: float = 0.85
-    eps_hint: float = 0.05
+    p_stay: float = 0.8
+    eps_hint: float = 0.2
+    offers: str = "fixed"  # "fixed" (FIXED_OFFER every step) or "random" (fresh pair per step)
+
+
+TASKS = {"original": dict(p_stay=0.8, eps_hint=0.2, offers="fixed"),
+         "rebuild": dict(p_stay=0.85, eps_hint=0.05, offers="random")}
+
+
+def task_config(name, H):
+    return TaskConfig(H=H, **TASKS[name])
 
 
 @dataclass
@@ -82,9 +98,12 @@ class Episode:
 
 def sample_episode(cfg: TaskConfig, rng) -> Episode:
     H = cfg.H
-    pairs = np.array(OFFER_PAIRS)[rng.integers(len(OFFER_PAIRS), size=H)]
-    flip_order = rng.random(H) < 0.5
-    offers = np.where(flip_order[:, None], pairs[:, ::-1], pairs)
+    if getattr(cfg, "offers", "random") == "fixed":  # configs pickled before `offers` were random
+        offers = np.tile(FIXED_OFFER, (H, 1))
+    else:
+        pairs = np.array(OFFER_PAIRS)[rng.integers(len(OFFER_PAIRS), size=H)]
+        flip_order = rng.random(H) < 0.5
+        offers = np.where(flip_order[:, None], pairs[:, ::-1], pairs)
     modes = np.empty(H, dtype=int)
     modes[0] = rng.integers(2)
     for t in range(1, H):

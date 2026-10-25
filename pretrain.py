@@ -1,6 +1,6 @@
 """Pretrain the tiny transformer on the imperfect teacher, then audit the base model.
 
-  python pretrain.py --H 8
+  python pretrain.py --H 8 [--task original]   -> checkpoints/<task>/base_H8.pt
 
 Reference point: the teacher's three kinds always give three distinct arrangements, so
 the best achievable per-step cross-entropy is H(BASE) = teacher_entropy() exactly; a model
@@ -22,7 +22,7 @@ import torch.nn.functional as F
 
 from bench import BASE
 from model import ModelConfig, Policy, device, generate, n_params
-from task import TaskConfig
+from task import task_config
 from teacher import ARR, KINDS, act_pos, encode, policy_kinds, teacher_entropy, teacher_rollouts
 from verifiers import (KINDS as TRUTH_KINDS, acceptance_table, aggregate_error, classify_kinds,
                        make_pool, placement_profile, verdicts)
@@ -52,13 +52,14 @@ def eval_ce(policy, pool, rng, dev, bs=1000):
     return tot / n
 
 
-def pretrain(H, steps, bs=256, lr=1e-3, n_train=100_000, seed=0, log_every=250, policy=None):
+def pretrain(H, steps, bs=256, lr=1e-3, n_train=100_000, seed=0, log_every=250, policy=None,
+             task="original"):
     """Train from scratch, or continue training `policy` (fresh data and lr schedule).
     Returns the policy, task config and final val CE."""
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     dev = device()
-    tcfg = TaskConfig(H=H)
+    tcfg = task_config(task, H)
     t0 = time.time()
     train, val = make_pool(tcfg, n_train, rng), make_pool(tcfg, 5000, rng)
     print(f"data: {n_train} train / 5000 val episodes at H={H} ({time.time() - t0:.1f}s)")
@@ -130,10 +131,11 @@ def main():
     ap.add_argument("--H", type=int, default=8)
     ap.add_argument("--steps", type=int, default=4000)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--task", default="original")
     args = ap.parse_args()
-    policy, tcfg, _ = pretrain(args.H, args.steps, seed=args.seed)
-    os.makedirs("checkpoints", exist_ok=True)
-    path = f"checkpoints/base_H{args.H}.pt"
+    policy, tcfg, _ = pretrain(args.H, args.steps, seed=args.seed, task=args.task)
+    os.makedirs(f"checkpoints/{args.task}", exist_ok=True)
+    path = f"checkpoints/{args.task}/base_H{args.H}.pt"
     torch.save({"model": policy.state_dict(), "model_cfg": policy.cfg, "task_cfg": tcfg}, path)
     print(f"saved {path}")
     audit(policy, tcfg)

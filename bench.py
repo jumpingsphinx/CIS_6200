@@ -20,7 +20,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from task import TaskConfig, apply_actions
+from task import apply_actions, task_config
 from verifiers import aggregate_error, make_pool, placement_profile, verdicts
 
 N_KINDS = 3
@@ -30,8 +30,7 @@ BASE = (0.80, 0.10, 0.10)
 @dataclass
 class BenchConfig:
     H: int = 8
-    p_stay: float = 0.85
-    eps_hint: float = 0.05
+    task: str = "original"     # task.TASKS key
     verifier: str = "bayes"
     placement: str = "uniform"
     rate: float = 0.0          # e_t on the placed positions
@@ -112,7 +111,7 @@ def evaluate(theta, pool, idx, rng):
 
 def run(cfg: BenchConfig):
     rng = np.random.default_rng(cfg.seed)
-    tcfg = TaskConfig(H=cfg.H, p_stay=cfg.p_stay, eps_hint=cfg.eps_hint)
+    tcfg = task_config(cfg.task, cfg.H)
     pool = make_pool(tcfg, cfg.n_pool, rng)
     eval_pool = make_pool(tcfg, cfg.n_eval, rng)
     eval_idx = np.arange(cfg.n_eval)
@@ -148,7 +147,7 @@ def run(cfg: BenchConfig):
 def base_aggregate_error(cfg: BenchConfig, n=4000, G=8):
     """Aggregate error vs bayes of cfg's verifier on BASE-policy rollouts."""
     rng = np.random.default_rng(10_000 + cfg.seed)
-    tcfg = TaskConfig(H=cfg.H, p_stay=cfg.p_stay, eps_hint=cfg.eps_hint)
+    tcfg = task_config(cfg.task, cfg.H)
     pool = make_pool(tcfg, n, rng)
     idx = np.arange(n)
     theta = np.log(np.broadcast_to(np.array(cfg.base), (cfg.H, 2, N_KINDS)))
@@ -160,7 +159,7 @@ def base_aggregate_error(cfg: BenchConfig, n=4000, G=8):
 def matched_flip(cfg: BenchConfig, target_err, placement):
     """random_flip config with `placement` whose aggregate error on base rollouts is target."""
     # a flip disagrees with bayes w.p. exactly e_t, so rate = target / placed fraction
-    tcfg = TaskConfig(H=cfg.H, p_stay=cfg.p_stay, eps_hint=cfg.eps_hint)
+    tcfg = task_config(cfg.task, cfg.H)
     margin = make_pool(tcfg, 4000, np.random.default_rng(0)).margin if placement == "thin" else None
     placed = placement_profile(placement, cfg.H, 1.0, margin=margin).mean()
     return replace(cfg, verifier="random_flip", placement=placement,
@@ -185,11 +184,12 @@ def main():
     ap.add_argument("--H", type=int, default=8)
     ap.add_argument("--iters", type=int, default=400)
     ap.add_argument("--seeds", type=int, default=3)
-    ap.add_argument("--out", default="results/bench_H8")
+    ap.add_argument("--task", default="original")
+    ap.add_argument("--out", default=None)
     args = ap.parse_args()
     import plots
 
-    base = BenchConfig(H=args.H, iters=args.iters)
+    base = BenchConfig(H=args.H, iters=args.iters, task=args.task)
     results = {}
     for credit in ("end_only", "per_step"):
         for name, (c, err) in signature_conditions(replace(base, credit=credit)).items():
@@ -199,7 +199,7 @@ def main():
             print(f"{credit:9s} {name:20s} rate={c.rate:.3f} base_err={err:.4f}"
                   f"  success start {m[0]:.3f} peak {m.max():.3f} end {m[-1]:.3f}"
                   f"  pi(other|switch) end {np.mean([r['pi_other_switch'][-1] for r in runs]):.3f}")
-    plots.bench_curves(results, args.out)
+    plots.bench_curves(results, args.out or f"results/{args.task}/bench_H{args.H}")
 
 
 if __name__ == "__main__":

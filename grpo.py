@@ -44,7 +44,7 @@ class GRPOConfig:
     n_eval: int = 1000
     eval_every: int = 10
     seed: int = 0
-    ckpt: str = "checkpoints/base_H8.pt"
+    ckpt: str = "checkpoints/original/base_H8.pt"
 
 
 def load_base(path, dev):
@@ -162,9 +162,10 @@ def main():
     ap.add_argument("--iters", type=int, default=300)
     ap.add_argument("--lr", type=float, default=3e-5)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--task", default="original")
     args = ap.parse_args()
     cfg = GRPOConfig(H=args.H, verifier=args.verifier, credit=args.credit, iters=args.iters, lr=args.lr,
-                     seed=args.seed, ckpt=f"checkpoints/base_H{args.H}.pt")
+                     seed=args.seed, ckpt=f"checkpoints/{args.task}/base_H{args.H}.pt")
     if args.verifier == "blind_spot":
         cfg = replace(cfg, rate=1.0 if args.rate is None else args.rate)
     elif args.verifier == "random_flip":

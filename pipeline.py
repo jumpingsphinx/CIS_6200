@@ -1,9 +1,9 @@
 """Unattended transformer pipeline: for each H, pretrain -> pilot -> signature runs.
 
-  python pipeline.py --H 16 32 8 --seeds 3
+  python pipeline.py --H 16 32 8 --seeds 3 [--task original]
 
-Per H (outputs in results/tf_H{H}/):
-  1. base model: checkpoints/base_H{H}.pt, pretrained if missing; one continuation if the
+Per H (outputs in results/<task>/tf_H{H}/):
+  1. base model: checkpoints/<task>/base_H{H}.pt, pretrained if missing; one continuation if the
      val CE is not within FLOOR_TOL of the teacher-entropy floor; then the base audit.
   2. pilot: one per_step blind_spot run of PILOT_ITERS to see when the collapse happens.
      Budget = 1.5x the iteration where pi(OTHER | switch) first reaches 90% of its pilot
@@ -60,28 +60,28 @@ def log(msg):
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def ensure_base(H):
-    path = f"checkpoints/base_H{H}.pt"
+def ensure_base(H, task):
+    path = f"checkpoints/{task}/base_H{H}.pt"
     if os.path.exists(path):
         log(f"H={H}: base model exists ({path})")
         return path
     import pretrain as pt
     steps = PRETRAIN_STEPS.get(H, 4000)
     log(f"H={H}: pretraining {steps} steps")
-    policy, tcfg, ce = pt.pretrain(H, steps)
+    policy, tcfg, ce = pt.pretrain(H, steps, task=task)
     floor = teacher_entropy()
     if ce > floor + FLOOR_TOL:
         log(f"H={H}: val CE {ce:.4f} > floor {floor:.4f} + {FLOOR_TOL}; continuing {steps} steps at lr 3e-4")
-        policy, tcfg, ce = pt.pretrain(H, steps, lr=3e-4, seed=1, policy=policy)
+        policy, tcfg, ce = pt.pretrain(H, steps, lr=3e-4, seed=1, policy=policy, task=task)
     log(f"H={H}: final val CE {ce:.4f} (floor {floor:.4f})")
     pt.audit(policy, tcfg)
+    os.makedirs(f"checkpoints/{task}", exist_ok=True)
     if ce > floor + FLOOR_TOL:
         # GRPO on a base model that cannot track state is uninterpretable: skip this H
         torch.save({"model": policy.state_dict(), "model_cfg": policy.cfg, "task_cfg": tcfg},
-                   f"checkpoints/base_H{H}_FAILED.pt")
+                   f"checkpoints/{task}/base_H{H}_FAILED.pt")
         log(f"H={H}: base model did not reach the floor; skipping H={H} (saved as base_H{H}_FAILED.pt)")
         return None
-    os.makedirs("checkpoints", exist_ok=True)
     torch.save({"model": policy.state_dict(), "model_cfg": policy.cfg, "task_cfg": tcfg}, path)
     return path
 
@@ -138,23 +138,24 @@ def signature(H, ckpt, iters, seeds, out):
             log(f"H={H} s{s} {credit:9s} {name:20s} success peak {hist['success'].max():.3f}"
                 f" final {hist['success'][-5:].mean():.3f}  pi(other|switch) {hist['pi_other_switch'][-1]:.3f}"
                 f"  ({(time.time() - t0) / 60:.1f} min)")
-        plot(H, seeds, out, conds)
+        plot(seeds, out, conds)
 
 
-def plot(H, seeds, out, conds):
+def plot(seeds, out, conds):
     results = {}
     for credit, name, _ in conds:
         runs = [dict(np.load(p)) for s in range(seeds)
                 if os.path.exists(p := f"{out}/{credit}__{name.replace('/', '-')}__s{s}.npz")]
         if runs:
             results[(credit, name)] = runs
-    plots.bench_curves(results, f"results/tf_H{H}_curves")
+    plots.bench_curves(results, f"{out}_curves")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--H", type=int, nargs="+", default=[16, 32])
     ap.add_argument("--seeds", type=int, default=3)
+    ap.add_argument("--task", default="original")
     args = ap.parse_args()
     if torch.cuda.is_available():
         # Windows drivers fall back to system RAM instead of raising OOM, and a run whose
@@ -163,9 +164,9 @@ def main():
         torch.cuda.set_per_process_memory_fraction(0.85)
     with keep_awake():
         for H in args.H:
-            out = f"results/tf_H{H}"
+            out = f"results/{args.task}/tf_H{H}"
             os.makedirs(out, exist_ok=True)
-            ckpt = ensure_base(H)
+            ckpt = ensure_base(H, args.task)
             torch.cuda.empty_cache()
             if ckpt is not None:
                 signature(H, ckpt, size_budget(H, ckpt, out), args.seeds, out)

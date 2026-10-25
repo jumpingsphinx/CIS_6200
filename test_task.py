@@ -11,9 +11,9 @@ from collections import deque
 
 import numpy as np
 
-from task import (CAYLEY, INIT, OFFER_PAIRS, PERMS, S, SWAP_TABLE, TRANSPOSITIONS,
+from task import (CAYLEY, FIXED_OFFER, INIT, OFFER_PAIRS, PERMS, S, SWAP_TABLE, TRANSPOSITIONS,
                   TaskConfig, apply_actions, forward_filter, forward_filter_batch,
-                  sample_episode)
+                  sample_episode, task_config)
 
 
 def brute_force(offers, hints, cfg, t, hints_used=None):
@@ -99,13 +99,51 @@ def test_noncommuting_and_reachability():
     for a, b in OFFER_PAIRS:
         assert any(SWAP_TABLE[SWAP_TABLE[s, a], b] != SWAP_TABLE[SWAP_TABLE[s, b], a] for s in range(S))
     rng = np.random.default_rng(3)
-    cfg = TaskConfig(H=12)
-    seen = set()
-    for _ in range(500):
-        ep = sample_episode(cfg, rng)
-        assert np.array_equal(ep.states, apply_actions(ep.offers, ep.modes))
-        seen.update(ep.states.tolist())
-    assert len(seen) == len(PERMS)
+    for name, n_reach in (("rebuild", len(PERMS)), ("original", 6)):
+        cfg = task_config(name, 12)
+        seen = set()
+        for _ in range(500):
+            ep = sample_episode(cfg, rng)
+            assert np.array_equal(ep.states, apply_actions(ep.offers, ep.modes))
+            seen.update(ep.states.tolist())
+        print(f"{name}: {len(seen)} arrangements reachable")
+        assert len(seen) == n_reach
+
+
+def test_original_task_reproduced():
+    """task_config('original') must match task_original.py: same arrangement order, swap
+    tables, Cayley distances, filter output, and episode statistics."""
+    from task_original import Task, cayley_distance
+    T = Task(seed=11)
+    assert T.states == PERMS
+    for m in range(2):
+        assert np.array_equal(T.swap_idx[m], SWAP_TABLE[:, FIXED_OFFER[m]])
+    assert all(cayley_distance(p, q) == CAYLEY[i, j] for i, p in enumerate(PERMS) for j, q in enumerate(PERMS))
+    rng = np.random.default_rng(12)
+    worst = 0.0
+    for H in (1, 5, 16, 32):
+        cfg = task_config("original", H)
+        offers = np.tile(FIXED_OFFER, (H, 1))
+        hint_sets = [rng.integers(2, size=H) for _ in range(30)] + [T.sample_episode(H)["h"] for _ in range(30)]
+        for h in hint_sets:
+            pm_ref, pa_ref = T.forward_filter(h)
+            pm, pa = forward_filter(offers, h, cfg)
+            worst = max(worst, np.abs(pm - pm_ref).max(), np.abs(pa - pa_ref).max())
+    print(f"filter vs task_original.forward_filter: max abs diff = {worst:.1e}")
+    assert worst < 1e-12
+    # episodes: same mode-switch, hint-flip and first-mode rates, same state dynamics
+    H, n = 16, 4000
+    mine = [sample_episode(task_config("original", H), rng) for _ in range(n)]
+    ref = [T.sample_episode(H) for _ in range(n)]
+    for f_mine, f_ref, what in [
+            (lambda e: np.mean(e.modes[1:] != e.modes[:-1]), lambda e: np.mean(e["m"][1:] != e["m"][:-1]), "switch"),
+            (lambda e: np.mean(e.hints != e.modes), lambda e: np.mean(e["h"] != e["m"]), "hint flip"),
+            (lambda e: e.modes[0], lambda e: e["m"][0], "first mode")]:
+        a, b = np.mean([f_mine(e) for e in mine]), np.mean([f_ref(e) for e in ref])
+        print(f"  {what:10s} mine {a:.4f}  original {b:.4f}")
+        assert abs(a - b) < 0.02
+    for e in ref[:200]:
+        assert np.array_equal(e["a"], apply_actions(np.tile(FIXED_OFFER, (H, 1)), e["m"]))
 
 
 if __name__ == "__main__":
@@ -114,4 +152,5 @@ if __name__ == "__main__":
     test_batch_filter_matches_single()
     test_cayley_vs_bfs()
     test_noncommuting_and_reachability()
+    test_original_task_reproduced()
     print("PASS")

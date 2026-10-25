@@ -7,7 +7,7 @@ positions at long H have few of them.
 What moves pi(OTHER | t, switch) is the advantage gap E[A | OTHER] - E[A | FOLLOW] at switch
 steps. Split by on-track status at t-1, measured over the first quarter of training:
   net gap ~= on_share * gap_on + (1 - on_share) * gap_off
-Result (see results/diag_partial_collapse.log): on-track rollouts push OTHER hard at every
+Result on the rebuild task (see results/diag_partial_collapse.log): on-track rollouts push OTHER hard at every
 position, but their share falls from ~1 to ~0.05 by t=31, while off-track rollouts push
 mildly the other way (they are rejected either way and take the group baseline; an
 off-track FOLLOW occasionally rejoins the filter's track after it revises). The net gap
@@ -15,6 +15,8 @@ goes to ~0 at late positions and the KL holds them near base. Note: the share of
 with any verdict variance is NOT a usable proxy, since a position that has collapsed
 stops producing variance.
 """
+import os
+import sys
 from dataclasses import replace
 
 import matplotlib
@@ -26,7 +28,7 @@ import numpy as np
 from bench import BASE, advantages, rollout, softmax
 from bench import run as bench_run
 from run import conditions
-from task import INIT, TaskConfig
+from task import INIT, task_config
 from verifiers import make_pool, verdicts
 
 G = 8
@@ -57,9 +59,9 @@ def gap_stats(thetas, pool, rng):
     return on_share, gap_on, gap_off, on_share * gap_on + (1 - on_share) * gap_off
 
 
-def analyse(H, seeds, rng):
-    cfg = conditions(H, "per_step")[0]["blind_spot/uniform"]
-    pool = make_pool(TaskConfig(H=H), 2000, rng)
+def analyse(H, seeds, rng, task):
+    cfg = conditions(H, "per_step", task)[0]["blind_spot/uniform"]
+    pool = make_pool(task_config(task, H), 2000, rng)
     pis, stats = [], []
     for s in range(seeds):
         hist, theta = bench_run(replace(cfg, seed=s))
@@ -68,11 +70,11 @@ def analyse(H, seeds, rng):
     return np.mean(pis, 0), [np.mean([s[i] for s in stats], 0) for i in range(4)]
 
 
-def main():
+def main(task="original"):
     rng = np.random.default_rng(0)
     fig, axes = plt.subplots(1, 2, figsize=(11, 3.6))
     for ax, H in zip(axes, (8, 32)):
-        pi, (on_share, gap_on, gap_off, net) = analyse(H, 3, rng)
+        pi, (on_share, gap_on, gap_off, net) = analyse(H, 3, rng, task)
         t = np.arange(1, H)
         print(f"\nH={H}  (base pi_other = {BASE[1]:.2f}; gaps over first quarter of training)")
         print("   t  on_share   gap_on  gap_off      net  pi_other_final")
@@ -89,9 +91,11 @@ def main():
         ax.set_xlabel("position t")
     axes[0].legend(fontsize=7)
     fig.tight_layout()
-    fig.savefig("results/diag_partial_collapse.png", dpi=120)
-    print("wrote results/diag_partial_collapse.png")
+    out = f"results/{task}/diag_partial_collapse.png"
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    fig.savefig(out, dpi=120)
+    print(f"wrote {out}")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else "original")
