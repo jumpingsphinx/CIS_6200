@@ -119,7 +119,7 @@ def run(cfg: BenchConfig):
     log_ref = np.log(np.broadcast_to(np.array(cfg.base), (cfg.H, 2, N_KINDS)))
     theta = log_ref.copy()
     hist = {k: [] for k in ("iter", "success", "step_acc", "pi_other_switch",
-                            "pi_follow_stable", "verr", "kl")}
+                            "pi_follow_stable", "verr", "kl", "theta")}
     verr = []
     for it in range(cfg.iters + 1):
         idx = rng.integers(cfg.n_pool, size=cfg.B)
@@ -136,6 +136,7 @@ def run(cfg: BenchConfig):
             hist["pi_follow_stable"].append(pi[:, 0, 0].mean())
             hist["verr"].append(np.mean(verr))
             hist["kl"].append(float((pi * (np.log(pi) - log_ref)).sum(-1).mean()))
+            hist["theta"].append(theta.copy())
             verr = []
         if it == cfg.iters:
             break
