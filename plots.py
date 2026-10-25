@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 STYLE = {"bayes": ("k", "-"), "blind_spot": ("C3", None), "random_flip": ("C0", None)}
-DASH = {"uniform": "-", "early": "--", "late": ":"}
+DASH = {"uniform": "-", "early": "--", "late": ":", "30pct": "-."}
 
 
 def _style(name):
@@ -41,6 +41,42 @@ def bench_curves(results, out, metrics=("success", "step_acc", "pi_other_switch"
         axes[0, j].set_title(credit)
         axes[-1, j].set_xlabel("GRPO iteration")
     axes[0, -1].legend(fontsize=7, loc="best")
+    fig.tight_layout()
+    fig.savefig(out + ".png", dpi=120)
+    np.savez(out + ".npz", **flat)
+    print(f"wrote {out}.png")
+
+
+def success_vs_H(table, Hs, out, ceiling=None):
+    """table: {(credit, condition, H): final success per seed}. Two rows: absolute
+    success (with the reachable ceiling, if given) and success relative to the bayes
+    verifier at the same H and credit."""
+    credits = sorted({c for c, _, _ in table}, key=["end_only", "per_step"].index)
+    names = list(dict.fromkeys(n for _, n, _ in table))
+    fig, axes = plt.subplots(2, len(credits), figsize=(5.5 * len(credits), 6.4), sharex=True,
+                             sharey="row", squeeze=False)
+    flat = {"H": np.array(Hs)}
+    for j, credit in enumerate(credits):
+        bayes = np.array([table[(credit, "bayes", H)].mean() for H in Hs])
+        for name in names:
+            y = np.stack([table[(credit, name, H)] for H in Hs])  # [nH, seeds]
+            color, ls = _style(name)
+            for i, (val, lo, hi) in enumerate([(y.mean(1), y.min(1), y.max(1)),
+                                               (y.mean(1) / bayes, y.min(1) / bayes, y.max(1) / bayes)]):
+                ax = axes[i, j]
+                ax.plot(Hs, val, color=color, ls=ls, marker="o", label=name)
+                ax.fill_between(Hs, lo, hi, color=color, alpha=0.1, lw=0)
+            flat[f"{credit}|{name}"] = y
+        if ceiling is not None:
+            axes[0, j].plot(Hs, ceiling, color="0.6", ls="--", label="ceiling (follow filter)")
+            flat["ceiling"] = np.array(ceiling)
+        axes[0, j].set_title(credit)
+        axes[-1, j].set_xlabel("horizon H")
+        axes[-1, j].set_xscale("log", base=2)
+        axes[-1, j].set_xticks(Hs, [str(h) for h in Hs])
+    axes[0, 0].set_ylabel("final success")
+    axes[1, 0].set_ylabel("success / bayes")
+    axes[0, -1].legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(out + ".png", dpi=120)
     np.savez(out + ".npz", **flat)
