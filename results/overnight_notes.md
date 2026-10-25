@@ -46,3 +46,12 @@ Pipeline: `python pipeline.py --H 16 32 8 --seeds 3`, log in `results/pipeline.l
 | end_only | 0.230 | 0.226 | 0.231 |
 - Ceiling 0.246. Per-step blind spot keeps 39% of bayes (H=8 long runs ~53%, H=16 46%).
 - No incidents after the 23:55 fix. Seeds 1-2 running; expected finish ~17:10, then H=8.
+
+## 17:19 — H=32 finished (3 seeds, 3000 iterations each, ~39 min per run)
+| credit | bayes | blind_spot | random_flip (matched 3.3%) |
+|---|---|---|---|
+| per_step | 0.231 ± 0.004 | **0.088 ± 0.002** (peak 0.162) | 0.231 ± 0.003 |
+| end_only | 0.231 ± 0.003 | 0.225 ± 0.007 | 0.230 ± 0.003 |
+- Ceiling 0.246. Per-step blind spot keeps 38% of bayes; pi(OTHER|switch) 0.42.
+- 13:00-14:00 runs were ~8% slower: GPU at its 40 W limit with lower clocks (shared CPU/GPU power
+  budget); memory placement was unchanged. Not changed (power settings).
