@@ -17,3 +17,14 @@ Pipeline: `python pipeline.py --H 16 32 8 --seeds 3`, log in `results/pipeline.l
   empties the cache between runs. Test added (chunked == unchunked under argmax sampling).
 - After restart: 3.3 GB dedicated, 78 MB shared. Lost: the one in-progress run (~35 min).
   Old log kept as `results/pipeline_run1_slow.log`. No results were affected (only speed).
+
+## 04:15 — H=16 finished (3 seeds, 2500 iterations each, 14.5 min per run)
+| credit | bayes | blind_spot | random_flip (matched 4.7%) |
+|---|---|---|---|
+| per_step | 0.468 ± 0.012 | **0.217 ± 0.008** (peak 0.446) | 0.468 ± 0.012 |
+| end_only | 0.468 ± 0.012 | 0.468 ± 0.012 | 0.468 ± 0.012 |
+- Ceiling (always follow the filter) 0.468. Per-step blind spot ends at 46% of it; pi(OTHER|switch) 0.43.
+- Collapse onset varies a lot by seed (~iteration 400 for one, ~1300 for another); all three had
+  plateaued by ~1500, so the 2500 budget covered it.
+- End-only: no collapse at all (pi(OTHER|switch) 0.000), unlike the bench (73% of bayes).
+- Figure: `results/tf_H16_curves.png`.
