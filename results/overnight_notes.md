@@ -28,3 +28,21 @@ Pipeline: `python pipeline.py --H 16 32 8 --seeds 3`, log in `results/pipeline.l
   plateaued by ~1500, so the 2500 budget covered it.
 - End-only: no collapse at all (pi(OTHER|switch) 0.000), unlike the bench (73% of bayes).
 - Figure: `results/tf_H16_curves.png`.
+
+## 04:42 — H=32 base model and pilot
+- Base model: val CE 0.637 (floor 0.639).
+- Pilot (per_step blind spot): success 0.04 → 0.13 by iteration 150, then down to ~0.09; pi(OTHER|switch)
+  ~0.35 by iteration 1000. The collapse starts EARLIER than at H=16 (~400-1300) and H=8 (~400).
+  Untested idea for the morning: a 32-step episode has ~4x more switch steps per update, so the
+  shared network may learn to recognise switches faster.
+- 05:34 budget: 3000 iterations (the cap; 90% of the pilot's peak pi 0.44 reached at iteration 2450).
+  ~40 min per run -> seed 0 done ~09:45, all of H=32 ~18:00, then H=8 (~1.5 h).
+- Runs take 38.6 min; memory stays in VRAM (3.47 GB dedicated, 78 MB shared).
+
+## 09:25 — H=32 seed 0 complete (6 conditions)
+| credit | bayes | blind_spot | random_flip (matched) |
+|---|---|---|---|
+| per_step | 0.231 | **0.090** (peak 0.147) | 0.231 |
+| end_only | 0.230 | 0.226 | 0.231 |
+- Ceiling 0.246. Per-step blind spot keeps 39% of bayes (H=8 long runs ~53%, H=16 46%).
+- No incidents after the 23:55 fix. Seeds 1-2 running; expected finish ~17:10, then H=8.
