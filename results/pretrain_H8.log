@@ -1,0 +1,39 @@
+data: 100000 train / 5000 val episodes at H=8 (8.3s)
+model: 1.23M params on cuda
+step   250  train CE 0.7894  val CE 0.7403  (floor 0.6390)  12s
+step   500  train CE 0.6590  val CE 0.6948  (floor 0.6390)  24s
+step   750  train CE 0.6657  val CE 0.6846  (floor 0.6390)  35s
+step  1000  train CE 0.6897  val CE 0.6750  (floor 0.6390)  47s
+step  1250  train CE 0.7019  val CE 0.6678  (floor 0.6390)  59s
+step  1500  train CE 0.6818  val CE 0.6692  (floor 0.6390)  70s
+step  1750  train CE 0.6425  val CE 0.6623  (floor 0.6390)  82s
+step  2000  train CE 0.6557  val CE 0.6616  (floor 0.6390)  94s
+step  2250  train CE 0.6638  val CE 0.6537  (floor 0.6390)  106s
+step  2500  train CE 0.6577  val CE 0.6506  (floor 0.6390)  117s
+step  2750  train CE 0.6519  val CE 0.6496  (floor 0.6390)  129s
+step  3000  train CE 0.6763  val CE 0.6347  (floor 0.6390)  141s
+step  3250  train CE 0.6432  val CE 0.6428  (floor 0.6390)  153s
+step  3500  train CE 0.6267  val CE 0.6463  (floor 0.6390)  164s
+step  3750  train CE 0.6450  val CE 0.6380  (floor 0.6390)  176s
+step  4000  train CE 0.6690  val CE 0.6455  (floor 0.6390)  188s
+saved checkpoints/base_H8.pt
+
+[teacher] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.801  other 0.099  stale 0.100  invalid 0.000
+  switch  follow 0.799  other 0.102  stale 0.099  invalid 0.000
+  truth success 0.149  step acc 0.376
+  blind_spot aggregate error 0.0702; matched random_flip 0.0701
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.795       0.491       0.000       0.077
+    blind_spot        0.063       0.342       0.000       0.029
+    random_flip       0.757       0.493       0.069       0.139
+
+[model] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.798  other 0.100  stale 0.100  invalid 0.003
+  switch  follow 0.803  other 0.096  stale 0.098  invalid 0.003
+  truth success 0.147  step acc 0.373
+  blind_spot aggregate error 0.0692; matched random_flip 0.0700
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.797       0.498       0.000       0.073
+    blind_spot        0.058       0.329       0.000       0.027
+    random_flip       0.759       0.504       0.070       0.135

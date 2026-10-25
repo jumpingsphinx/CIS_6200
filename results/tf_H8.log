@@ -1,0 +1,8 @@
+blind_spot aggregate error on base-model rollouts: 0.0665
+end_only  bayes                rate=0.0000  success start 0.158 peak 0.670 final 0.664 +- 0.008  pi(other|switch) end 0.001
+end_only  blind_spot/uniform   rate=1.0000  success start 0.158 peak 0.666 final 0.660 +- 0.008  pi(other|switch) end 0.002
+end_only  random_flip/uniform  rate=0.0665  success start 0.158 peak 0.667 final 0.660 +- 0.008  pi(other|switch) end 0.001
+per_step  bayes                rate=0.0000  success start 0.158 peak 0.672 final 0.665 +- 0.007  pi(other|switch) end 0.001
+per_step  blind_spot/uniform   rate=1.0000  success start 0.158 peak 0.649 final 0.641 +- 0.007  pi(other|switch) end 0.016
+per_step  random_flip/uniform  rate=0.0665  success start 0.158 peak 0.667 final 0.662 +- 0.007  pi(other|switch) end 0.001
+wrote results/tf_H8.png

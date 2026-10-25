@@ -85,14 +85,43 @@ def sweep(Hs, seeds, out):
     plots.success_vs_H(table, Hs, out, ceiling=ceil)
 
 
+def transformer(H, seeds, out, iters=400, lr=3e-5):
+    """Transformer GRPO under bayes / blind_spot / random_flip matched to the blind spot's
+    aggregate error on BASE-model rollouts; both credit schemes."""
+    import grpo
+    from model import device
+
+    policy, tcfg = grpo.load_base(f"checkpoints/base_H{H}.pt", device())
+    err = grpo.base_blind_error(policy, tcfg)
+    print(f"blind_spot aggregate error on base-model rollouts: {err:.4f}")
+    del policy
+    results = {}
+    for credit in CREDITS:
+        base = grpo.GRPOConfig(H=H, credit=credit, iters=iters, lr=lr, ckpt=f"checkpoints/base_H{H}.pt")
+        conds = {"bayes": base,
+                 "blind_spot/uniform": replace(base, verifier="blind_spot", rate=1.0),
+                 "random_flip/uniform": replace(base, verifier="random_flip", rate=err)}
+        for name, c in conds.items():
+            runs = [grpo.run(replace(c, seed=s), verbose=False)[0] for s in range(seeds)]
+            results[(credit, name)] = runs
+            st, pk, fin = summarize(runs)
+            print(f"{credit:9s} {name:20s} rate={c.rate:.4f}  success start {st:.3f} peak {pk:.3f}"
+                  f" final {fin.mean():.3f} +- {fin.std():.3f}"
+                  f"  pi(other|switch) end {np.mean([r['pi_other_switch'][-1] for r in runs]):.3f}", flush=True)
+    plots.bench_curves(results, out)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["flip30", "sweep"])
+    ap.add_argument("what", choices=["flip30", "sweep", "transformer"])
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--H", type=int, nargs="+", default=[4, 8, 16, 32])
     args = ap.parse_args()
     if args.what == "flip30":
         flip30(args.seeds, "results/flip30_H8")
+    elif args.what == "transformer":
+        for H in args.H:
+            transformer(H, args.seeds, f"results/tf_H{H}")
     else:
         sweep(args.H, args.seeds, "results/sweep_H")
 

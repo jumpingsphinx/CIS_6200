@@ -1,0 +1,183 @@
+"""GRPO on the pretrained transformer.
+
+Same task, verifiers and credit as bench.py (advantages() and verdicts() are imported, not
+re-implemented); only the policy class differs. Per iteration:
+  sample B prompts x G rollouts -> verdicts [B, G, H] -> group-relative advantage (no
+  critic; end_only or per_step) -> ppo_epochs passes of the PPO-clipped surrogate on the
+  ARR tokens + beta * exact KL(pi || pi_ref) over the 24 arrangements at every action
+  position, pi_ref the frozen base model. The KL term stays: the predicted equilibrium
+  share of the blind spot depends on it.
+
+  python grpo.py --verifier blind_spot --credit per_step
+  python grpo.py --verifier random_flip --match blind_spot   # rate matched on base rollouts
+"""
+import argparse
+import copy
+import time
+from dataclasses import dataclass, replace
+
+import numpy as np
+import torch
+
+from bench import advantages, error_profile
+from model import Policy, device, generate
+from task import INIT, SWAP_TABLE
+from teacher import ARR, act_pos, policy_kinds
+from verifiers import aggregate_error, make_pool, verdicts
+
+
+@dataclass
+class GRPOConfig:
+    H: int = 8
+    verifier: str = "bayes"
+    placement: str = "uniform"
+    rate: float = 0.0
+    credit: str = "per_step"
+    G: int = 8
+    B: int = 32
+    iters: int = 300
+    lr: float = 3e-5
+    beta_kl: float = 0.02
+    clip: float = 0.2
+    ppo_epochs: int = 2
+    n_pool: int = 4000
+    n_eval: int = 1000
+    eval_every: int = 10
+    seed: int = 0
+    ckpt: str = "checkpoints/base_H8.pt"
+
+
+def load_base(path, dev):
+    ck = torch.load(path, map_location=dev, weights_only=False)
+    policy = Policy(ck["model_cfg"]).to(dev)
+    policy.load_state_dict(ck["model"])
+    return policy, ck["task_cfg"]
+
+
+def action_logp(policy, tok, pos):
+    """log pi over the 24 arrangements at each action position [N, H, 24] and the
+    log-prob of the action actually taken [N, H]."""
+    logp = torch.log_softmax(policy.arr_logits(tok, pos).float(), -1)
+    a = tok[:, pos + 1] - ARR
+    return logp, logp.gather(-1, a[..., None])[..., 0]
+
+
+@torch.no_grad()
+def evaluate(policy, pool, gen):
+    """Truth success / step accuracy and the policy's mass on OTHER at switch steps and on
+    FOLLOW at stable steps, all on its own sampled trajectories."""
+    idx = np.arange(len(pool.switch))
+    tok, arrs = generate(policy, pool.offers, pool.hints, 1, gen)
+    truth = pool.states[:, None]
+    H = pool.cfg.H
+    logp, _ = action_logp(policy, tok, act_pos(H))
+    p = logp.exp().cpu().numpy()                                   # [N, H, 24]
+    # probability the policy puts on each kind's arrangement, given its own prefix
+    prev = np.concatenate([np.full((len(idx), 1), INIT), arrs[:, 0, :-1]], -1)
+    m = pool.map_m
+    follow = SWAP_TABLE[prev, np.take_along_axis(pool.offers, m[..., None], -1)[..., 0]]
+    other = SWAP_TABLE[prev, np.take_along_axis(pool.offers, (1 - m)[..., None], -1)[..., 0]]
+    p_follow = np.take_along_axis(p, follow[..., None], -1)[..., 0]
+    p_other = np.take_along_axis(p, other[..., None], -1)[..., 0]
+    sw = pool.switch
+    kinds = policy_kinds(pool, idx, arrs)
+    return dict(success=np.mean(arrs[..., -1] == truth[..., -1]), step_acc=np.mean(arrs == truth),
+                pi_other_switch=p_other[:, 1:][sw[:, 1:]].mean(), pi_follow_stable=p_follow[~sw].mean(),
+                invalid=np.mean(kinds == 3))
+
+
+def base_blind_error(policy, tcfg, n=1000, G=8, seed=7):
+    """Aggregate error vs bayes of the always-lagging blind spot on BASE-model rollouts."""
+    rng = np.random.default_rng(seed)
+    pool = make_pool(tcfg, n, rng)
+    gen = torch.Generator(device=next(policy.parameters()).device).manual_seed(seed)
+    _, arrs = generate(policy, pool.offers, pool.hints, G, gen)
+    idx = np.arange(n)
+    return aggregate_error(verdicts("blind_spot", pool, idx, arrs, 1.0, rng),
+                           verdicts("bayes", pool, idx, arrs, 0.0, rng))
+
+
+def run(cfg: GRPOConfig, verbose=True):
+    rng = np.random.default_rng(cfg.seed)
+    torch.manual_seed(cfg.seed)
+    dev = device()
+    policy, tcfg = load_base(cfg.ckpt, dev)
+    assert tcfg.H == cfg.H, (tcfg.H, cfg.H)
+    ref = copy.deepcopy(policy).eval().requires_grad_(False)
+    pool, eval_pool = make_pool(tcfg, cfg.n_pool, rng), make_pool(tcfg, cfg.n_eval, rng)
+    gen = torch.Generator(device=dev).manual_seed(cfg.seed)
+    opt = torch.optim.Adam(policy.parameters(), lr=cfg.lr)
+    pos = act_pos(cfg.H)
+    hist = {k: [] for k in ("iter", "success", "step_acc", "pi_other_switch", "pi_follow_stable",
+                            "invalid", "verr", "kl")}
+    verr, kls, t0 = [], [], time.time()
+    for it in range(cfg.iters + 1):
+        if it % cfg.eval_every == 0:
+            policy.eval()
+            ev = evaluate(policy, eval_pool, gen)
+            hist["iter"].append(it)
+            for k, v in ev.items():
+                hist[k].append(v)
+            hist["verr"].append(np.mean(verr) if verr else np.nan)
+            hist["kl"].append(np.mean(kls) if kls else 0.0)
+            verr, kls = [], []
+            if verbose:
+                print(f"  it {it:4d}  success {ev['success']:.3f}  step_acc {ev['step_acc']:.3f}"
+                      f"  pi(other|switch) {ev['pi_other_switch']:.3f}  invalid {ev['invalid']:.3f}"
+                      f"  verr {hist['verr'][-1]:.3f}  kl {hist['kl'][-1]:.4f}  {time.time() - t0:.0f}s",
+                      flush=True)
+        if it == cfg.iters:
+            break
+        idx = rng.integers(cfg.n_pool, size=cfg.B)
+        policy.eval()
+        tok, arrs = generate(policy, pool.offers[idx], pool.hints[idx], cfg.G, gen)
+        v = verdicts(cfg.verifier, pool, idx, arrs, error_profile(cfg, pool, idx), rng)
+        verr.append(aggregate_error(v, verdicts("bayes", pool, idx, arrs, 0.0, rng)))
+        A = torch.tensor(advantages(v, cfg.credit), dtype=torch.float32, device=dev).reshape(-1, cfg.H)
+        with torch.no_grad():
+            _, old = action_logp(policy, tok, pos)
+            ref_logp, _ = action_logp(ref, tok, pos)
+        policy.train()
+        for _ in range(cfg.ppo_epochs):
+            logp, new = action_logp(policy, tok, pos)
+            ratio = torch.exp(new - old)
+            surr = torch.minimum(ratio * A, ratio.clamp(1 - cfg.clip, 1 + cfg.clip) * A)
+            kl = (logp.exp() * (logp - ref_logp)).sum(-1).mean()
+            loss = -surr.mean() + cfg.beta_kl * kl
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(policy.parameters(), 1.0)
+            opt.step()
+        kls.append(kl.item())
+    return {k: np.array(v) for k, v in hist.items()}, policy
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--H", type=int, default=8)
+    ap.add_argument("--verifier", default="bayes")
+    ap.add_argument("--credit", default="per_step")
+    ap.add_argument("--rate", type=float, default=None)
+    ap.add_argument("--match", default=None, help="blind_spot: set random_flip rate to its base error")
+    ap.add_argument("--iters", type=int, default=300)
+    ap.add_argument("--lr", type=float, default=3e-5)
+    ap.add_argument("--seed", type=int, default=0)
+    args = ap.parse_args()
+    cfg = GRPOConfig(H=args.H, verifier=args.verifier, credit=args.credit, iters=args.iters, lr=args.lr,
+                     seed=args.seed, ckpt=f"checkpoints/base_H{args.H}.pt")
+    if args.verifier == "blind_spot":
+        cfg = replace(cfg, rate=1.0 if args.rate is None else args.rate)
+    elif args.verifier == "random_flip":
+        if args.match == "blind_spot":
+            policy, tcfg = load_base(cfg.ckpt, device())
+            err = base_blind_error(policy, tcfg)
+            print(f"blind_spot aggregate error on base-model rollouts: {err:.4f}")
+            cfg = replace(cfg, rate=err)
+        else:
+            cfg = replace(cfg, rate=args.rate)
+    print(cfg)
+    run(cfg)
+
+
+if __name__ == "__main__":
+    main()
