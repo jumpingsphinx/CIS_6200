@@ -55,3 +55,16 @@ Pipeline: `python pipeline.py --H 16 32 8 --seeds 3`, log in `results/pipeline.l
 - Ceiling 0.246. Per-step blind spot keeps 38% of bayes; pi(OTHER|switch) 0.42.
 - 13:00-14:00 runs were ~8% slower: GPU at its 40 W limit with lower clocks (shared CPU/GPU power
   budget); memory placement was unchanged. Not changed (power settings).
+
+## 18:47 — H=8 finished, pipeline done (1500 iterations, 4.2 min per run)
+| H | credit | bayes | blind_spot | random_flip | blind/bayes |
+|---|---|---|---|---|---|
+| 8 | per_step | 0.678 | 0.358 ± 0.021 | 0.678 | 0.53 |
+| 8 | end_only | 0.678 | 0.677 | 0.678 | 1.00 |
+| 16 | per_step | 0.468 | 0.217 ± 0.008 | 0.468 | 0.46 |
+| 16 | end_only | 0.468 | 0.468 | 0.468 | 1.00 |
+| 32 | per_step | 0.231 | 0.088 ± 0.002 | 0.231 | 0.38 |
+| 32 | end_only | 0.231 | 0.225 ± 0.007 | 0.230 | 0.97 |
+- Per-step collapse onset (pi(OTHER|switch) >= 0.2): H=8 [725, 500, 525], H=16 [451, 1394, 1107],
+  H=32 [300, 500, 350]. Final pi(OTHER|switch): ~0.70 at H=8, ~0.43 at H=16 and 32.
+- Headline figure: `results/tf_success_vs_H.png`. Superseded: `results/tf_H8.*` (400 iterations).
