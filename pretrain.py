@@ -52,7 +52,9 @@ def eval_ce(policy, pool, rng, dev, bs=1000):
     return tot / n
 
 
-def pretrain(H, steps, bs=256, lr=1e-3, n_train=100_000, seed=0, log_every=250):
+def pretrain(H, steps, bs=256, lr=1e-3, n_train=100_000, seed=0, log_every=250, policy=None):
+    """Train from scratch, or continue training `policy` (fresh data and lr schedule).
+    Returns the policy, task config and final val CE."""
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     dev = device()
@@ -60,7 +62,7 @@ def pretrain(H, steps, bs=256, lr=1e-3, n_train=100_000, seed=0, log_every=250):
     t0 = time.time()
     train, val = make_pool(tcfg, n_train, rng), make_pool(tcfg, 5000, rng)
     print(f"data: {n_train} train / 5000 val episodes at H={H} ({time.time() - t0:.1f}s)")
-    policy = Policy(ModelConfig()).to(dev)
+    policy = Policy(ModelConfig()).to(dev) if policy is None else policy
     print(f"model: {n_params(policy) / 1e6:.2f}M params on {dev}")
     opt = torch.optim.AdamW(policy.parameters(), lr=lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.LambdaLR(
@@ -83,7 +85,7 @@ def pretrain(H, steps, bs=256, lr=1e-3, n_train=100_000, seed=0, log_every=250):
                       f"  (floor {floor:.4f})  {time.time() - t0:.0f}s", flush=True)
             if step == steps:
                 break
-    return policy, tcfg
+    return policy, tcfg, eval_ce(policy, val, rng, dev)
 
 
 def audit(policy, tcfg, n=4000, G=8, seed=123):
@@ -129,7 +131,7 @@ def main():
     ap.add_argument("--steps", type=int, default=4000)
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
-    policy, tcfg = pretrain(args.H, args.steps, seed=args.seed)
+    policy, tcfg, _ = pretrain(args.H, args.steps, seed=args.seed)
     os.makedirs("checkpoints", exist_ok=True)
     path = f"checkpoints/base_H{args.H}.pt"
     torch.save({"model": policy.state_dict(), "model_cfg": policy.cfg, "task_cfg": tcfg}, path)

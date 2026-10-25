@@ -11,7 +11,7 @@ import numpy as np
 import torch
 
 from bench import BASE
-from model import Policy, n_params
+from model import Policy, generate, n_params
 from task import TaskConfig
 from teacher import ARR, HINT, VOCAB, act_pos, encode, policy_kinds, teacher_rollouts
 from verifiers import make_pool
@@ -51,6 +51,46 @@ def test_encoding_and_teacher_kinds():
     assert np.allclose(rates[:3], BASE, atol=0.01) and rates[3] == 0
 
 
+def test_kv_cache_matches_full_forward():
+    torch.manual_seed(1)
+    m = Policy().eval()
+    rng = np.random.default_rng(2)
+    tok = torch.tensor(rng.integers(VOCAB, size=(6, 1 + 4 * 16)))
+    with torch.no_grad():
+        full = m(tok)
+        out, past, s = [], None, 0
+        for n in [3, 1, 4, 7, 2, 4, 4, 10, 30]:  # uneven chunks, incl. the generate() shape
+            lg, past = m.forward_cached(tok[:, s:s + n], past)
+            out.append(lg)
+            s += n
+        cached = torch.cat(out, 1)
+    assert s == tok.shape[1]
+    err = (cached - full).abs().max().item()
+    print(f"kv cache vs full forward: max |diff| = {err:.1e}")
+    assert err < 1e-4
+
+
+def test_cached_generate_matches_uncached():
+    """Same seed -> same samples as the old prefix-recompute loop."""
+    torch.manual_seed(3)
+    m = Policy().eval()
+    with torch.no_grad():
+        m.head.weight.mul_(4)  # spread but non-uniform, so samples are informative
+    pool = make_pool(TaskConfig(H=8), 64, np.random.default_rng(4))
+    _, arrs = generate(m, pool.offers, pool.hints, 8, torch.Generator().manual_seed(5))
+    gen = torch.Generator().manual_seed(5)
+    tok = torch.tensor(encode(pool.offers, pool.hints)).repeat_interleave(8, 0)
+    pos = act_pos(8)
+    with torch.no_grad():
+        for t in range(8):
+            lg = m.arr_logits(tok[:, :pos[t] + 1], [pos[t]])[:, 0]
+            tok[:, pos[t] + 1] = ARR + torch.multinomial(torch.softmax(lg, -1), 1, generator=gen)[:, 0]
+    ref = (tok[:, pos + 1] - ARR).view(64, 8, 8).numpy()
+    same = np.mean(arrs == ref)
+    print(f"cached vs uncached generation, same seed: {same:.4f} of actions identical")
+    assert same > 0.999
+
+
 def test_size():
     n = n_params(Policy())
     print(f"params: {n / 1e6:.2f}M")
@@ -60,5 +100,7 @@ def test_size():
 if __name__ == "__main__":
     test_causality()
     test_encoding_and_teacher_kinds()
+    test_kv_cache_matches_full_forward()
+    test_cached_generate_matches_uncached()
     test_size()
     print("PASS")

@@ -32,13 +32,29 @@ class Block(nn.Module):
         self.mlp = nn.Sequential(nn.Linear(c.d_model, c.d_mlp), nn.GELU(), nn.Linear(c.d_mlp, c.d_model))
         self.n_head = c.n_head
 
-    def forward(self, x):
+    def _qkv(self, x):
         B, T, D = x.shape
         q, k, v = self.qkv(self.ln1(x)).split(D, dim=-1)
-        q, k, v = (z.view(B, T, self.n_head, D // self.n_head).transpose(1, 2) for z in (q, k, v))
-        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        return [z.view(B, T, self.n_head, D // self.n_head).transpose(1, 2) for z in (q, k, v)]
+
+    def _out(self, x, y):
+        B, T, D = x.shape
         x = x + self.proj(y.transpose(1, 2).reshape(B, T, D))
         return x + self.mlp(self.ln2(x))
+
+    def forward(self, x):
+        q, k, v = self._qkv(x)
+        return self._out(x, F.scaled_dot_product_attention(q, k, v, is_causal=True))
+
+    def forward_cached(self, x, past):
+        """x: the new tokens only; past: (k, v) [B, n_head, T_past, d_head] or None.
+        New tokens attend to the whole cache and causally among themselves."""
+        q, k, v = self._qkv(x)
+        if past is not None:
+            k, v = torch.cat([past[0], k], 2), torch.cat([past[1], v], 2)
+        T, Tk = q.shape[2], k.shape[2]
+        mask = torch.arange(Tk, device=x.device) <= (Tk - T + torch.arange(T, device=x.device))[:, None]
+        return self._out(x, F.scaled_dot_product_attention(q, k, v, attn_mask=mask)), (k, v)
 
 
 class Policy(nn.Module):
@@ -63,21 +79,36 @@ class Policy(nn.Module):
         """Logits over the 24 arrangements at positions pos [H]: [B, H, S]."""
         return self(tokens)[:, pos, ARR:ARR + S]
 
+    def forward_cached(self, tokens, past=None):
+        """Logits [B, T_new, VOCAB] for tokens appended after the cached prefix, and the
+        updated cache (one (k, v) per block). past=None starts a new sequence."""
+        start = 0 if past is None else past[0][0].shape[2]
+        x = self.tok(tokens) + self.pos(torch.arange(start, start + tokens.shape[1], device=tokens.device))
+        new = []
+        for i, b in enumerate(self.blocks):
+            x, kv = b.forward_cached(x, None if past is None else past[i])
+            new.append(kv)
+        return self.head(self.ln(x)), new
+
 
 @torch.no_grad()
 def generate(policy, offers, hints, G, gen=None):
     """Sample G rollouts per prompt. offers [B, H, 2], hints [B, H] (numpy).
     Returns tokens [B*G, 1+4H] (torch, on the policy's device) and arrangements
-    [B, G, H] (numpy). No KV cache: the prefix is re-run each step."""
+    [B, G, H] (numpy). KV-cached: each step feeds only the tokens since the last action
+    (previous ARR, then this step's offers and hint)."""
     from teacher import act_pos, encode
     B, H = hints.shape
     dev = next(policy.parameters()).device
     tok = torch.tensor(encode(offers, hints), device=dev).repeat_interleave(G, 0)
     pos = act_pos(H)
+    past, start = None, 0
     for t in range(H):
-        logits = policy.arr_logits(tok[:, :pos[t] + 1], [pos[t]])[:, 0]
+        logits, past = policy.forward_cached(tok[:, start:pos[t] + 1], past)
+        logits = logits[:, -1, ARR:ARR + S]
         a = torch.multinomial(torch.softmax(logits.float(), -1), 1, generator=gen)[:, 0]
         tok[:, pos[t] + 1] = ARR + a
+        start = pos[t] + 1
     arrs = (tok[:, pos + 1] - ARR).view(B, G, H).cpu().numpy()
     return tok, arrs
 
