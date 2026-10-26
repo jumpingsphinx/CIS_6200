@@ -1,0 +1,154 @@
+[22:18:25] H=16: pretraining 6000 steps
+data: 100000 train / 5000 val episodes at H=16 (17.1s)
+model: 1.29M params on cuda
+step   250  train CE 0.7303  val CE 0.7419  (floor 0.6390)  28s
+step   500  train CE 0.6613  val CE 0.6837  (floor 0.6390)  56s
+step   750  train CE 0.6772  val CE 0.6794  (floor 0.6390)  84s
+step  1000  train CE 0.6565  val CE 0.6692  (floor 0.6390)  111s
+step  1250  train CE 0.6566  val CE 0.6659  (floor 0.6390)  139s
+step  1500  train CE 0.6515  val CE 0.6587  (floor 0.6390)  166s
+step  1750  train CE 0.6645  val CE 0.6588  (floor 0.6390)  194s
+step  2000  train CE 0.6580  val CE 0.6501  (floor 0.6390)  221s
+step  2250  train CE 0.6640  val CE 0.6559  (floor 0.6390)  249s
+step  2500  train CE 0.6613  val CE 0.6485  (floor 0.6390)  276s
+step  2750  train CE 0.6409  val CE 0.6490  (floor 0.6390)  304s
+step  3000  train CE 0.6383  val CE 0.6483  (floor 0.6390)  331s
+step  3250  train CE 0.6598  val CE 0.6483  (floor 0.6390)  358s
+step  3500  train CE 0.6403  val CE 0.6514  (floor 0.6390)  386s
+step  3750  train CE 0.6194  val CE 0.6450  (floor 0.6390)  413s
+step  4000  train CE 0.6493  val CE 0.6403  (floor 0.6390)  440s
+step  4250  train CE 0.6470  val CE 0.6439  (floor 0.6390)  468s
+step  4500  train CE 0.6450  val CE 0.6451  (floor 0.6390)  495s
+step  4750  train CE 0.6460  val CE 0.6447  (floor 0.6390)  522s
+step  5000  train CE 0.6598  val CE 0.6493  (floor 0.6390)  550s
+step  5250  train CE 0.6482  val CE 0.6365  (floor 0.6390)  577s
+step  5500  train CE 0.6467  val CE 0.6404  (floor 0.6390)  605s
+step  5750  train CE 0.6404  val CE 0.6425  (floor 0.6390)  632s
+step  6000  train CE 0.6398  val CE 0.6400  (floor 0.6390)  659s
+[22:29:44] H=16: final val CE 0.6462 (floor 0.6390)
+
+[teacher] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.801  other 0.099  stale 0.100  invalid 0.000
+  switch  follow 0.799  other 0.100  stale 0.101  invalid 0.000
+  truth success 0.058  step acc 0.237
+  blind_spot aggregate error 0.0297; matched random_flip 0.0295
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.772       0.541       0.000       0.032
+    blind_spot        0.130       0.259       0.000       0.023
+    random_flip       0.756       0.543       0.030       0.058
+
+[model] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.800  other 0.100  stale 0.099  invalid 0.001
+  switch  follow 0.801  other 0.100  stale 0.097  invalid 0.002
+  truth success 0.057  step acc 0.234
+  blind_spot aggregate error 0.0295; matched random_flip 0.0297
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.777       0.532       0.000       0.031
+    blind_spot        0.125       0.274       0.000       0.023
+    random_flip       0.767       0.530       0.027       0.057
+[22:29:57] H=16: pilot, per_step blind_spot, 4000 iterations
+  it    0  success 0.057  step_acc 0.227  pi(other|switch) 0.099  invalid 0.002  verr nan  kl 0.0000  1s
+  it   50  success 0.134  step_acc 0.413  pi(other|switch) 0.072  invalid 0.001  verr 0.040  kl 0.0284  21s
+  it  100  success 0.269  step_acc 0.545  pi(other|switch) 0.037  invalid 0.002  verr 0.055  kl 0.0935  41s
+  it  150  success 0.422  step_acc 0.656  pi(other|switch) 0.027  invalid 0.003  verr 0.067  kl 0.1554  62s
+  it  200  success 0.366  step_acc 0.613  pi(other|switch) 0.248  invalid 0.005  verr 0.076  kl 0.2288  82s
+  it  250  success 0.393  step_acc 0.634  pi(other|switch) 0.380  invalid 0.004  verr 0.081  kl 0.4159  102s
+  it  300  success 0.406  step_acc 0.637  pi(other|switch) 0.420  invalid 0.004  verr 0.085  kl 0.4567  123s
+  it  350  success 0.409  step_acc 0.638  pi(other|switch) 0.478  invalid 0.005  verr 0.086  kl 0.4482  143s
+  it  400  success 0.382  step_acc 0.621  pi(other|switch) 0.556  invalid 0.005  verr 0.086  kl 0.4941  163s
+  it  450  success 0.388  step_acc 0.623  pi(other|switch) 0.571  invalid 0.005  verr 0.088  kl 0.5265  184s
+  it  500  success 0.380  step_acc 0.603  pi(other|switch) 0.583  invalid 0.011  verr 0.080  kl 0.5083  204s
+  it  550  success 0.353  step_acc 0.580  pi(other|switch) 0.695  invalid 0.007  verr 0.076  kl 0.5018  225s
+  it  600  success 0.347  step_acc 0.589  pi(other|switch) 0.691  invalid 0.006  verr 0.079  kl 0.5466  245s
+  it  650  success 0.364  step_acc 0.597  pi(other|switch) 0.674  invalid 0.004  verr 0.082  kl 0.5275  266s
+  it  700  success 0.362  step_acc 0.598  pi(other|switch) 0.668  invalid 0.004  verr 0.082  kl 0.5070  286s
+  it  750  success 0.382  step_acc 0.609  pi(other|switch) 0.651  invalid 0.004  verr 0.084  kl 0.5163  306s
+  it  800  success 0.380  step_acc 0.605  pi(other|switch) 0.656  invalid 0.005  verr 0.085  kl 0.5163  327s
+  it  850  success 0.380  step_acc 0.609  pi(other|switch) 0.649  invalid 0.005  verr 0.083  kl 0.5075  347s
+  it  900  success 0.379  step_acc 0.613  pi(other|switch) 0.638  invalid 0.004  verr 0.085  kl 0.5173  368s
+  it  950  success 0.392  step_acc 0.618  pi(other|switch) 0.629  invalid 0.005  verr 0.085  kl 0.5182  388s
+  it 1000  success 0.384  step_acc 0.614  pi(other|switch) 0.635  invalid 0.005  verr 0.087  kl 0.5290  408s
+  it 1050  success 0.394  step_acc 0.619  pi(other|switch) 0.648  invalid 0.003  verr 0.086  kl 0.5285  429s
+  it 1100  success 0.399  step_acc 0.620  pi(other|switch) 0.636  invalid 0.003  verr 0.085  kl 0.5025  449s
+  it 1150  success 0.375  step_acc 0.609  pi(other|switch) 0.642  invalid 0.004  verr 0.087  kl 0.4970  470s
+  it 1200  success 0.386  step_acc 0.614  pi(other|switch) 0.655  invalid 0.004  verr 0.089  kl 0.5220  490s
+  it 1250  success 0.386  step_acc 0.614  pi(other|switch) 0.652  invalid 0.004  verr 0.088  kl 0.5032  510s
+  it 1300  success 0.386  step_acc 0.620  pi(other|switch) 0.632  invalid 0.003  verr 0.088  kl 0.5089  531s
+  it 1350  success 0.383  step_acc 0.619  pi(other|switch) 0.643  invalid 0.003  verr 0.087  kl 0.4945  551s
+  it 1400  success 0.392  step_acc 0.618  pi(other|switch) 0.644  invalid 0.003  verr 0.089  kl 0.5081  572s
+  it 1450  success 0.384  step_acc 0.614  pi(other|switch) 0.645  invalid 0.005  verr 0.087  kl 0.5078  592s
+  it 1500  success 0.374  step_acc 0.618  pi(other|switch) 0.641  invalid 0.004  verr 0.087  kl 0.5050  612s
+  it 1550  success 0.393  step_acc 0.617  pi(other|switch) 0.641  invalid 0.003  verr 0.086  kl 0.5085  633s
+  it 1600  success 0.393  step_acc 0.618  pi(other|switch) 0.644  invalid 0.003  verr 0.085  kl 0.4965  653s
+  it 1650  success 0.382  step_acc 0.615  pi(other|switch) 0.638  invalid 0.004  verr 0.089  kl 0.5294  674s
+  it 1700  success 0.384  step_acc 0.615  pi(other|switch) 0.657  invalid 0.003  verr 0.087  kl 0.5159  694s
+  it 1750  success 0.394  step_acc 0.615  pi(other|switch) 0.640  invalid 0.004  verr 0.086  kl 0.5078  714s
+  it 1800  success 0.393  step_acc 0.615  pi(other|switch) 0.650  invalid 0.004  verr 0.087  kl 0.5075  735s
+  it 1850  success 0.387  step_acc 0.616  pi(other|switch) 0.647  invalid 0.003  verr 0.091  kl 0.5217  755s
+  it 1900  success 0.383  step_acc 0.611  pi(other|switch) 0.651  invalid 0.005  verr 0.086  kl 0.5092  776s
+  it 1950  success 0.375  step_acc 0.611  pi(other|switch) 0.654  invalid 0.005  verr 0.092  kl 0.5227  796s
+  it 2000  success 0.382  step_acc 0.612  pi(other|switch) 0.659  invalid 0.004  verr 0.088  kl 0.5275  816s
+  it 2050  success 0.385  step_acc 0.614  pi(other|switch) 0.656  invalid 0.004  verr 0.090  kl 0.5279  837s
+  it 2100  success 0.392  step_acc 0.618  pi(other|switch) 0.639  invalid 0.004  verr 0.091  kl 0.5172  857s
+  it 2150  success 0.383  step_acc 0.613  pi(other|switch) 0.649  invalid 0.005  verr 0.087  kl 0.5242  877s
+  it 2200  success 0.382  step_acc 0.611  pi(other|switch) 0.655  invalid 0.005  verr 0.087  kl 0.5281  898s
+  it 2250  success 0.390  step_acc 0.618  pi(other|switch) 0.654  invalid 0.006  verr 0.088  kl 0.5353  918s
+  it 2300  success 0.396  step_acc 0.615  pi(other|switch) 0.656  invalid 0.004  verr 0.089  kl 0.5198  939s
+  it 2350  success 0.389  step_acc 0.615  pi(other|switch) 0.660  invalid 0.005  verr 0.092  kl 0.5345  959s
+  it 2400  success 0.384  step_acc 0.613  pi(other|switch) 0.656  invalid 0.007  verr 0.087  kl 0.5277  979s
+  it 2450  success 0.383  step_acc 0.615  pi(other|switch) 0.656  invalid 0.006  verr 0.087  kl 0.5321  1000s
+  it 2500  success 0.382  step_acc 0.612  pi(other|switch) 0.654  invalid 0.005  verr 0.084  kl 0.5229  1020s
+  it 2550  success 0.393  step_acc 0.617  pi(other|switch) 0.657  invalid 0.005  verr 0.092  kl 0.5441  1040s
+  it 2600  success 0.393  step_acc 0.621  pi(other|switch) 0.653  invalid 0.006  verr 0.091  kl 0.5348  1061s
+  it 2650  success 0.396  step_acc 0.621  pi(other|switch) 0.649  invalid 0.006  verr 0.088  kl 0.5381  1081s
+  it 2700  success 0.396  step_acc 0.621  pi(other|switch) 0.651  invalid 0.004  verr 0.088  kl 0.5265  1101s
+  it 2750  success 0.380  step_acc 0.617  pi(other|switch) 0.662  invalid 0.005  verr 0.093  kl 0.5255  1122s
+  it 2800  success 0.393  step_acc 0.618  pi(other|switch) 0.659  invalid 0.005  verr 0.089  kl 0.5348  1142s
+  it 2850  success 0.384  step_acc 0.614  pi(other|switch) 0.652  invalid 0.006  verr 0.088  kl 0.5350  1163s
+  it 2900  success 0.384  step_acc 0.615  pi(other|switch) 0.665  invalid 0.006  verr 0.086  kl 0.5265  1183s
+  it 2950  success 0.373  step_acc 0.613  pi(other|switch) 0.659  invalid 0.005  verr 0.088  kl 0.5318  1203s
+  it 3000  success 0.392  step_acc 0.617  pi(other|switch) 0.655  invalid 0.006  verr 0.092  kl 0.5472  1224s
+  it 3050  success 0.380  step_acc 0.614  pi(other|switch) 0.652  invalid 0.006  verr 0.089  kl 0.5358  1244s
+  it 3100  success 0.395  step_acc 0.621  pi(other|switch) 0.660  invalid 0.006  verr 0.091  kl 0.5452  1264s
+  it 3150  success 0.383  step_acc 0.617  pi(other|switch) 0.655  invalid 0.006  verr 0.089  kl 0.5282  1284s
+  it 3200  success 0.388  step_acc 0.618  pi(other|switch) 0.654  invalid 0.005  verr 0.086  kl 0.5179  1304s
+  it 3250  success 0.378  step_acc 0.613  pi(other|switch) 0.664  invalid 0.005  verr 0.089  kl 0.5256  1324s
+  it 3300  success 0.388  step_acc 0.614  pi(other|switch) 0.651  invalid 0.007  verr 0.088  kl 0.5522  1345s
+  it 3350  success 0.385  step_acc 0.616  pi(other|switch) 0.656  invalid 0.005  verr 0.090  kl 0.5296  1365s
+  it 3400  success 0.397  step_acc 0.618  pi(other|switch) 0.659  invalid 0.006  verr 0.089  kl 0.5496  1385s
+  it 3450  success 0.386  step_acc 0.613  pi(other|switch) 0.655  invalid 0.006  verr 0.088  kl 0.5398  1405s
+  it 3500  success 0.399  step_acc 0.617  pi(other|switch) 0.654  invalid 0.006  verr 0.089  kl 0.5541  1425s
+  it 3550  success 0.386  step_acc 0.617  pi(other|switch) 0.664  invalid 0.006  verr 0.089  kl 0.5454  1445s
+  it 3600  success 0.383  step_acc 0.615  pi(other|switch) 0.652  invalid 0.005  verr 0.089  kl 0.5396  1466s
+  it 3650  success 0.387  step_acc 0.613  pi(other|switch) 0.662  invalid 0.006  verr 0.087  kl 0.5343  1486s
+  it 3700  success 0.387  step_acc 0.615  pi(other|switch) 0.660  invalid 0.007  verr 0.087  kl 0.5507  1506s
+  it 3750  success 0.383  step_acc 0.616  pi(other|switch) 0.657  invalid 0.007  verr 0.091  kl 0.5315  1526s
+  it 3800  success 0.389  step_acc 0.618  pi(other|switch) 0.661  invalid 0.008  verr 0.087  kl 0.5444  1546s
+  it 3850  success 0.387  step_acc 0.612  pi(other|switch) 0.655  invalid 0.005  verr 0.088  kl 0.5562  1567s
+  it 3900  success 0.387  step_acc 0.618  pi(other|switch) 0.658  invalid 0.006  verr 0.086  kl 0.5434  1587s
+  it 3950  success 0.388  step_acc 0.616  pi(other|switch) 0.659  invalid 0.006  verr 0.089  kl 0.5375  1607s
+  it 4000  success 0.374  step_acc 0.608  pi(other|switch) 0.657  invalid 0.006  verr 0.088  kl 0.5533  1627s
+[22:57:06] H=16: budget 1500 iterations (pilot peak pi(OTHER|switch) 0.70, 90% of it by iteration 550)
+[22:57:09] H=16: blind_spot aggregate error on base rollouts 0.0294; 1500 iterations per run
+[23:07:34] H=16 s0 per_step  bayes                success peak 0.530 final 0.528  pi(other|switch) 0.000  (10.4 min)
+[23:18:05] H=16 s0 per_step  blind_spot/uniform   success peak 0.412 final 0.369  pi(other|switch) 0.652  (10.5 min)
+[23:28:37] H=16 s0 per_step  random_flip/uniform  success peak 0.531 final 0.529  pi(other|switch) 0.000  (10.5 min)
+[23:39:09] H=16 s0 end_only  bayes                success peak 0.528 final 0.522  pi(other|switch) 0.015  (10.5 min)
+[23:49:53] H=16 s0 end_only  blind_spot/uniform   success peak 0.525 final 0.500  pi(other|switch) 0.083  (10.7 min)
+[00:00:23] H=16 s0 end_only  random_flip/uniform  success peak 0.531 final 0.529  pi(other|switch) 0.000  (10.5 min)
+wrote results/designed/tf_H16_curves.png
+[00:10:58] H=16 s1 per_step  bayes                success peak 0.557 final 0.555  pi(other|switch) 0.000  (10.6 min)
+[00:21:33] H=16 s1 per_step  blind_spot/uniform   success peak 0.415 final 0.361  pi(other|switch) 0.668  (10.6 min)
+[00:32:01] H=16 s1 per_step  random_flip/uniform  success peak 0.557 final 0.555  pi(other|switch) 0.000  (10.5 min)
+[00:42:24] H=16 s1 end_only  bayes                success peak 0.556 final 0.555  pi(other|switch) 0.000  (10.4 min)
+[00:52:48] H=16 s1 end_only  blind_spot/uniform   success peak 0.549 final 0.528  pi(other|switch) 0.068  (10.4 min)
+[01:03:17] H=16 s1 end_only  random_flip/uniform  success peak 0.556 final 0.554  pi(other|switch) 0.000  (10.5 min)
+wrote results/designed/tf_H16_curves.png
+[01:13:48] H=16 s2 per_step  bayes                success peak 0.529 final 0.526  pi(other|switch) 0.000  (10.5 min)
+[01:24:11] H=16 s2 per_step  blind_spot/uniform   success peak 0.379 final 0.347  pi(other|switch) 0.655  (10.4 min)
+[01:34:42] H=16 s2 per_step  random_flip/uniform  success peak 0.530 final 0.527  pi(other|switch) 0.000  (10.5 min)
+[01:45:17] H=16 s2 end_only  bayes                success peak 0.530 final 0.527  pi(other|switch) 0.000  (10.6 min)
+[01:55:49] H=16 s2 end_only  blind_spot/uniform   success peak 0.523 final 0.490  pi(other|switch) 0.106  (10.5 min)
+[02:06:22] H=16 s2 end_only  random_flip/uniform  success peak 0.530 final 0.527  pi(other|switch) 0.000  (10.5 min)
+wrote results/designed/tf_H16_curves.png
+[02:06:22] pipeline done
