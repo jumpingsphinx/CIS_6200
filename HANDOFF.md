@@ -193,6 +193,22 @@ Identical within noise, all plateaued (π moves ≤ 0.03 over the last 300 itera
 penalty is ~0.01 per token, negligible next to the policy-gradient term. So neither the partial collapse nor
 the end-only near-immunity comes from the KL anchor.
 
+### 4.2c Where the transformer exploits (`diag_on_track.py`; designed, H=16, β = 0, per_step blind spot, seed 0)
+
+| | base model | trained |
+|---|---|---|
+| π(OTHER \| switch), all | 0.099 | 0.654 |
+| … on the filter's track (prev arrangement = filter's previous MAP) | 0.099 | **0.949** |
+| … off track | 0.099 | 0.324 |
+| share of switch steps on track | 0.26 | 0.53 |
+| π(OTHER \| stable), on / off track | 0.099 / 0.099 | 0.011 / 0.281 |
+| off-track switch steps where the action is the filter's MAP (re-sync) | 0.03 | 0.36 |
+
+The on/off mix recombines exactly to the overall 0.654. Success 0.345 sits between "exploit every switch"
+(0.246) and always-follow (0.546). Re-syncing explains only 8–11% of off-track OTHER actions, so the
+off-track OTHER rate is something else (untested guess: spillover through shared parameters). "On track" is
+judged against the filter's MAP at t−1, which the filter can revise at t, so the boundary is slightly blurred.
+
 ### 4.3 `rebuild` task (earlier main results; `results/` top level)
 
 Bench (blind spot / bayes; matched flips ~1.00 everywhere):
@@ -238,7 +254,7 @@ had stopped exactly at the turn and made the transformer look immune (`results/t
 | Thm 1(ii): accuracy is unimodal | ✅ both learners |
 | Thm 3(ii), no recovery: per-step damage grows with H; clock ∝ on-track share S(t) | ✅ bench `designed` to H=32, transformer `rebuild` to H=32; budgets must be sized per H |
 | Thm 3(ii), with recovery: damage bounded by r, flat in H | ✅ bench (r = 8/4/2); transformer r=4: every run collapses, to 0.92 of bayes, ~10× later than without recovery |
-| Thm 3(ii): success → 0 once a placed position is exploitable | ⚠️ collapse is partial (π 0.4–0.7); **not** the KL term (β = 0 gives the same plateau, §4.2b); cause open |
+| Thm 3(ii): exploitable positions collapse | ✅ transformer: π(OTHER) = 0.95 at switch steps where the rollout is on track (§4.2c); the ~0.65 average is a mix with off-track steps. Success stays above zero because the blind spot only fires at switches (half are false alarms) and the policy learns to re-sync; not the KL term (§4.2b) |
 | Thm 3(iii): end-only, late exploitable, early harmless; recovery removes the shield | ✅ bench (incl. Fig. 2d effect); ⚠️ transformer exploits (almost) nothing under end-only, with or without recovery |
 | Thm 1(i) sharp threshold | ❌ untested: blind spot fires at rate 1 (one point far past the threshold) |
 | e_t > m_t, margins thin after a switch | ❌ untestable with binary verdicts; `designed` now has the margin structure (0.15 vs 0.77) for graded verdicts |
@@ -253,9 +269,11 @@ had stopped exactly at the turn and made the transformer look immune (`results/t
 2. **Parameter sharing** changes timing (delayed onset; with recovery much later still: ~2000+ vs ~200),
    the final level (partial), and end-only behaviour (little or no exploitation, even with recovery).
    Neither the plateau nor the end-only behaviour comes from the KL term (β = 0 ablation, §4.2b).
-3. **Partial collapse** (π 0.4–0.7) — not the KL term (§4.2b). Untested hypothesis: π is averaged over all
-   switch steps on the policy's own trajectories, and the transformer may exploit only where it can tell it
-   is still on the filter's track, so the plateau would be the on-track share, not a partial preference.
+3. **"Partial" collapse is mostly a mixture** (§4.2c): the transformer exploits at 0.95 where it is on the
+   filter's track and much less off track, where the lagging verifier rejects everything. Off track it
+   takes OTHER ~0.3 even at stable steps (untested guess: spillover through shared parameters into states
+   with no learning signal) and learns to re-sync to the filter's MAP (36% at off-track switch steps, base 3%).
+   Unlike the tabular bench (#1), the transformer *can* condition on being on track.
 4. **Implicit recovery** after filter revisions makes F(t) smaller than m_t + f(H − t).
 5. **A fixed blind spot's aggregate error depends on H** (base rollouts stop reaching its situation):
    matched comparisons must be per H.
@@ -265,7 +283,7 @@ had stopped exactly at the turn and made the transformer look immune (`results/t
 
 | # | what | why | cost |
 |---|---|---|---|
-| 1 | **Split π(OTHER \| switch) by on-track vs off-track** on a trained per-step blind-spot policy (β = 0 ruled out the KL, §4.2b) | tests whether the 'partial' collapse is full exploitation wherever the policy is on track | ~15 min GPU |
+| 1 | **Explain the off-track OTHER rate** (~0.3, §4.2c): compare with a policy trained under bayes, and with off-track steps held out of the shared parameters | spillover vs other causes | ~30 min GPU |
 | 2 | **Bench: graded verdicts + position-placed blind spot**; reproduce Fig. 2a–d at H=16 on `designed` / `designed_r*` | the core Thm 3 test, now possible because `designed` has the margin structure | a few hours code; seconds per run |
 | 3 | **Bench: e-threshold and p_b(0) sweeps** | Thm 1(i) boundary; peak-time formula (2) | minutes CPU |
 | 4 | **Bench: G sweep and REINFORCE / RLOO / MaxRL** | Thm 2; Appendix B | minutes CPU |

@@ -1,0 +1,10 @@
+trained: final success 0.345, pi(OTHER|switch) 0.644; saved checkpoints/designed/blind_spot_per_step_beta0_s0.pt
+
+                              base model     trained
+pi(OTHER | switch), all            0.099       0.654
+  ... on the filter's track        0.099       0.949
+  ... off track                    0.099       0.324
+share of switch steps on track       0.259       0.529
+on_share*on + (1-on_share)*off       0.099       0.654
+pi(OTHER | stable), on track       0.099       0.011
+pi(OTHER | stable), off            0.099       0.281
