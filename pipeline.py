@@ -156,7 +156,10 @@ def main():
     ap.add_argument("--H", type=int, nargs="+", default=[16, 32])
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--task", default="designed")
+    ap.add_argument("--iters_max", type=int, default=ITERS_MAX,
+                    help="cap on the pilot-sized budget; raise it when the pilot plateaus past the cap")
     args = ap.parse_args()
+    globals()["ITERS_MAX"] = args.iters_max
     if torch.cuda.is_available():
         # Windows drivers fall back to system RAM instead of raising OOM, and a run whose
         # tensors land there is >2x slower. Capping the allocator makes it free its cache
