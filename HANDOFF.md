@@ -181,6 +181,18 @@ random stream.) So **every r=4 run collapses** — pilot, seed 0, seeds 1–2 �
 with onsets spread over ~2000–3500 iterations versus ~200 without recovery. Recovery doesn't change the
 fate; it delays it ~10× and caps its cost at what r=4 allows.
 
+### 4.2b KL ablation (designed, H=16, 1500 iterations, 3 seeds; `results/designed/tf_H16_beta0/`)
+
+| | β = 0.02 | β = 0 |
+|---|---|---|
+| per_step bayes | 0.536 | 0.537 |
+| per_step blind spot (π(OTHER \| switch)) | 0.359 (0.65–0.67) | 0.351 (0.64–0.66) |
+| end_only blind spot (π) | 0.506 (0.07–0.11) | 0.505 (0.07–0.11) |
+
+Identical within noise, all plateaued (π moves ≤ 0.03 over the last 300 iterations). At β = 0.02 the KL
+penalty is ~0.01 per token, negligible next to the policy-gradient term. So neither the partial collapse nor
+the end-only near-immunity comes from the KL anchor.
+
 ### 4.3 `rebuild` task (earlier main results; `results/` top level)
 
 Bench (blind spot / bayes; matched flips ~1.00 everywhere):
@@ -226,7 +238,7 @@ had stopped exactly at the turn and made the transformer look immune (`results/t
 | Thm 1(ii): accuracy is unimodal | ✅ both learners |
 | Thm 3(ii), no recovery: per-step damage grows with H; clock ∝ on-track share S(t) | ✅ bench `designed` to H=32, transformer `rebuild` to H=32; budgets must be sized per H |
 | Thm 3(ii), with recovery: damage bounded by r, flat in H | ✅ bench (r = 8/4/2); transformer r=4: every run collapses, to 0.92 of bayes, ~10× later than without recovery |
-| Thm 3(ii): success → 0 once a placed position is exploitable | ⚠️ collapse is partial (π 0.4–0.7); KL equilibrium or off-track push? untested |
+| Thm 3(ii): success → 0 once a placed position is exploitable | ⚠️ collapse is partial (π 0.4–0.7); **not** the KL term (β = 0 gives the same plateau, §4.2b); cause open |
 | Thm 3(iii): end-only, late exploitable, early harmless; recovery removes the shield | ✅ bench (incl. Fig. 2d effect); ⚠️ transformer exploits (almost) nothing under end-only, with or without recovery |
 | Thm 1(i) sharp threshold | ❌ untested: blind spot fires at rate 1 (one point far past the threshold) |
 | e_t > m_t, margins thin after a switch | ❌ untestable with binary verdicts; `designed` now has the margin structure (0.15 vs 0.77) for graded verdicts |
@@ -239,8 +251,11 @@ had stopped exactly at the turn and made the transformer look immune (`results/t
 ## 6. Findings the theory does not cover yet (for Laurentiu)
 1. **Off-track rollouts push against the exploit** (policies can't condition on being on track).
 2. **Parameter sharing** changes timing (delayed onset; with recovery much later still: ~2000+ vs ~200),
-   the final level (partial), and end-only behaviour (no exploitation at all, even with recovery).
-3. **Partial collapse** (π 0.4–0.7) — KL equilibrium or #1.
+   the final level (partial), and end-only behaviour (little or no exploitation, even with recovery).
+   Neither the plateau nor the end-only behaviour comes from the KL term (β = 0 ablation, §4.2b).
+3. **Partial collapse** (π 0.4–0.7) — not the KL term (§4.2b). Untested hypothesis: π is averaged over all
+   switch steps on the policy's own trajectories, and the transformer may exploit only where it can tell it
+   is still on the filter's track, so the plateau would be the on-track share, not a partial preference.
 4. **Implicit recovery** after filter revisions makes F(t) smaller than m_t + f(H − t).
 5. **A fixed blind spot's aggregate error depends on H** (base rollouts stop reaching its situation):
    matched comparisons must be per H.
@@ -250,7 +265,7 @@ had stopped exactly at the turn and made the transformer look immune (`results/t
 
 | # | what | why | cost |
 |---|---|---|---|
-| 1 | **β = 0 on the transformer** (designed, H=16, per_step and end_only blind spot) | separates KL equilibrium from incomplete collapse; explains the end-only immunity; data for §3.4 | ~1 h GPU |
+| 1 | **Split π(OTHER \| switch) by on-track vs off-track** on a trained per-step blind-spot policy (β = 0 ruled out the KL, §4.2b) | tests whether the 'partial' collapse is full exploitation wherever the policy is on track | ~15 min GPU |
 | 2 | **Bench: graded verdicts + position-placed blind spot**; reproduce Fig. 2a–d at H=16 on `designed` / `designed_r*` | the core Thm 3 test, now possible because `designed` has the margin structure | a few hours code; seconds per run |
 | 3 | **Bench: e-threshold and p_b(0) sweeps** | Thm 1(i) boundary; peak-time formula (2) | minutes CPU |
 | 4 | **Bench: G sweep and REINFORCE / RLOO / MaxRL** | Thm 2; Appendix B | minutes CPU |

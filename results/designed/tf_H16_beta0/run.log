@@ -1,0 +1,10 @@
+s0 per_step  blind_spot success peak 0.426 final 0.360  pi(other|switch) 0.648  kl 0.646  (10.8 min)
+s0 end_only  blind_spot success peak 0.524 final 0.497  pi(other|switch) 0.074  kl 0.246  (10.2 min)
+s0 per_step  bayes      success peak 0.531 final 0.529  pi(other|switch) 0.000  kl 0.222  (10.2 min)
+s1 per_step  blind_spot success peak 0.416 final 0.353  pi(other|switch) 0.645  kl 0.711  (10.3 min)
+s1 end_only  blind_spot success peak 0.550 final 0.525  pi(other|switch) 0.090  kl 0.247  (10.2 min)
+s1 per_step  bayes      success peak 0.557 final 0.555  pi(other|switch) 0.000  kl 0.222  (10.4 min)
+s2 per_step  blind_spot success peak 0.388 final 0.341  pi(other|switch) 0.659  kl 0.672  (10.7 min)
+s2 end_only  blind_spot success peak 0.520 final 0.494  pi(other|switch) 0.108  kl 0.244  (11.5 min)
+s2 per_step  bayes      success peak 0.531 final 0.527  pi(other|switch) 0.000  kl 0.222  (11.0 min)
+done
