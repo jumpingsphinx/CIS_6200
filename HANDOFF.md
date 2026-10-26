@@ -1,17 +1,24 @@
 # Handoff: synthetic track, "Which Process-Verifier Errors Hurt RL Training on Long Tasks?"
 
 CIS 6200, Fall 2026. This repo is Ashwin's **synthetic (toy) track** only. Theory (Laurentiu) and code-RL
-(Ryan) are teammates' tracks; code RL is on hold here by decision. State as of 2026-10-25 evening.
+(Ryan) are teammates' tracks; code RL is on hold here by decision. State as of 2026-10-26.
 
 **Thesis.** A process verifier's aggregate accuracy does not predict RL outcome; whether it scores the
-correct move above each *kind* of wrong move, at each step, does. A verifier wrong 7% of the time on one
+correct move above each *kind* of wrong move, at each step, does. A verifier wrong 3–7% of the time on one
 kind of mistake can wreck GRPO; one wrong 30% of the time at random trains fine.
 
-**Bottom line so far.** Confirmed on both a tabular learner and a 1.2M-parameter transformer, at
-H = 8, 16, 32: matched-error random flips are harmless, a state-dependent blind spot collapses per-step
-training (rise, then collapse), and the damage grows with horizon. Open: why the transformer's collapse is
-partial, why end-only credit protects it completely, and several theory claims the current setup cannot
-test (no margins in binary verdicts, no position-placed blind spot, no recovery).
+**Bottom line.**
+- **Core claim holds everywhere we looked**: a state-dependent blind spot collapses per-step training
+  (rise, then collapse) while random flips at matched aggregate error are harmless — on three tasks in the
+  tabular bench and on two tasks with a 1.2M-parameter transformer.
+- **Horizon claim is scoped by recovery**: when mistakes persist, damage grows with task length; with
+  controlled recovery it is flat in H and shrinks with more frequent recovery; with heavy uncontrolled
+  recovery (the original task) it reverses. All three match the theory's no-recovery / recovery cases.
+- **The paper's task is now `designed`** (chosen on purpose, §3). The transformer horizon sweep
+  (H = 8, 16, 32) exists only on the earlier `rebuild` task; on `designed` the transformer has H=16 with and
+  without recovery.
+- **Open**: why the transformer's collapse is partial, why end-only credit protects it completely (it
+  ignores the theory's predicted exploits, even with recovery), and the theory claims still untested (§7).
 
 ---
 
@@ -19,21 +26,24 @@ test (no margins in binary verdicts, no position-placed blind spot, no recovery)
 
 | file | what it is | tested by |
 |---|---|---|
-| `task.py` | world, episode sampler, exact forward filter (single + batched), `apply_actions`, Cayley table | `test_task.py` |
-| `verifiers.py` | `EpisodePool` (filter outputs per episode), bayes / random_flip / blind_spot verdicts, placement profiles, true-margin profile, per-kind audit | `test_verifiers.py` |
+| `task.py` | task variants (`TASKS`), episode sampler with reveals, exact forward filter (conditions on reveals), `apply_actions(resync=)`, `prev_arrangement()`, Cayley table | `test_task.py` |
+| `task_original.py` | the original task.py, verbatim; the reference `task_config("original")` is tested against | `test_task.py` |
+| `task_properties.py` | per-task margins, MAP / always-follow success by H, accidental recovery | |
+| `verifiers.py` | `EpisodePool`, bayes / random_flip / blind_spot verdicts, placement profiles, true margin, per-kind audit | `test_verifiers.py` (all tasks) |
 | `bench.py` | tabular GRPO learner; `advantages()` (end_only / per_step) is shared with the transformer | `test_bench.py` |
-| `run.py` | bench sweeps (`flip30`, `sweep`) and the original 400-iteration transformer driver | |
-| `teacher.py` | 39-token vocab, sequence encoding, imperfect teacher, policy-kind labels | `test_model.py` |
-| `model.py` | 1.23M decoder-only transformer, KV-cached + chunked `generate()` | `test_model.py`, `test_grpo.py` |
-| `pretrain.py` | imitation pretraining on the teacher + base-model audit | |
+| `run.py` | bench sweeps: `flip30`, `sweep` (`--task`) | |
+| `teacher.py` | 64-token vocab, 5-token step blocks (reveal slot), imperfect teacher, policy-kind labels | `test_model.py` |
+| `model.py` | 1.23M decoder-only transformer, KV-cached, chunked `generate()` | `test_model.py`, `test_grpo.py` |
+| `pretrain.py` | imitation pretraining + base-model audit | |
 | `grpo.py` | transformer GRPO (PPO clip, exact KL), `base_blind_error()` | `test_grpo.py` |
-| `pipeline.py` | unattended per-H driver: pretrain → pilot → 18 signature runs, resumable, keeps Windows awake | smoke-tested |
-| `plots.py` | training-curve panels and success-vs-H figure | |
-| `diag_partial_collapse.py` | per-position advantage-gap diagnostic (bench, H=8 vs 32) | |
-| `results/` | every figure, `.npz` and log referenced below; `results/overnight_notes.md` is the run log | |
+| `pipeline.py` | unattended per-H driver: pretrain → pilot → 18 signature runs; resumable; keeps Windows awake | smoke-tested |
+| `plots.py` | training curves; success-vs-H with reference curves | |
+| `diag_partial_collapse.py` | per-position advantage-gap diagnostic | |
+| `results/` | top level = `rebuild` task; `results/<task>/` for `original`, `designed`, `designed_r{8,4,2}`; `results/overnight_notes.md` = log of the first overnight run | |
 
-Not in git: `checkpoints/*.pt` (base models; `pretrain.py` or `pipeline.py` rebuilds them: 3, 10 and 25 min
-at H = 8, 16, 32) and `.venv/`.
+Not in git: `checkpoints/<task>/base_H*.pt` (rebuilt by `pretrain.py` / `pipeline.py`: ~3 / 10 / 25 min at
+H = 8 / 16 / 32) and `.venv/`. Checkpoints made before the reveal slot (in `checkpoints/rebuild/`,
+`checkpoints/original/`) no longer load with the current 5-token format.
 
 ## 2. Environment and commands
 
@@ -43,194 +53,231 @@ python -m venv .venv
 .venv/Scripts/python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
 ```
 
-Dell XPS 15, RTX 3050 Ti 4 GB, NVIDIA driver 610.60; global Python has CPU-only torch, `.venv` has CUDA.
+Dell XPS 15, RTX 3050 Ti 4 GB, driver 610.60; global Python has CPU-only torch, `.venv` has CUDA.
+Every script takes `--task` (default `designed`).
 
 | purpose | command |
 |---|---|
 | all tests (each prints PASS) | `.venv/Scripts/python test_task.py` (and `test_verifiers`, `test_bench`, `test_model`, `test_grpo`) |
-| bench signature set, H=8 | `python bench.py --H 8 --seeds 3` |
-| bench H sweep / 30% flip | `python run.py sweep` / `python run.py flip30` |
-| pretrain one base model | `.venv/Scripts/python pretrain.py --H 8` |
-| one transformer GRPO run | `.venv/Scripts/python grpo.py --verifier blind_spot --credit per_step` |
-| full transformer pipeline | `.venv/Scripts/python pipeline.py --H 16 32 8 --seeds 3 > results/pipeline.log 2>&1` |
+| task properties table | `python task_properties.py` |
+| bench signature set, H=8 | `python bench.py --H 8 --seeds 3 --task designed` |
+| bench H sweep / 30% flip | `python run.py sweep --task designed --H 4 8 16 32` / `python run.py flip30 --task designed` |
+| transformer pipeline | `.venv/Scripts/python pipeline.py --H 16 --seeds 3 --task designed > results/designed/pipeline.log 2>&1` |
+| one transformer GRPO run | `.venv/Scripts/python grpo.py --task designed --H 16 --verifier blind_spot --credit per_step` |
 
-## 3. What the experiment is
+## 3. The task
 
-### Task (`task.py`)
-- 4 items, 24 arrangements, start at identity, H steps.
-- Each step offers two position swaps sharing one position (non-commuting; one of 12 pairs, fresh each
-  step). A hidden 2-state Markov mode (stay 0.85, uniform start) picks which swap moves the true
-  arrangement; a hint reports the mode, flipped w.p. 0.05.
-- The exact filter gives P(mode_t | hints_0..t) and P(arrangement_t | hints_0..t) — **filtering, not
-  smoothing**, because the agent acts having seen hints up to t only.
+### 3.1 World (all variants)
+4 items in a permutation; start at identity; H steps. Each step offers two position swaps sharing one
+position (non-commuting); a hidden 2-state Markov mode picks which is applied to the true arrangement; a
+hint reports the mode, flipped w.p. `eps_hint`. The exact filter gives P(mode_t, arrangement_t | obs_0..t)
+— **filtering, not smoothing** (the agent acts having seen observations up to t only).
 
-> **Caveat 1 — reconstructed.** The validated `task.py` from the original handoff was never attached;
-> this one is rebuilt from the spec and validated independently (below). Per-step offer pairs were chosen
-> because a fixed overlapping pair reaches only 6 of 24 arrangements. **Reconcile with the original
-> before publishing.**
->
-> **Caveat 2 — the filter is trivial at these settings.** With stay 0.85 and hint noise 0.05 the filter's
-> mode call equals the latest hint at every step (checked: 100%). The posterior is still thin after a
-> switch, but the decision never needs history.
+### 3.2 Variants (`task.TASKS`)
 
-### What the agent does
-Each step it writes a full arrangement. Relative to its own previous arrangement, every step is one of
-FOLLOW (apply the swap of the filter's mode call), OTHER (apply the other swap: the blind spot's kind) or
-STALE (no swap). Errors persist. The teacher, which is also the bench's base policy, picks these at
-0.80 / 0.10 / 0.10 everywhere.
+| | **designed** (default) | designed_r{8,4,2} | original | rebuild |
+|---|---|---|---|---|
+| swaps | random overlapping pair per step | same | fixed (0,1)/(1,2) | random pair per step |
+| reachable arrangements | 24 | 24 | 6 | 24 |
+| stay / hint noise | 0.93 / 0.04 | 0.93 / 0.04 | 0.8 / 0.2 | 0.85 / 0.05 |
+| recovery | none | true arrangement revealed every r steps | (uncontrolled, by chance) | none |
+| true margin at switches (share < 0) | 0.15 (10%) | 0.18 / 0.20 / 0.21 | −0.11 (64%) | 0.24 (12%) |
+| true margin at stable steps | 0.77 | 0.87 / 0.91 / 0.94 | 0.21 | 0.57 |
+| filter-MAP success H = 8 / 16 / 32 / 64 | 0.87 / 0.77 / 0.64 / 0.45 | ~0.87 / ~0.93 / ~0.95, flat in H | 0.52 / 0.42 / 0.35 / 0.33 | 0.73 / 0.55 / 0.32 / 0.15 |
+| always-follow success H = 8 / 16 / 32 / 64 | 0.73 / 0.54 / 0.31 / 0.15 | ~0.72 / ~0.86 / ~0.92, flat | 0.38 / 0.33 / 0.34 / 0.31 | 0.68 / 0.46 / 0.24 / 0.12 |
+| teacher back on truth after leaving it (H=16) | 13% | 72% / 94% / 98% | 62% | 14% |
 
-### Verifiers (`verifiers.py`)
-Binary verdict: accept iff the candidate is the verifier's argmax arrangement under log P(a_t | h_0..t).
-- **bayes**: accepts the filter's MAP arrangement.
-- **random_flip**: flips the bayes verdict w.p. e, independently per query and of the candidate. e is
-  matched to the blind spot's aggregate error on base rollouts (bench H=8: 6.9%; transformer: 6.65%,
-  4.7%, 3.3% at H = 8, 16, 32).
-- **blind_spot (lagging)**: at steps where the filter's mode call switches (~21% of steps) it keeps the
-  previous mode, accepting the other-swap arrangement and rejecting the correct one. Fires at every such
-  step (rate 1.0); shared across a group. Errs **by situation**, not by position.
-- Placement by position (`placement_profile`: uniform / early / late / thin margin) exists but has only
-  been used in the bench.
+(from `task_properties.py`; margin = P(truth) − P(other swap's arrangement), on track)
 
-### Credit (`bench.advantages`, shared by both learners)
-- **end_only**: R = mean per-step verdict, normalized within the group of G=8, same advantage on every step.
-- **per_step**: each step's verdict normalized within the group at that step.
+- **Why `designed`**: 24 arrangements keep off-track near-permanent (re-meeting the truth by chance ~1/24
+  per step for a 20%-error teacher); margins thin but positive at switches, 5× thicker elsewhere; real
+  headroom to H=32 (64 in MAP terms). The `_r` variants add recovery as a controlled knob.
+- **A constraint found while choosing**: with a symmetric chain, settings where the filter's decision
+  depends on hint history all have *negative* switch margins (a filter that ignores one contradicting hint
+  is wrong right after each true switch). So `designed` is decided by the latest hint, with thin margins.
+- **`original`** (from `task_original.py`, also auto-generated): only 6 arrangements, so off-track rollouts
+  re-meet the truth constantly; margins negative at switches; it is a heavy, uncontrolled recovery regime.
+- **`rebuild`**: reconstructed before the original was available; the earlier main results use it.
 
-### Learners
+### 3.3 Agent, verifiers, credit
+- **Per-step kinds** (relative to the agent's own previous arrangement, or the revealed one): FOLLOW (swap
+  of the filter's mode call), OTHER (the other swap; the blind spot's kind), STALE (no swap). Teacher / bench
+  base policy: 0.80 / 0.10 / 0.10.
+- **Verifiers** (binary: accept iff candidate = verifier's argmax under log P(a_t | obs)): `bayes`;
+  `random_flip` (flip w.p. e per query, matched to the blind spot's aggregate error on base rollouts);
+  `blind_spot` = lagging verifier: at filter-switch steps it keeps the previous mode, accepting the other
+  swap's arrangement (errs by situation, not position; fires at every such step).
+- **Credit**: `end_only` (mean per-step verdict, group-normalized, same advantage on every step);
+  `per_step` (each step's verdict normalized within the group at that step).
+- **Ceilings**: two references. *Filter MAP* (output the filter's MAP arrangement) is the Bayes-optimal
+  success; *always-follow* (apply the filter's mode call to your own previous arrangement) is the best a
+  pure FOLLOW policy reaches. Bench policies can only reach the latter; the transformer could exceed it. All
+  "x of bayes" ratios are against Bayes-*trained* runs, so neither reference affects them.
+
+### 3.4 Learners
 | | tabular bench (`bench.py`, NumPy, CPU) | transformer (`model.py` + `grpo.py`, GPU) |
 |---|---|---|
-| policy | softmax logits per (position, filter-switch?, kind) | 1.23M params, 6 layers, width 128, 4 heads; one arrangement token per step |
-| base | logits of 0.80 / 0.10 / 0.10 | pretrained on the teacher to the entropy floor (val CE 0.646 / 0.646 / 0.637 vs 0.639 at H = 8 / 16 / 32) |
+| policy | softmax logits per (position, filter-switch?, kind) | 1.23M params, 6 layers, width 128, 4 heads; 5 tokens per step (reveal, offer, offer, hint, arrangement); action = one of 24 arrangements |
+| base | logits of 0.80 / 0.10 / 0.10 | pretrained on the teacher to the entropy floor (val CE ≈ 0.646 vs 0.639 at every H and task) |
 | update | exact GRPO gradient, one on-policy step, lr 0.5·H | GRPO advantage + PPO clip 0.2, 2 epochs, Adam 3e-5, grad clip 1 |
 | KL to base | exact, β = 0.02 | exact over 24 arrangements, β = 0.02 |
 | batch | 32 prompts × 8 | 32 prompts × 8 |
-| iterations | 400 / 400 / 1600 / 4000 at H = 4/8/16/32 | sized by a pilot: 1500 / 2500 / 3000 at H = 8/16/32 |
-| seeds | 3 | 3 |
+| iterations | 400 / 400 / 1600 / 4000 / 8000 at H = 4/8/16/32/64 | per H from a pilot run: 1.5 × time to 90% of the pilot's peak π(OTHER \| switch), clipped to [1500, 3000] |
+| seeds | 3 | 3 (pilot: seed 100) |
 
-Metrics: **success** (final arrangement = truth), **ceiling** (success of always following the filter:
-0.809 / 0.661 / 0.468 / 0.246 at H = 4/8/16/32), per-step accuracy, π(OTHER | switch), verifier error vs
-bayes, per-kind acceptance on base rollouts.
-
-### Validation (everything is checked against an independent reference)
-Filter vs causal brute force 4e-16 (reference itself checked for causality and against smoothing);
-kind labels vs the teacher's own record (exact); bench gradients vs finite differences ~1e-11;
-transformer causality; sampled distribution = scored distribution, frequencies vs softmax TV 0.006;
-KV cache vs full forward 1e-6; chunked = unchunked generation.
+### 3.5 Validation
+Filter vs causal brute force 3e-16, with and without reveals (reference checked for causality, against
+smoothing, and that reveals after t don't move the posterior at t); `original` variant vs
+`task_original.py` 4e-16; kind labels vs the teacher's own record; bench gradients vs finite differences
+~1e-11; transformer causality; sampled = scored distribution, sampling vs softmax TV 0.006; KV cache vs full
+forward 1e-6; chunked = unchunked generation; reveal encoding and reveal-aware kinds.
 
 ## 4. Results
 
-### 4.1 Tabular bench (H=8 unless noted)
-Figures: `results/bench_H8.png`, `flip30_H8.png`, `sweep_H.png`, `diag_partial_collapse.png`.
+### 4.1 `designed` task — tabular bench (`results/designed/`)
 
-| condition | per_step final (peak) | end_only final |
-|---|---|---|
-| bayes | 0.656 | 0.650 |
-| blind_spot uniform | **0.277** (0.381) | 0.506 |
-| random_flip matched 6.9% | 0.651 | 0.642 |
-| random_flip 30% | 0.619 | 0.599 |
-| blind_spot early / late | 0.446 / 0.389 | 0.623 / 0.521 |
+Blind spot as share of bayes (matched random flips: 1.00 at every H):
 
-Horizon sweep (blind spot as share of bayes; random flip stays within ~2% of bayes everywhere):
+| H | 4 | 8 | 16 | 32 | 64 |
+|---|---|---|---|---|---|
+| blind-spot aggregate error | 5.1% | 4.1% | 2.9% | 2.1% | 1.5% |
+| per_step | 0.86 | 0.67 | 0.44 | **0.37** | (0.51) |
+| end_only | 0.92 | 0.91 | 0.87 | 0.86 | — |
+
+- H=8: 30% random flip keeps 0.95 (per_step) / 0.94 (end_only). Placement: end_only early 0.98 vs late 0.92
+  of bayes (Thm 3(iii)); per_step early 0.85, late 0.80.
+- **H=64 is not reliable**: end-only bayes reached 0.075, below the always-follow level 0.142 (8000
+  iterations too few); the per-step uptick there is late-position starvation (§4.4).
+
+Recovery (`results/designed_r{8,4,2}/`):
+
+| | none | r = 8 | r = 4 | r = 2 |
+|---|---|---|---|---|
+| per_step blind / bayes, H = 16 / 32 | 0.44 / 0.37 | 0.59 / 0.59 | 0.76 / 0.76 | 0.87 / 0.88 |
+| end_only blind / bayes, H=32 | 0.86 | 0.89 | 0.94 | 0.98 |
+| end_only π(OTHER \| switch), H=32 | 0.20 | 0.43 | 0.52 | 0.53 |
+
+Matches Thm 3: with recovery the per-step damage is flat in H and shrinks with r; under end-only credit,
+recovery removes the shield (exploitation rises) while final success hides it (the paper's Fig. 2d).
+
+### 4.2 `designed` task — transformer, H=16 (`results/designed/tf_H16*`, `results/designed_r4/tf_H16*`)
+
+| | no recovery: per_step | no recovery: end_only | r=4: per_step | r=4: end_only |
+|---|---|---|---|---|
+| bayes | 0.536 | 0.535 | 0.854 | 0.854 |
+| blind spot (share of bayes) | **0.359 (0.67)**, peak 0.40 | 0.506 (0.95) | 0.834 ± 0.032 (0.98)* | 0.854 (1.00) |
+| random flip, matched | 0.537 | 0.537 | 0.854 | 0.854 |
+| π(OTHER \| switch), blind spot | 0.66 | 0.09 | 0.16 | 0.00 |
+| collapse onset (π ≥ 0.2) | iteration ~200, all seeds | — | ~2700, seed 0 only | — |
+| blind-spot aggregate error | 2.9% | | 7.2% | |
+
+\* Budget-limited: within 3000 iterations only seed 0 (and the pilot, at ~2000) collapsed, both to ~0.79
+(0.93 of bayes). With 6000 iterations every run collapses (§4.2a), so the eventual value is ~0.79 (0.92).
+
+**§4.2a Extension (r=4, per_step blind spot, 6000 iterations; `results/designed_r4/tf_H16_ext/`):**
+both seeds collapse. Seed 1: onset ~2000, final 0.788; seed 2: onset ~3500, final 0.784; π(OTHER | switch)
+0.49 for both. (Fresh runs, not continuations: evaluating every 100 instead of 50 iterations changes the
+random stream.) So **every r=4 run collapses** — pilot, seed 0, seeds 1–2 — to ~0.79 = **0.92 of bayes**,
+with onsets spread over ~2000–3500 iterations versus ~200 without recovery. Recovery doesn't change the
+fate; it delays it ~10× and caps its cost at what r=4 allows.
+
+### 4.3 `rebuild` task (earlier main results; `results/` top level)
+
+Bench (blind spot / bayes; matched flips ~1.00 everywhere):
 
 | H | 4 | 8 | 16 | 32 |
 |---|---|---|---|---|
 | per_step | 0.67 | 0.42 | 0.27 | 0.36 |
 | end_only | 0.78 | 0.78 | 0.73 | 0.88 |
 
-Mechanisms found:
-- **End-only placement is visible** for the blind spot (late worse than early): exploiting it means going
-  off track, and the downstream verdicts that costs depend on position. Only the last positions get
-  exploited. (The current paper draft, Thm 3(iii), now predicts this.)
-- **Partial collapse at H=32 per-step** (`diag_partial_collapse.py`): the push toward OTHER at position t
-  is ≈ on-track share × strong push, minus a mild push the other way from off-track rollouts (rejected
-  either way; they absorb the group baseline). The on-track share falls to ~0.06 by t=31, the net push to
-  ~0, and the KL term holds late positions near base. The policy cannot see whether it is on track, so the
-  theory's assumption that it conditions on that is optimistic.
+Transformer (`results/tf_H{8,16,32}/`, `results/tf_success_vs_H.png`):
 
-### 4.2 Transformer
-Headline figure: `results/tf_success_vs_H.png`; curves `results/tf_H{8,16,32}_curves.png`.
-
-| H | credit | bayes | blind_spot | random_flip (matched) | blind / bayes |
+| H | per_step bayes | per_step blind | blind / bayes | end_only blind / bayes | onset (per seed) |
 |---|---|---|---|---|---|
-| 8 | per_step | 0.678 | 0.358 ± 0.021 | 0.678 | **0.53** |
-| 16 | per_step | 0.468 | 0.217 ± 0.008 | 0.468 | **0.46** |
-| 32 | per_step | 0.231 | 0.088 ± 0.002 | 0.231 | **0.38** |
-| 8 | end_only | 0.678 | 0.677 | 0.678 | 1.00 |
-| 16 | end_only | 0.468 | 0.468 | 0.468 | 1.00 |
-| 32 | end_only | 0.231 | 0.225 ± 0.007 | 0.230 | 0.97 |
+| 8 | 0.678 | 0.358 ± 0.021 | 0.53 | 1.00 | 725 / 500 / 525 |
+| 16 | 0.468 | 0.217 ± 0.008 | 0.46 | 1.00 | 451 / 1394 / 1107 |
+| 32 | 0.231 | 0.088 ± 0.002 | 0.38 | 0.97 | 300 / 500 / 350 |
 
-- **Rise, then collapse** under per-step credit at every H: success peaks near the ceiling (0.64–0.65 at
-  H=8, 0.45 at H=16, 0.16 at H=32), then the blind spot takes over.
-- **Delayed vs the bench.** The table collapses almost immediately; the transformer must first learn to
-  recognise switch steps (one shared "follow the hint" skill). A 400-iteration run (`results/tf_H8.*`,
-  superseded) stopped exactly at the turn and made the transformer look immune.
-- **Partial.** Final π(OTHER | switch) ≈ 0.70 at H=8 and ≈ 0.43 at H=16 and 32 (bench: 0.97).
-- **Onset** (first iteration with π(OTHER | switch) ≥ 0.2): H=8 725 / 500 / 525; H=16 451 / 1394 / 1107;
-  H=32 300 / 500 / 350. Not monotone in H; H=32 starts earliest (untested guess: more switch tokens per
-  update). H=16 has the widest seed spread.
-- **End-only never collapses** for the transformer, unlike the bench.
+Final π(OTHER | switch) ≈ 0.70 at H=8, ≈ 0.43 at H=16 and 32 (bench: 0.97). A 400-iteration budget at H=8
+had stopped exactly at the turn and made the transformer look immune (`results/tf_H8.*`, superseded).
 
-### 4.3 Earlier long runs (H=8, before the pipeline)
-`results/tf_H8_blind_per_step_long_s*.npz`: same picture as the pipeline (peak 0.63, final 0.35).
+### 4.4 Mechanisms found
+- **End-only placement is visible** for blind spots: exploiting one means going off track, and the verdicts
+  that costs depend on position; only late positions get exploited (Thm 3(iii) predicts this).
+- **Partial collapse at long H** (`diag_partial_collapse.py`, rebuild H=32): the push toward OTHER at
+  position t ≈ on-track share × strong push − off-track share × mild opposite push (off-track rollouts are
+  rejected either way and absorb the group baseline). The on-track share falls to ~0.06 by t=31, the net
+  push to ~0, and the KL holds late positions near base.
+- **A learner that can re-derive the answer can sidestep a blind spot**: on `original`, the transformer
+  tracks the filter's MAP directly, so intermediate exploitation never reaches the final answer (§4.5).
+
+### 4.5 `original` task (`results/original/`)
+- Bench, blind / bayes per_step | end_only: H=4 0.75 | 0.72, H=8 0.68 | 0.78, H=16 0.84 | 0.95, H=32 0.96 |
+  1.00 — damage *shrinks* with H (uncontrolled recovery). Bayes training itself learns OTHER at 57% of switch
+  steps: with hint noise 0.2 the filter often revises, so "OTHER" is frequently what Bayes rewards.
+- Transformer H=8 (old 4-token format): final success 0.532 under every verifier and credit (filter-MAP
+  level); π(OTHER | switch) 0.59 bayes vs 0.73 blind spot; per-step accuracy 0.653 → 0.640.
 
 ## 5. Status against the paper draft (`main.pdf`, Section 3)
 
 | claim | status |
 |---|---|
-| Thm 1(iii) / 3(i): aggregate error can't predict fate; flips < ½ never change fate under either credit | ✅ both learners, all H, both credits; 30% flip also fine |
+| Thm 1(iii) / 3(i): aggregate error can't predict fate; flips < ½ never change fate under either credit | ✅ all tasks, both learners, both credits; 30% flips fine |
 | Thm 1(ii): accuracy is unimodal | ✅ both learners |
-| Thm 3(ii): per-step damage grows with H; clock ∝ on-track share S(t); fixed budgets understate | ✅ transformer 0.53 → 0.46 → 0.38; bench diagnostic matches S(t); pilot-sized budgets were necessary |
+| Thm 3(ii), no recovery: per-step damage grows with H; clock ∝ on-track share S(t) | ✅ bench `designed` to H=32, transformer `rebuild` to H=32; budgets must be sized per H |
+| Thm 3(ii), with recovery: damage bounded by r, flat in H | ✅ bench (r = 8/4/2); transformer r=4: every run collapses, to 0.92 of bayes, ~10× later than without recovery |
 | Thm 3(ii): success → 0 once a placed position is exploitable | ⚠️ collapse is partial (π 0.4–0.7); KL equilibrium or off-track push? untested |
-| Thm 3(iii): end-only, late exploitable, early harmless | ✅ bench; ⚠️ transformer exploits nothing |
-| Thm 1(i) sharp threshold (most-accepted mistake vs correct) | ❌ untested: our blind spot is maximal (one point far past the threshold) |
-| e_t > m_t, margins thin after a switch | ❌ untestable as built: binary argmax verdicts have margin 1 everywhere |
-| Fig. 2: position-placed blind spot (early / late / scattered), recovery | ❌ blind spot is situation-placed; no recovery in the task |
-| Thm 1 eq. (2): peak time grows like log(1/p_b(0)) | ❌ base OTHER rate never varied |
-| Thm 2: G-dependence, seed spread ∝ G^-1/2, tie behaviour | ❌ G fixed at 8 |
-| Thm 3(i) variance under correlated flips; binary end verdict fades like c^H | ❌ untested |
-| Appendix B: REINFORCE / RLOO / MaxRL same fate, different clock | ❌ untested (cheap in the bench) |
+| Thm 3(iii): end-only, late exploitable, early harmless; recovery removes the shield | ✅ bench (incl. Fig. 2d effect); ⚠️ transformer exploits (almost) nothing under end-only, with or without recovery |
+| Thm 1(i) sharp threshold | ❌ untested: blind spot fires at rate 1 (one point far past the threshold) |
+| e_t > m_t, margins thin after a switch | ❌ untestable with binary verdicts; `designed` now has the margin structure (0.15 vs 0.77) for graded verdicts |
+| Fig. 2: position-placed blind spot | ❌ blind spot is situation-placed |
+| Thm 1 eq. (2): peak time ~ log(1/p_b(0)) | ❌ base OTHER rate never varied |
+| Thm 2: G-dependence, seed spread ∝ G^-1/2, ties | ❌ G fixed at 8 |
+| Appendix B: REINFORCE / RLOO / MaxRL same fate | ❌ untested (cheap in the bench) |
 | §3.4 KL anchor | pending in the paper; all runs use β = 0.02 |
 
-## 6. Next steps (proposed order)
+## 6. Findings the theory does not cover yet (for Laurentiu)
+1. **Off-track rollouts push against the exploit** (policies can't condition on being on track).
+2. **Parameter sharing** changes timing (delayed onset; with recovery much later still: ~2000+ vs ~200),
+   the final level (partial), and end-only behaviour (no exploitation at all, even with recovery).
+3. **Partial collapse** (π 0.4–0.7) — KL equilibrium or #1.
+4. **Implicit recovery** after filter revisions makes F(t) smaller than m_t + f(H − t).
+5. **A fixed blind spot's aggregate error depends on H** (base rollouts stop reaching its situation):
+   matched comparisons must be per H.
+6. **Re-deriving learners sidestep blind spots** when the task lets them (original task).
+
+## 7. Next steps (proposed order)
 
 | # | what | why | cost |
 |---|---|---|---|
-| 1 | **β = 0 on the transformer**, H=8, per-step and end-only blind spot, 3 seeds | separates KL equilibrium from incomplete collapse; explains both ⚠️ rows; data for §3.4 | ~25 min GPU |
-| 2 | **Bench: graded verdicts** (score = P(a_t = c_t \| h)) **+ position-set blind spot**; reproduce Fig. 2a/2c at H=16 | the core Thm 3 test in the paper's terms | a few hours of code; seconds per run |
-| 3 | **Bench: e-threshold sweep** (lag firing rate 0.3–1.0) **and p_b(0) sweep** (0.02–0.2) | Thm 1(i) boundary at e ≈ ½; peak-time formula (2) | minutes CPU |
-| 4 | **Bench: G sweep and methods** (REINFORCE, RLOO, MaxRL vs GRPO) | Thm 2; Appendix B | minutes CPU |
-| 5 | **Transformer versions of #2–#3** at H=16 | the neural check of the same claims | ~3–4 h laptop |
-| 6 | **Task settings with Laurentiu** (hint noise, stay probability) so the filter has real margins and long H has headroom; rerun H = 8–32, add 64 / 128 on a rented A100 | margins testable; long horizons informative | ~$10–40 A100 |
-| 7 | **Recovery variant** (a teacher kind that resyncs) | Fig. 2b/2d | task + teacher change |
-| 8 | **Reconcile `task.py`** with the original validated version | correctness of everything | ~1 h once the file is available |
+| 1 | **β = 0 on the transformer** (designed, H=16, per_step and end_only blind spot) | separates KL equilibrium from incomplete collapse; explains the end-only immunity; data for §3.4 | ~1 h GPU |
+| 2 | **Bench: graded verdicts + position-placed blind spot**; reproduce Fig. 2a–d at H=16 on `designed` / `designed_r*` | the core Thm 3 test, now possible because `designed` has the margin structure | a few hours code; seconds per run |
+| 3 | **Bench: e-threshold and p_b(0) sweeps** | Thm 1(i) boundary; peak-time formula (2) | minutes CPU |
+| 4 | **Bench: G sweep and REINFORCE / RLOO / MaxRL** | Thm 2; Appendix B | minutes CPU |
+| 5 | **Transformer horizon sweep on `designed`** (H = 8, 32; 16 done) | one task throughout the paper | ~14 h laptop or a few hours A100 |
+| 6 | **Long horizons** (H = 64, 128) on an A100 | horizon claim at scale; needs a teacher that sometimes outputs the filter MAP, since always-follow headroom is only ~0.15 at H=64 | ~$10–40 + design change |
 
-#6 changes every number in §4, so decide it before #5. #1–#4 do not depend on it.
-
-## 7. Decisions waiting on people
-
-- **Task settings** (#6): needs Laurentiu; also decides whether the margin claims are testable.
-- **Original `task.py`**: needed to reconcile (#8).
-- **A100 rental** for H = 64 / 128: only worth it after #6 (at current settings the H=64 ceiling is ~0.06).
+## 8. Decisions waiting on people
+- **Teacher change for long H** (#6): add a MAP-outputting kind so headroom exists beyond H=32.
+- **A100 rental** for #5–#6.
 - **Code RL** (OLMo-2-0425-1B-DPO is the best pre-RLVR fit for this laptop): on hold by decision.
 
-## 8. Operational notes
+## 9. Operational notes
+- **Speeds** (GPU, KV cache): GRPO 0.09 / 0.16 / 0.33 / 0.77 s per iteration at H = 4/8/16/32 (reveal slot
+  adds ~10%). Runs: ~4 / 10–15 / 20 (3000 it) / 39 min at H = 8 / 16 / 16 r4 / 32.
+- **Parallel runs don't help on the 3050 Ti**; run sequentially. The CPU bench can run alongside.
+- **GPU memory on Windows**: the driver spills to system RAM instead of raising OOM (>2× slower).
+  `generate()` chunks at 1024 rollouts; `pipeline.py` caps PyTorch at 85% of VRAM and empties the cache
+  between runs. Check with the `\GPU Process Memory(*)` counters (dedicated vs shared).
+- **Task Manager shows ~0% GPU during training**: CUDA isn't one of its engines on this driver. Use
+  `nvidia-smi -l 2`, or the NVIDIA GPU's "Dedicated GPU memory usage" graph.
+- **Power**: a tight shared CPU/GPU budget drops the GPU to ~1.1 GHz at 40 W (~8% slower).
+- **Overnight**: `pipeline.py` asks Windows not to idle-sleep (no settings change). Plugged in, lid open;
+  the top-right key is the power button (sleeps). Win+L is fine.
+- **Resume**: rerunning a pipeline command skips finished base models, pilots and runs.
 
-- **Speeds** (GPU, KV cache): GRPO 0.09 / 0.16 / 0.33 / 0.77 s per iteration at H = 4/8/16/32; runs take
-  4.2 / 14.5 / ~39 min at H = 8/16/32. A full 18-run set: ~1.3 h / ~4.4 h / ~12 h.
-  Extrapolated for this laptop: H=64 ~1.7 s/iter (~34 h per set, memory at the cap), H=128 ~4 s/iter and
-  does not fit in 4 GB without splitting batches.
-- **Parallel runs don't help on the 3050 Ti** (one run saturates it); run sequentially.
-- **GPU memory on Windows.** The driver spills to system RAM instead of raising OOM, which made runs >2×
-  slower. `generate()` now works in chunks of 1024 and `pipeline.py` caps PyTorch at 85% of VRAM and
-  empties the cache between runs. Check placement with the `\GPU Process Memory(*)` counters
-  (dedicated vs shared).
-- **Power.** When the shared CPU/GPU power budget is tight the GPU drops to ~1.1 GHz at 40 W (~8% slower).
-- **Overnight.** `pipeline.py` asks Windows not to idle-sleep while it runs (no settings change). Keep the
-  laptop plugged in, lid open (the top-right key is the power button: it sleeps the machine). Win+L is fine.
-- **Resume.** Rerunning the pipeline command skips finished base models, pilots and runs.
-- **Seeds.** Signature runs use seeds 0–2; pilots use seed 100.
-
-## 9. Working style (from the original handoff)
+## 10. Working style (from the original handoff)
 - One hypothesis at a time, with the reason for choosing it; root cause over workaround; update on evidence.
 - Stay in scope; numpy / PyTorch, no heavyweight RL frameworks.
-- Validate ground-truth objects against an independent reference before anything depends on them,
-  and validate the reference too.
+- Validate ground-truth objects against an independent reference before anything depends on them, and
+  validate the reference too.
