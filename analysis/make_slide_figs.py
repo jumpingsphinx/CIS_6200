@@ -108,9 +108,37 @@ def fig_horizon():
     fig.savefig(f"{OUT}/horizon_designed.png", dpi=200)
 
 
+def fig_dip(task="designed"):
+    """pi(OTHER | switch) on a log scale at H=8 and H=16: the dip, then the climb."""
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
+    for ax, H in zip(axes, (8, 16)):
+        rs = runs(f"results/{task}/tf_H{H}/per_step__blind_spot-uniform__s*.npz")
+        rs += runs(f"results/{task}/tf_H{H}/pilot.npz")
+        for r in rs:
+            ax.plot(r["iter"], np.maximum(r["pi_other_switch"], 1e-6), color=COL["blind_spot"], lw=2, alpha=0.8)
+        ax.axhline(0.1, color=MUTED, lw=1.5, ls=":")
+        ax.set_yscale("log")
+        ax.set_ylim(1e-5, 1.5)
+        ax.set_xlim(0, 5500)
+        ax.set_xticks([0, 2000, 4000])
+        ax.set_yticks([1e-4, 1e-2, 1], ["0.0001", "0.01", "1"])
+        ax.minorticks_off()
+        ax.set_title(f"{H} steps", fontsize=17, color=INK)
+        ax.set_xlabel("training iteration")
+    axes[0].set_ylabel("chance of taking the\nexploit at a switch")
+    axes[0].text(5400, 0.13, "start 0.10", color=MUTED, fontsize=14, ha="right")
+    axes[0].annotate("dip", xy=(3800, 3e-5), xytext=(2600, 3e-4), color=INK, fontsize=15,
+                     arrowprops=dict(arrowstyle="->", color=INK))
+    axes[1].annotate("climb = collapse", xy=(300, 0.4), xytext=(1100, 0.03), color=INK, fontsize=15,
+                     arrowprops=dict(arrowstyle="->", color=INK))
+    fig.tight_layout()
+    fig.savefig(f"{OUT}/dip_designed.png", dpi=200)
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     fig_collapse()
     fig_theory()
     fig_horizon()
+    fig_dip()
     print("wrote", sorted(os.listdir(OUT)))
