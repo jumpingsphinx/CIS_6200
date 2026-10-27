@@ -219,6 +219,20 @@ collapse speed tracks filter switches per episode — designed H=8 ~1.0 (mostly 
 (collapses by ~500–700), designed H=16 ~2.0 (collapses by ~200): less switch signal per update, later
 learning of the exploitable situation. A controlled test would vary only the switch rate.
 
+### 4.2e Transformer horizon sweep on `designed` (3 seeds each; `results/designed/tf_H{8,16,32}*`)
+
+| H | per_step bayes | per_step blind spot (share of bayes) | π(OTHER \| switch) | end_only blind / bayes | random flip / bayes |
+|---|---|---|---|---|---|
+| 8 (5500 it) | 0.729 | 0.713 (**0.98**) | 0.10 | 1.00 | 1.00 |
+| 16 (1500 it) | 0.536 | 0.359 (**0.67**) | 0.66 | 0.95 | 1.00 |
+| 32 (3000 it) | 0.302 | 0.171 (**0.57**) | 0.54 | 1.00 | 1.00 |
+
+Audit-based theory overlay (`theory_overlay.py`, `results/designed/theory_overlay_H{8,16,32}.png`): bayes and
+random flip predicted to within ~0.01–0.02 at every H; blind-spot final success predicted vs tabular bench
+0.49–0.55 vs 0.476 (H=8), ~0.26 vs 0.235 (H=16), 0.104 vs 0.113 (H=32); the transformer settles higher
+than predicted at every H (0.713, 0.359, 0.171). Midterm deck built from these: claude.ai artifact
+"Verifier Blind Spots Midterm" (figures via `make_slide_figs.py` → `results/slides/`).
+
 ### 4.3 `rebuild` task (earlier main results; `results/` top level)
 
 Bench (blind spot / bayes; matched flips ~1.00 everywhere):
@@ -297,7 +311,7 @@ had stopped exactly at the turn and made the transformer look immune (`results/t
 | 2 | **Bench: graded verdicts + position-placed blind spot**; reproduce Fig. 2a–d at H=16 on `designed` / `designed_r*` | the core Thm 3 test, now possible because `designed` has the margin structure | a few hours code; seconds per run |
 | 3 | **Bench: e-threshold and p_b(0) sweeps** | Thm 1(i) boundary; peak-time formula (2) | minutes CPU |
 | 4 | **Bench: G sweep and REINFORCE / RLOO / MaxRL** | Thm 2; Appendix B | minutes CPU |
-| 5 | **Transformer horizon sweep on `designed`** (H = 8, 32; 16 done) | one task throughout the paper | ~14 h laptop or a few hours A100 |
+| 5 | **Controlled test of the switch-count hypothesis** (vary only the switch rate at fixed H) | explains the transformer's slow collapse at short H (§4.2d) | ~5 h laptop |
 | 6 | **Long horizons** (H = 64, 128) on an A100 | horizon claim at scale; needs a teacher that sometimes outputs the filter MAP, since always-follow headroom is only ~0.15 at H=64 | ~$10–40 + design change |
 
 ## 8. Decisions waiting on people
