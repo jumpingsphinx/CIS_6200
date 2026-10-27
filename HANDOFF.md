@@ -209,6 +209,16 @@ The on/off mix recombines exactly to the overall 0.654. Success 0.345 sits betwe
 off-track OTHER rate is something else (untested guess: spillover through shared parameters). "On track" is
 judged against the filter's MAP at t−1, which the filter can revise at t, so the boundary is slightly blurred.
 
+### 4.2d Transformer at H=8 on `designed` (`results/designed/tf_H8*`; 5500 iterations, cap raised because the pilot plateaued past 3000)
+
+per_step blind spot / bayes per seed: 0.99, 1.00, 0.94 (mean **0.98**); π(OTHER | switch) 0.03 / 0.00 / 0.26;
+the pilot (seed 100) did collapse (π 0.49 by ~3450). Random flips and all end_only runs equal bayes. The
+tabular bench at the same setting gives 0.67, and the audit-based prediction ~0.5, so at short horizons the
+transformer departs strongly from the theory. Pattern across transformer settings (untested hypothesis):
+collapse speed tracks filter switches per episode — designed H=8 ~1.0 (mostly resists), rebuild H=8 ~1.5
+(collapses by ~500–700), designed H=16 ~2.0 (collapses by ~200): less switch signal per update, later
+learning of the exploitable situation. A controlled test would vary only the switch rate.
+
 ### 4.3 `rebuild` task (earlier main results; `results/` top level)
 
 Bench (blind spot / bayes; matched flips ~1.00 everywhere):
