@@ -11,7 +11,7 @@ results/designed/tf_H16_beta0), then, on held-out episodes, split the probabilit
 OTHER at filter-switch steps by whether its previous arrangement equals the filter's previous
 MAP arrangement (on track). Same split for the base model as a reference.
 
-  .venv/Scripts/python diag_on_track.py
+  .venv/Scripts/python -m analysis.diag_on_track
 """
 import os
 

@@ -7,7 +7,7 @@ positions at long H have few of them.
 What moves pi(OTHER | t, switch) is the advantage gap E[A | OTHER] - E[A | FOLLOW] at switch
 steps. Split by on-track status at t-1, measured over the first quarter of training:
   net gap ~= on_share * gap_on + (1 - on_share) * gap_off
-Result on the rebuild task (see results/diag_partial_collapse.log): on-track rollouts push OTHER hard at every
+Result on the rebuild task (see results/rebuild/diag_partial_collapse.log): on-track rollouts push OTHER hard at every
 position, but their share falls from ~1 to ~0.05 by t=31, while off-track rollouts push
 mildly the other way (they are rejected either way and take the group baseline; an
 off-track FOLLOW occasionally rejoins the filter's track after it revises). The net gap

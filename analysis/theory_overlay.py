@@ -18,7 +18,7 @@ Readout: truth success of the policy whose kind probabilities are p[k, :], simul
 episodes. One free constant per learner, tau -> iterations, fitted on that learner's bayes curve
 only and then used unchanged for blind_spot and random_flip.
 
-  python theory_overlay.py --H 16
+  python -m analysis.theory_overlay --H 16
 """
 import argparse
 import glob

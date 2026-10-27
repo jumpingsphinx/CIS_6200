@@ -1,6 +1,6 @@
 """Properties of the task variants that matter for the theory.
 
-  python task_properties.py
+  python -m analysis.task_properties
 
 Per task: whether the filter's mode call needs the hint history (or is just the latest
 hint), success of always following the filter's mode call and of outputting the filter's

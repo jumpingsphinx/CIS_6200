@@ -21,10 +21,18 @@ Task variants (TASKS):
             the prior odds of staying (0.8 : 0.2), so the filter's mode call depends on
             the hint history and its margins are thin after a switch. Only the 6
             arrangements of S_3 on positions 0-2 are reachable. Default.
+  sw_slow / sw_fast / sw_fast_clean
+            the switch-count test (2026-10-27): the designed task with only the rate of the
+            filter's mode-call switches changed, at a fixed H. Filter switches per episode:
+            designed ~0.9 at H=8 and ~2.1 at H=16. sw_slow (stay 0.967, noise 0.019) gives ~1.0
+            at H=16; sw_fast (stay 0.84, noise 0.10) ~2.0 at H=8. Both keep designed's share of
+            switches that are false alarms (~0.53) and the latest-hint mode call; sw_fast thins
+            the margin at switches (0.05 vs 0.16), so sw_fast_clean (stay 0.75, noise 0.04) gets
+            ~2.0 at H=8 with thicker margins (0.49) and fewer false alarms (0.20) instead.
   rebuild   reconstructed before the original was available: a fresh random overlapping
             pair each step (all 24 arrangements reachable), stay 0.85, hint noise 0.05.
-            Every single hint decides the mode call. Results in results/ (top level) used this.
-test_task.py checks that `original` reproduces task_original.py's filter exactly, and checks the
+            Every single hint decides the mode call. Results in results/rebuild/.
+tests/test_task.py checks that `original` reproduces tests/task_original.py's filter exactly, and checks the
 filter with reveals against brute force.
 
 Arrangements are indices into PERMS; a_t is the arrangement AFTER step t's swap,
@@ -98,6 +106,9 @@ TASKS = {"designed": dict(_DESIGNED, reveal_every=0),
          "designed_r4": dict(_DESIGNED, reveal_every=4),
          "designed_r2": dict(_DESIGNED, reveal_every=2),
          "original": dict(p_stay=0.8, eps_hint=0.2, offers="fixed", reveal_every=0),
+         "sw_slow": dict(p_stay=0.967, eps_hint=0.019, offers="random", reveal_every=0),
+         "sw_fast": dict(p_stay=0.84, eps_hint=0.10, offers="random", reveal_every=0),
+         "sw_fast_clean": dict(p_stay=0.75, eps_hint=0.04, offers="random", reveal_every=0),
          "rebuild": dict(p_stay=0.85, eps_hint=0.05, offers="random", reveal_every=0)}
 
 

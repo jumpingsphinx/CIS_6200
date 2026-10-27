@@ -2,6 +2,8 @@
 
 Pipeline: `python pipeline.py --H 16 32 8 --seeds 3`, log in `results/pipeline.log`.
 
+(Paths below are as they were at the time; these files now live in `results/rebuild/`.)
+
 ## 22:42 — started
 - H=16 base model: val CE 0.646 (floor 0.639); kind rates match the teacher (0.80/0.10/0.10, invalid 0.2%).
 - H=16 pilot (per_step blind spot, 4000 it): success 0.05 → 0.44 (it 800) → 0.20; pi(OTHER|switch)

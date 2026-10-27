@@ -1,6 +1,6 @@
 """Slide-sized figures for the midterm deck (large type, deck colours). Rerun as runs finish.
 
-  python make_slide_figs.py   ->  results/slides/*.png
+  python -m analysis.make_slide_figs   ->  results/slides/*.png
 """
 import glob
 import os

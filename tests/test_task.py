@@ -156,7 +156,7 @@ def test_noncommuting_and_reachability():
 def test_original_task_reproduced():
     """task_config('original') must match task_original.py: same arrangement order, swap
     tables, Cayley distances, filter output, and episode statistics."""
-    from task_original import Task, cayley_distance
+    from tests.task_original import Task, cayley_distance
     T = Task(seed=11)
     assert T.states == PERMS
     for m in range(2):
@@ -189,6 +189,27 @@ def test_original_task_reproduced():
         assert np.array_equal(e["a"], apply_actions(np.tile(FIXED_OFFER, (H, 1)), e["m"]))
 
 
+def test_switch_count_variants():
+    """The switch-count test's tasks: filter switches per episode at the H they are run at,
+    the false-alarm share, and the mode call staying the latest hint."""
+    rng = np.random.default_rng(3)
+    want = {("designed", 8): (0.92, 0.50), ("designed", 16): (2.06, 0.53),
+            ("sw_slow", 16): (1.02, 0.53), ("sw_fast", 8): (1.99, 0.53), ("sw_fast_clean", 8): (2.02, 0.20)}
+    for (name, H), (n_sw, fa) in want.items():
+        cfg = task_config(name, H)
+        eps = [sample_episode(cfg, rng) for _ in range(4000)]
+        offers = np.stack([e.offers for e in eps])
+        hints = np.stack([e.hints for e in eps])
+        modes = np.stack([e.modes for e in eps])
+        pm, _ = forward_filter_batch(offers, hints, cfg)
+        call = pm.argmax(-1)
+        sw = call[:, 1:] != call[:, :-1]
+        false = sw & (modes[:, 1:] == modes[:, :-1])
+        print(f"  {name:14s} H={H:2d}: switches/episode {sw.sum(1).mean():.2f}, false alarms {false.sum() / sw.sum():.2f}")
+        assert np.array_equal(call, hints)
+        assert abs(sw.sum(1).mean() - n_sw) < 0.08 and abs(false.sum() / sw.sum() - fa) < 0.04
+
+
 if __name__ == "__main__":
     test_filter_vs_bruteforce()
     test_filter_with_reveals_vs_bruteforce()
@@ -198,4 +219,5 @@ if __name__ == "__main__":
     test_cayley_vs_bfs()
     test_noncommuting_and_reachability()
     test_original_task_reproduced()
+    test_switch_count_variants()
     print("PASS")

@@ -1,7 +1,7 @@
 # Handoff: synthetic track, "Which Process-Verifier Errors Hurt RL Training on Long Tasks?"
 
 CIS 6200, Fall 2026. This repo is Ashwin's **synthetic (toy) track** only. Theory (Laurentiu) and code-RL
-(Ryan) are teammates' tracks; code RL is on hold here by decision. State as of 2026-10-26.
+(Ryan) are teammates' tracks; code RL is on hold here by decision. State as of 2026-10-27. A dated log of every experiment is in `EXPERIMENTS.md`.
 
 **Thesis.** A process verifier's aggregate accuracy does not predict RL outcome; whether it scores the
 correct move above each *kind* of wrong move, at each step, does. A verifier wrong 3–7% of the time on one
@@ -14,9 +14,9 @@ kind of mistake can wreck GRPO; one wrong 30% of the time at random trains fine.
 - **Horizon claim is scoped by recovery**: when mistakes persist, damage grows with task length; with
   controlled recovery it is flat in H and shrinks with more frequent recovery; with heavy uncontrolled
   recovery (the original task) it reverses. All three match the theory's no-recovery / recovery cases.
-- **The paper's task is now `designed`** (chosen on purpose, §3). The transformer horizon sweep
-  (H = 8, 16, 32) exists only on the earlier `rebuild` task; on `designed` the transformer has H=16 with and
-  without recovery.
+- **The paper's task is now `designed`** (chosen on purpose, §3). The transformer horizon sweep on it is
+  complete (H = 8 / 16 / 32: per-step blind spot keeps 0.98 / 0.67 / 0.57 of bayes, §4.2e), plus H=16 with
+  recovery, a KL ablation and an on-track split.
 - **Open**: why the transformer's collapse is partial, why end-only credit protects it completely (it
   ignores the theory's predicted exploits, even with recovery), and the theory claims still untested (§7).
 
@@ -26,20 +26,20 @@ kind of mistake can wreck GRPO; one wrong 30% of the time at random trains fine.
 
 | file | what it is | tested by |
 |---|---|---|
-| `task.py` | task variants (`TASKS`), episode sampler with reveals, exact forward filter (conditions on reveals), `apply_actions(resync=)`, `prev_arrangement()`, Cayley table | `test_task.py` |
-| `task_original.py` | the original task.py, verbatim; the reference `task_config("original")` is tested against | `test_task.py` |
-| `task_properties.py` | per-task margins, MAP / always-follow success by H, accidental recovery | |
-| `verifiers.py` | `EpisodePool`, bayes / random_flip / blind_spot verdicts, placement profiles, true margin, per-kind audit | `test_verifiers.py` (all tasks) |
-| `bench.py` | tabular GRPO learner; `advantages()` (end_only / per_step) is shared with the transformer | `test_bench.py` |
+| `task.py` | task variants (`TASKS`, incl. the switch-count variants `sw_*`), episode sampler with reveals, exact forward filter (conditions on reveals), `apply_actions(resync=)`, `prev_arrangement()`, Cayley table | `tests/test_task.py` |
+| `verifiers.py` | `EpisodePool`, bayes / random_flip / blind_spot verdicts, placement profiles, true margin, per-kind audit | `tests/test_verifiers.py` (all tasks) |
+| `bench.py` | tabular GRPO learner; `advantages()` (end_only / per_step) is shared with the transformer | `tests/test_bench.py` |
 | `run.py` | bench sweeps: `flip30`, `sweep` (`--task`) | |
-| `teacher.py` | 64-token vocab, 5-token step blocks (reveal slot), imperfect teacher, policy-kind labels | `test_model.py` |
-| `model.py` | 1.23M decoder-only transformer, KV-cached, chunked `generate()` | `test_model.py`, `test_grpo.py` |
+| `teacher.py` | 64-token vocab, 5-token step blocks (reveal slot), imperfect teacher, policy-kind labels | `tests/test_model.py` |
+| `model.py` | 1.23M decoder-only transformer, KV-cached, chunked `generate()` | `tests/test_model.py`, `tests/test_grpo.py` |
 | `pretrain.py` | imitation pretraining + base-model audit | |
-| `grpo.py` | transformer GRPO (PPO clip, exact KL), `base_blind_error()` | `test_grpo.py` |
+| `grpo.py` | transformer GRPO (PPO clip, exact KL), `base_blind_error()` | `tests/test_grpo.py` |
 | `pipeline.py` | unattended per-H driver: pretrain → pilot → 18 signature runs; resumable; keeps Windows awake | smoke-tested |
+| `switch_test.py` | switch-count test driver (fixed H, only the switch rate varies; §7 #5) | |
 | `plots.py` | training curves; success-vs-H with reference curves | |
-| `diag_partial_collapse.py` | per-position advantage-gap diagnostic | |
-| `results/` | top level = `rebuild` task; `results/<task>/` for `original`, `designed`, `designed_r{8,4,2}`; `results/overnight_notes.md` = log of the first overnight run | |
+| `analysis/` | `task_properties.py` (per-task margins, MAP / always-follow success, accidental recovery), `theory_overlay.py` (audit-based replicator prediction), `diag_partial_collapse.py` (per-position advantage gap), `diag_on_track.py` (on/off-track split), `make_slide_figs.py` (midterm figures); run as `python -m analysis.<name>` | |
+| `tests/` | one test module per core module, plus `task_original.py` (the original task.py, verbatim; `task_config("original")` is tested against it); `python -m tests` runs all | |
+| `results/<task>/` | one folder per task variant: `designed`, `designed_r{8,4,2}`, `original`, `rebuild` (the earlier main results; `rebuild/overnight_notes.md` = log of the first overnight run), `sw_*` (switch-count test); `results/slides/` = deck figures | |
 
 Not in git: `checkpoints/<task>/base_H*.pt` (rebuilt by `pretrain.py` / `pipeline.py`: ~3 / 10 / 25 min at
 H = 8 / 16 / 32) and `.venv/`. Checkpoints made before the reveal slot (in `checkpoints/rebuild/`,
@@ -58,8 +58,8 @@ Every script takes `--task` (default `designed`).
 
 | purpose | command |
 |---|---|
-| all tests (each prints PASS) | `.venv/Scripts/python test_task.py` (and `test_verifiers`, `test_bench`, `test_model`, `test_grpo`) |
-| task properties table | `python task_properties.py` |
+| all tests (each prints PASS) | `.venv/Scripts/python -m tests` (one module: `-m tests.test_task`) |
+| task properties table | `python -m analysis.task_properties` |
 | bench signature set, H=8 | `python bench.py --H 8 --seeds 3 --task designed` |
 | bench H sweep / 30% flip | `python run.py sweep --task designed --H 4 8 16 32` / `python run.py flip30 --task designed` |
 | transformer pipeline | `.venv/Scripts/python pipeline.py --H 16 --seeds 3 --task designed > results/designed/pipeline.log 2>&1` |
@@ -87,7 +87,7 @@ hint reports the mode, flipped w.p. `eps_hint`. The exact filter gives P(mode_t,
 | always-follow success H = 8 / 16 / 32 / 64 | 0.73 / 0.54 / 0.31 / 0.15 | ~0.72 / ~0.86 / ~0.92, flat | 0.38 / 0.33 / 0.34 / 0.31 | 0.68 / 0.46 / 0.24 / 0.12 |
 | teacher back on truth after leaving it (H=16) | 13% | 72% / 94% / 98% | 62% | 14% |
 
-(from `task_properties.py`; margin = P(truth) − P(other swap's arrangement), on track)
+(from `analysis/task_properties.py`; margin = P(truth) − P(other swap's arrangement), on track)
 
 - **Why `designed`**: 24 arrangements keep off-track near-permanent (re-meeting the truth by chance ~1/24
   per step for a 20%-error teacher); margins thin but positive at switches, 5× thicker elsewhere; real
@@ -95,7 +95,7 @@ hint reports the mode, flipped w.p. `eps_hint`. The exact filter gives P(mode_t,
 - **A constraint found while choosing**: with a symmetric chain, settings where the filter's decision
   depends on hint history all have *negative* switch margins (a filter that ignores one contradicting hint
   is wrong right after each true switch). So `designed` is decided by the latest hint, with thin margins.
-- **`original`** (from `task_original.py`, also auto-generated): only 6 arrangements, so off-track rollouts
+- **`original`** (from `tests/task_original.py`, also auto-generated): only 6 arrangements, so off-track rollouts
   re-meet the truth constantly; margins negative at switches; it is a heavy, uncontrolled recovery regime.
 - **`rebuild`**: reconstructed before the original was available; the earlier main results use it.
 
@@ -128,7 +128,7 @@ hint reports the mode, flipped w.p. `eps_hint`. The exact filter gives P(mode_t,
 ### 3.5 Validation
 Filter vs causal brute force 3e-16, with and without reveals (reference checked for causality, against
 smoothing, and that reveals after t don't move the posterior at t); `original` variant vs
-`task_original.py` 4e-16; kind labels vs the teacher's own record; bench gradients vs finite differences
+`tests/task_original.py` 4e-16; kind labels vs the teacher's own record; bench gradients vs finite differences
 ~1e-11; transformer causality; sampled = scored distribution, sampling vs softmax TV 0.006; KV cache vs full
 forward 1e-6; chunked = unchunked generation; reveal encoding and reveal-aware kinds.
 
@@ -193,7 +193,7 @@ Identical within noise, all plateaued (π moves ≤ 0.03 over the last 300 itera
 penalty is ~0.01 per token, negligible next to the policy-gradient term. So neither the partial collapse nor
 the end-only near-immunity comes from the KL anchor.
 
-### 4.2c Where the transformer exploits (`diag_on_track.py`; designed, H=16, β = 0, per_step blind spot, seed 0)
+### 4.2c Where the transformer exploits (`analysis/diag_on_track.py`; designed, H=16, β = 0, per_step blind spot, seed 0)
 
 | | base model | trained |
 |---|---|---|
@@ -227,13 +227,13 @@ learning of the exploitable situation. A controlled test would vary only the swi
 | 16 (1500 it) | 0.536 | 0.359 (**0.67**) | 0.66 | 0.95 | 1.00 |
 | 32 (3000 it) | 0.302 | 0.171 (**0.57**) | 0.54 | 1.00 | 1.00 |
 
-Audit-based theory overlay (`theory_overlay.py`, `results/designed/theory_overlay_H{8,16,32}.png`): bayes and
+Audit-based theory overlay (`analysis/theory_overlay.py`, `results/designed/theory_overlay_H{8,16,32}.png`): bayes and
 random flip predicted to within ~0.01–0.02 at every H; blind-spot final success predicted vs tabular bench
 0.49–0.55 vs 0.476 (H=8), ~0.26 vs 0.235 (H=16), 0.104 vs 0.113 (H=32); the transformer settles higher
 than predicted at every H (0.713, 0.359, 0.171). Midterm deck built from these: claude.ai artifact
-"Verifier Blind Spots Midterm" (figures via `make_slide_figs.py` → `results/slides/`).
+"Verifier Blind Spots Midterm" (figures via `analysis/make_slide_figs.py` → `results/slides/`).
 
-### 4.3 `rebuild` task (earlier main results; `results/` top level)
+### 4.3 `rebuild` task (earlier main results; `results/rebuild/`)
 
 Bench (blind spot / bayes; matched flips ~1.00 everywhere):
 
@@ -242,7 +242,7 @@ Bench (blind spot / bayes; matched flips ~1.00 everywhere):
 | per_step | 0.67 | 0.42 | 0.27 | 0.36 |
 | end_only | 0.78 | 0.78 | 0.73 | 0.88 |
 
-Transformer (`results/tf_H{8,16,32}/`, `results/tf_success_vs_H.png`):
+Transformer (`results/rebuild/tf_H{8,16,32}/`, `results/rebuild/tf_success_vs_H.png`):
 
 | H | per_step bayes | per_step blind | blind / bayes | end_only blind / bayes | onset (per seed) |
 |---|---|---|---|---|---|
@@ -251,12 +251,12 @@ Transformer (`results/tf_H{8,16,32}/`, `results/tf_success_vs_H.png`):
 | 32 | 0.231 | 0.088 ± 0.002 | 0.38 | 0.97 | 300 / 500 / 350 |
 
 Final π(OTHER | switch) ≈ 0.70 at H=8, ≈ 0.43 at H=16 and 32 (bench: 0.97). A 400-iteration budget at H=8
-had stopped exactly at the turn and made the transformer look immune (`results/tf_H8.*`, superseded).
+had stopped exactly at the turn and made the transformer look immune (`results/rebuild/tf_H8.*`, superseded).
 
 ### 4.4 Mechanisms found
 - **End-only placement is visible** for blind spots: exploiting one means going off track, and the verdicts
   that costs depend on position; only late positions get exploited (Thm 3(iii) predicts this).
-- **Partial collapse at long H** (`diag_partial_collapse.py`, rebuild H=32): the push toward OTHER at
+- **Partial collapse at long H** (`analysis/diag_partial_collapse.py`, rebuild H=32): the push toward OTHER at
   position t ≈ on-track share × strong push − off-track share × mild opposite push (off-track rollouts are
   rejected either way and absorb the group baseline). The on-track share falls to ~0.06 by t=31, the net
   push to ~0, and the KL holds late positions near base.
