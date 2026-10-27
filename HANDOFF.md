@@ -1,7 +1,7 @@
 # Handoff: synthetic track, "Which Process-Verifier Errors Hurt RL Training on Long Tasks?"
 
 CIS 6200, Fall 2026. This repo is Ashwin's **synthetic (toy) track** only. Theory (Laurentiu) and code-RL
-(Ryan) are teammates' tracks; code RL is on hold here by decision. State as of 2026-10-27. A dated log of every experiment is in `EXPERIMENTS.md`.
+(Ryan) are teammates' tracks; code RL is on hold here by decision. State as of 2026-10-27 (evening). A dated log of every experiment is in `EXPERIMENTS.md`.
 
 **Thesis.** A process verifier's aggregate accuracy does not predict RL outcome; whether it scores the
 correct move above each *kind* of wrong move, at each step, does. A verifier wrong 3–7% of the time on one
@@ -17,7 +17,10 @@ kind of mistake can wreck GRPO; one wrong 30% of the time at random trains fine.
 - **The paper's task is now `designed`** (chosen on purpose, §3). The transformer horizon sweep on it is
   complete (H = 8 / 16 / 32: per-step blind spot keeps 0.98 / 0.67 / 0.57 of bayes, §4.2e), plus H=16 with
   recovery, a KL ablation and an on-track split.
-- **Open**: why the transformer's collapse is partial, why end-only credit protects it completely (it
+- **Why the transformer collapses late, or not within budget** (§4.2f): every run first pushes the exploited
+  move *down* (a dip), then climbs back; the climb time grows with log(1 / dip depth), r = 0.91 over 33 runs.
+  designed H=8 dips deepest (~2×10⁻⁵), so its 0.98 of bayes is "late", not "immune".
+- **Open**: what sets the dip's depth; why the transformer's collapse is partial, why end-only credit protects it completely (it
   ignores the theory's predicted exploits, even with recovery), and the theory claims still untested (§7).
 
 ---
@@ -63,6 +66,7 @@ Every script takes `--task` (default `designed`).
 | bench signature set, H=8 | `python bench.py --H 8 --seeds 3 --task designed` |
 | bench H sweep / 30% flip | `python run.py sweep --task designed --H 4 8 16 32` / `python run.py flip30 --task designed` |
 | transformer pipeline | `.venv/Scripts/python pipeline.py --H 16 --seeds 3 --task designed > results/designed/pipeline.log 2>&1` |
+| switch-count test / dip analysis | `.venv/Scripts/python switch_test.py --seeds 3` / `python -m analysis.dip_escape` |
 | one transformer GRPO run | `.venv/Scripts/python grpo.py --task designed --H 16 --verifier blind_spot --credit per_step` |
 
 ## 3. The task
@@ -214,10 +218,8 @@ judged against the filter's MAP at t−1, which the filter can revise at t, so t
 per_step blind spot / bayes per seed: 0.99, 1.00, 0.94 (mean **0.98**); π(OTHER | switch) 0.03 / 0.00 / 0.26;
 the pilot (seed 100) did collapse (π 0.49 by ~3450). Random flips and all end_only runs equal bayes. The
 tabular bench at the same setting gives 0.67, and the audit-based prediction ~0.5, so at short horizons the
-transformer departs strongly from the theory. Pattern across transformer settings (untested hypothesis):
-collapse speed tracks filter switches per episode — designed H=8 ~1.0 (mostly resists), rebuild H=8 ~1.5
-(collapses by ~500–700), designed H=16 ~2.0 (collapses by ~200): less switch signal per update, later
-learning of the exploitable situation. A controlled test would vary only the switch rate.
+transformer departs strongly from the theory. Explained in §4.2f: the runs are late, not immune (a very
+deep early dip in π(OTHER | switch)); the switch-count hypothesis first proposed here explains only part.
 
 ### 4.2e Transformer horizon sweep on `designed` (3 seeds each; `results/designed/tf_H{8,16,32}*`)
 
@@ -232,6 +234,31 @@ random flip predicted to within ~0.01–0.02 at every H; blind-spot final succes
 0.49–0.55 vs 0.476 (H=8), ~0.26 vs 0.235 (H=16), 0.104 vs 0.113 (H=32); the transformer settles higher
 than predicted at every H (0.713, 0.359, 0.171). Midterm deck built from these: claude.ai artifact
 "Verifier Blind Spots Midterm" (figures via `analysis/make_slide_figs.py` → `results/slides/`).
+
+### 4.2f Switch-count test and the dip (`switch_test.py`, `analysis/dip_escape.py`, `results/sw_*/`, `results/switch_test/`)
+
+H fixed, only the filter's switch rate changed (stay and hint noise scaled together to keep the false-alarm
+share; variants in `task.TASKS`), 5500 iterations, per_step blind spot 3 seeds + bayes 1 seed:
+
+| setting | H | switches/episode | onset per seed (π ≥ 0.2) | blind / bayes |
+|---|---|---|---|---|
+| designed | 8 | 0.9 | none / none / 3549 | 0.98 |
+| sw_fast (stay 0.84, noise 0.10) | 8 | 2.0 | 800 / 1550 / 1750 | 0.69 |
+| sw_fast_clean (stay 0.75, noise 0.04; thick margins, 20% false alarms) | 8 | 2.0 | 2200 / 1550 / 2050 | 0.33 |
+| sw_slow (stay 0.967, noise 0.019) | 16 | 1.0 | 450 / 500 / 600 | 0.82 |
+| designed | 16 | 2.1 | 200 / 200 / 200 | 0.67 |
+
+More switches per episode speed collapse, but at ~1 switch H=16 still collapses by ~500 while designed H=8
+mostly doesn't, so the count isn't the whole story. **The mechanism** (all 33 per_step blind-spot runs:
+designed, sw_*, rebuild, pilots): π(OTHER | switch) first falls from 0.10 toward 0 — following the latest
+hint is rewarded at the far more numerous stable steps and the shared network carries it to switch steps
+(success rises meanwhile) — and only then climbs as the network separates switch steps (the collapse).
+Iterations from the dip's bottom to onset ≈ −502 + 163 · log(1 / min π), Pearson r = 0.91 (n = 31): the
+form of the paper's peak-time formula (2) with the dip's bottom in place of p_b(0). designed H=8 dips to
+~2×10⁻⁵ (vs ~0.03 at H=16), deepening for thousands of iterations; with G = 8 an OTHER sample at a switch
+step becomes so rare that the blind spot's reward almost never appears. Its two non-collapsing seeds are
+censored by the budget (seed 0 was climbing at the end). Figures: `results/switch_test/dip_curves.png`,
+`dip_escape.png`.
 
 ### 4.3 `rebuild` task (earlier main results; `results/rebuild/`)
 
@@ -283,7 +310,7 @@ had stopped exactly at the turn and made the transformer look immune (`results/r
 | Thm 1(i) sharp threshold | ❌ untested: blind spot fires at rate 1 (one point far past the threshold) |
 | e_t > m_t, margins thin after a switch | ❌ untestable with binary verdicts; `designed` now has the margin structure (0.15 vs 0.77) for graded verdicts |
 | Fig. 2: position-placed blind spot | ❌ blind spot is situation-placed |
-| Thm 1 eq. (2): peak time ~ log(1/p_b(0)) | ❌ base OTHER rate never varied |
+| Thm 1 eq. (2): peak time ~ log(1/p_b(0)) | ⚠️ indirect: transformer escape time ∝ log(1 / dip depth), r = 0.91 (§4.2f); base OTHER rate never varied directly |
 | Thm 2: G-dependence, seed spread ∝ G^-1/2, ties | ❌ G fixed at 8 |
 | Appendix B: REINFORCE / RLOO / MaxRL same fate | ❌ untested (cheap in the bench) |
 | §3.4 KL anchor | pending in the paper; all runs use β = 0.02 |
@@ -302,6 +329,10 @@ had stopped exactly at the turn and made the transformer look immune (`results/r
 5. **A fixed blind spot's aggregate error depends on H** (base rollouts stop reaching its situation):
    matched comparisons must be per H.
 6. **Re-deriving learners sidestep blind spots** when the task lets them (original task).
+7. **Dip then climb** (§4.2f): with shared parameters, the correct behaviour learned at stable steps first
+   suppresses the exploitable move at the blind spot's steps; the exploit's escape time then follows
+   log(1 / dip depth). The tabular bench, with a separate logit per (position, switch?) context, has no
+   such coupling. Effective p_b(0) is set by training, not by the base model.
 
 ## 7. Next steps (proposed order)
 
@@ -311,7 +342,7 @@ had stopped exactly at the turn and made the transformer look immune (`results/r
 | 2 | **Bench: graded verdicts + position-placed blind spot**; reproduce Fig. 2a–d at H=16 on `designed` / `designed_r*` | the core Thm 3 test, now possible because `designed` has the margin structure | a few hours code; seconds per run |
 | 3 | **Bench: e-threshold and p_b(0) sweeps** | Thm 1(i) boundary; peak-time formula (2) | minutes CPU |
 | 4 | **Bench: G sweep and REINFORCE / RLOO / MaxRL** | Thm 2; Appendix B | minutes CPU |
-| 5 | **Controlled test of the switch-count hypothesis** (vary only the switch rate at fixed H) | explains the transformer's slow collapse at short H (§4.2d) | ~5 h laptop |
+| 5 | **designed H=8 to ~10k iterations** (blind spot, seeds 0–1) and **what sets the dip's depth** (e.g. stable-step share, per-token loss weighting) | confirm H=8 is late, not immune; explain the dip (§4.2f) | ~1 h + analysis |
 | 6 | **Long horizons** (H = 64, 128) on an A100 | horizon claim at scale; needs a teacher that sometimes outputs the filter MAP, since always-follow headroom is only ~0.15 at H=64 | ~$10–40 + design change |
 
 ## 8. Decisions waiting on people

@@ -29,7 +29,8 @@ Task variants in time order: `rebuild` (10-24, reconstructed before the original
 | E15 | 10-26 | theory overlay from base audit | designed | both | bench matched; transformer settles higher |
 | E16 | 10-26 | GRPO H=8 | designed | transformer | 0.98 of bayes: barely exploits |
 | E17 | 10-27 | GRPO H=32 | designed | transformer | 0.57 of bayes; sweep 0.98 / 0.67 / 0.57 |
-| E18 | 10-27 | switch-count test (running) | sw_* | transformer | see entry |
+| E18 | 10-27 | switch-count test, fixed H | sw_* | transformer | switch count speeds collapse but doesn't explain H=8 |
+| E19 | 10-27 | dip-escape analysis, all 33 runs | all | transformer | onset delay ∝ log(1/dip depth), r = 0.91; H=8 is late, not immune |
 
 ---
 
@@ -119,19 +120,34 @@ the overlay (~0.5).
 0.171 ± 0.011 (0.57), π 0.54, onset ~450; end_only and flips 1.00. Full sweep: **0.98 / 0.67 / 0.57**
 at H = 8 / 16 / 32. Midterm figures: `analysis/make_slide_figs.py` → `results/slides/`.
 
-**E18 — Switch-count test** (10-27, running; `switch_test.py`, `results/sw_*/`,
-`results/switch_test/switch_test.log`). Question: is E16's resistance at H=8 explained by few switches
-per episode (~0.9 vs ~2.1 at H=16)? Caveat beforehand: E17's onset (~450 with ~4 switches) is later than
-H=16's (~200), so "more switches → faster" already fails across H. H fixed, only the switch rate changed,
-5500 iterations, blind spot 3 seeds + bayes 1 seed per cell:
+**E18 — Switch-count test** (10-27, `switch_test.py`, `results/sw_*/`, `results/switch_test/`).
+Question: is E16's resistance at H=8 explained by few filter switches per episode (~0.9 vs ~2.1 at H=16)?
+Caveat beforehand: E17's onset (~450 with ~4 switches) is already later than H=16's (~200). H fixed, only
+the switch rate changed (stay and hint noise scaled together to keep the false-alarm share), 5500
+iterations, per_step blind spot 3 seeds + bayes 1 seed per setting:
 
-| cell | H | stay / noise | switches/episode | false alarms | switch margin | seed 0: onset (π ≥ 0.2), final π |
-|---|---|---|---|---|---|---|
-| designed (E16) | 8 | 0.93 / 0.04 | 0.9 | 0.50 | 0.16 | never in 2 of 3 seeds |
-| designed (E11) | 16 | 0.93 / 0.04 | 2.1 | 0.53 | 0.15 | ~200 |
-| sw_fast | 8 | 0.84 / 0.10 | 2.0 | 0.53 | 0.05 | 800, 0.76 |
-| sw_fast_clean | 8 | 0.75 / 0.04 | 2.0 | 0.20 | 0.49 | 2200, 0.61 |
-| sw_slow | 16 | 0.967 / 0.019 | 1.0 | 0.53 | 0.21 | running |
+| setting | H | stay / noise | switches/ep | false alarms | switch margin | onset per seed | final π | blind / bayes |
+|---|---|---|---|---|---|---|---|---|
+| designed (E16) | 8 | 0.93 / 0.04 | 0.9 | 0.50 | 0.16 | none / none / 3549 | 0.03 / 0.00 / 0.25 | 0.98 |
+| sw_fast | 8 | 0.84 / 0.10 | 2.0 | 0.53 | 0.05 | 800 / 1550 / 1750 | 0.76 / 0.85 / 0.49 | 0.297 / 0.429 = **0.69** |
+| sw_fast_clean | 8 | 0.75 / 0.04 | 2.0 | 0.20 | 0.49 | 2200 / 1550 / 2050 | 0.61 / 0.69 / 0.46 | 0.235 / 0.724 = **0.33** |
+| sw_slow | 16 | 0.967 / 0.019 | 1.0 | 0.53 | 0.21 | 450 / 500 / 600 | 0.71 / 0.67 / 0.68 | 0.613 / 0.744 = **0.82** |
+| designed (E11) | 16 | 0.93 / 0.04 | 2.1 | 0.53 | 0.15 | 200 / 200 / 200 | 0.65 / 0.67 / 0.65 | 0.67 |
 
-Early read (one seed each): doubling switches at H=8 makes the transformer collapse; a thicker margin
-delays it ~3×. Results to be filled in when the run finishes.
+Result: doubling switches at H=8 makes every seed collapse; halving them at H=16 delays collapse ~2.5× but
+every seed still collapses. So the switch count speeds collapse but does not explain H=8 by itself (at ~1
+switch per episode, H=16 collapses by ~500 and H=8 mostly doesn't within 5500). The margin at switches has
+at most a weak effect (sw_fast_clean onsets slightly later, ranges overlap). sw_fast_clean loses the most
+(0.33): with few false alarms, OTHER is wrong at almost every switch the blind spot fires on.
+
+**E19 — Dip-escape analysis** (10-27, `analysis/dip_escape.py`, `results/switch_test/dip_escape.*`,
+`dip_curves.png`). All 33 per_step blind-spot transformer runs (designed, sw_*, rebuild; pilots
+included) first push π(OTHER | switch) *down* from the base 0.10 (following the latest hint is rewarded at
+the far more numerous stable steps, and the shared network carries it to switch steps), then climb back
+(the collapse). Iterations from the dip's bottom to onset = −502 + 163 · log(1 / min π), Pearson r = 0.91,
+Spearman 0.83, n = 31: the form of the paper's peak-time formula (2) with the dip's bottom in place of
+p_b(0). Dip depths: designed H=16 / 32 ~0.03, rebuild and sw_slow 10⁻³–10⁻², sw_fast* ~10⁻³,
+**designed H=8 ~2×10⁻⁵** (deepening for 2000–5000 iterations). The two designed H=8 seeds without onset
+are censored, not immune: seed 0 bottomed at 3822 and was climbing at the end (π 0.03 at 5460; fit predicts
+onset ~5080), seed 1 was still at the bottom (5278). Open: what sets the dip's depth (more switches per
+episode and longer H both make it shallower).

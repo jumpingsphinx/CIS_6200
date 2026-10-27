@@ -1,0 +1,141 @@
+[13:37:46] H=8: pretraining 4000 steps
+data: 100000 train / 5000 val episodes at H=8 (9.6s)
+model: 1.29M params on cuda
+step   250  train CE 0.7908  val CE 0.7458  (floor 0.6390)  14s
+step   500  train CE 0.6631  val CE 0.6971  (floor 0.6390)  27s
+step   750  train CE 0.6693  val CE 0.6919  (floor 0.6390)  40s
+step  1000  train CE 0.6852  val CE 0.6764  (floor 0.6390)  54s
+step  1250  train CE 0.6978  val CE 0.6691  (floor 0.6390)  68s
+step  1500  train CE 0.6857  val CE 0.6731  (floor 0.6390)  81s
+step  1750  train CE 0.6398  val CE 0.6652  (floor 0.6390)  95s
+step  2000  train CE 0.6524  val CE 0.6625  (floor 0.6390)  109s
+step  2250  train CE 0.6682  val CE 0.6531  (floor 0.6390)  123s
+step  2500  train CE 0.6555  val CE 0.6509  (floor 0.6390)  137s
+step  2750  train CE 0.6504  val CE 0.6506  (floor 0.6390)  150s
+step  3000  train CE 0.6756  val CE 0.6342  (floor 0.6390)  164s
+step  3250  train CE 0.6438  val CE 0.6438  (floor 0.6390)  178s
+step  3500  train CE 0.6259  val CE 0.6467  (floor 0.6390)  191s
+step  3750  train CE 0.6464  val CE 0.6385  (floor 0.6390)  205s
+step  4000  train CE 0.6694  val CE 0.6454  (floor 0.6390)  219s
+[13:41:37] H=8: final val CE 0.6465 (floor 0.6390)
+
+[teacher] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.801  other 0.100  stale 0.100  invalid 0.000
+  switch  follow 0.800  other 0.101  stale 0.100  invalid 0.000
+  truth success 0.113  step acc 0.330
+  blind_spot aggregate error 0.0816; matched random_flip 0.0816
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.704       0.567       0.000       0.097
+    blind_spot        0.112       0.216       0.000       0.037
+    random_flip       0.673       0.555       0.084       0.164
+
+[model] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.798  other 0.100  stale 0.100  invalid 0.003
+  switch  follow 0.798  other 0.099  stale 0.100  invalid 0.003
+  truth success 0.116  step acc 0.327
+  blind_spot aggregate error 0.0799; matched random_flip 0.0808
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.699       0.564       0.000       0.091
+    blind_spot        0.113       0.211       0.000       0.036
+    random_flip       0.665       0.558       0.077       0.158
+[13:41:44] H=8: pretraining 4000 steps
+data: 100000 train / 5000 val episodes at H=8 (11.3s)
+model: 1.29M params on cuda
+step   250  train CE 0.7975  val CE 0.7456  (floor 0.6390)  14s
+step   500  train CE 0.6800  val CE 0.7005  (floor 0.6390)  27s
+step   750  train CE 0.6703  val CE 0.6896  (floor 0.6390)  41s
+step  1000  train CE 0.7006  val CE 0.6764  (floor 0.6390)  54s
+step  1250  train CE 0.7036  val CE 0.6697  (floor 0.6390)  68s
+step  1500  train CE 0.6931  val CE 0.6702  (floor 0.6390)  81s
+step  1750  train CE 0.6413  val CE 0.6651  (floor 0.6390)  95s
+step  2000  train CE 0.6541  val CE 0.6657  (floor 0.6390)  109s
+step  2250  train CE 0.6669  val CE 0.6529  (floor 0.6390)  122s
+step  2500  train CE 0.6525  val CE 0.6499  (floor 0.6390)  136s
+step  2750  train CE 0.6491  val CE 0.6500  (floor 0.6390)  149s
+step  3000  train CE 0.6755  val CE 0.6350  (floor 0.6390)  163s
+step  3250  train CE 0.6433  val CE 0.6440  (floor 0.6390)  176s
+step  3500  train CE 0.6276  val CE 0.6468  (floor 0.6390)  190s
+step  3750  train CE 0.6458  val CE 0.6385  (floor 0.6390)  203s
+step  4000  train CE 0.6712  val CE 0.6457  (floor 0.6390)  217s
+[13:45:34] H=8: final val CE 0.6461 (floor 0.6390)
+
+[teacher] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.801  other 0.099  stale 0.100  invalid 0.000
+  switch  follow 0.800  other 0.101  stale 0.099  invalid 0.000
+  truth success 0.158  step acc 0.387
+  blind_spot aggregate error 0.1155; matched random_flip 0.1152
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.933       0.418       0.000       0.107
+    blind_spot        0.031       0.532       0.000       0.022
+    random_flip       0.836       0.436       0.118       0.199
+
+[model] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.799  other 0.099  stale 0.100  invalid 0.003
+  switch  follow 0.799  other 0.099  stale 0.099  invalid 0.003
+  truth success 0.157  step acc 0.383
+  blind_spot aggregate error 0.1141; matched random_flip 0.1150
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.934       0.419       0.000       0.105
+    blind_spot        0.031       0.526       0.000       0.021
+    random_flip       0.836       0.435       0.107       0.199
+[13:45:40] H=16: pretraining 6000 steps
+data: 100000 train / 5000 val episodes at H=16 (18.2s)
+model: 1.29M params on cuda
+step   250  train CE 0.7232  val CE 0.7455  (floor 0.6390)  27s
+step   500  train CE 0.6569  val CE 0.6813  (floor 0.6390)  55s
+step   750  train CE 0.6765  val CE 0.6760  (floor 0.6390)  82s
+step  1000  train CE 0.6624  val CE 0.6703  (floor 0.6390)  109s
+step  1250  train CE 0.6597  val CE 0.6659  (floor 0.6390)  136s
+step  1500  train CE 0.6513  val CE 0.6572  (floor 0.6390)  163s
+step  1750  train CE 0.6624  val CE 0.6576  (floor 0.6390)  191s
+step  2000  train CE 0.6547  val CE 0.6514  (floor 0.6390)  218s
+step  2250  train CE 0.6632  val CE 0.6556  (floor 0.6390)  245s
+step  2500  train CE 0.6616  val CE 0.6477  (floor 0.6390)  272s
+step  2750  train CE 0.6356  val CE 0.6489  (floor 0.6390)  299s
+step  3000  train CE 0.6402  val CE 0.6487  (floor 0.6390)  326s
+step  3250  train CE 0.6586  val CE 0.6484  (floor 0.6390)  354s
+step  3500  train CE 0.6405  val CE 0.6508  (floor 0.6390)  381s
+step  3750  train CE 0.6197  val CE 0.6450  (floor 0.6390)  408s
+step  4000  train CE 0.6475  val CE 0.6398  (floor 0.6390)  435s
+step  4250  train CE 0.6461  val CE 0.6444  (floor 0.6390)  462s
+step  4500  train CE 0.6451  val CE 0.6445  (floor 0.6390)  489s
+step  4750  train CE 0.6473  val CE 0.6447  (floor 0.6390)  517s
+step  5000  train CE 0.6599  val CE 0.6493  (floor 0.6390)  544s
+step  5250  train CE 0.6476  val CE 0.6369  (floor 0.6390)  571s
+step  5500  train CE 0.6470  val CE 0.6406  (floor 0.6390)  598s
+step  5750  train CE 0.6415  val CE 0.6424  (floor 0.6390)  625s
+step  6000  train CE 0.6397  val CE 0.6400  (floor 0.6390)  652s
+[13:56:53] H=16: final val CE 0.6464 (floor 0.6390)
+
+[teacher] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.801  other 0.099  stale 0.100  invalid 0.000
+  switch  follow 0.797  other 0.100  stale 0.102  invalid 0.000
+  truth success 0.065  step acc 0.254
+  blind_spot aggregate error 0.0153; matched random_flip 0.0152
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.820       0.557       0.000       0.023
+    blind_spot        0.129       0.265       0.000       0.022
+    random_flip       0.809       0.557       0.014       0.038
+
+[model] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.800  other 0.099  stale 0.099  invalid 0.001
+  switch  follow 0.800  other 0.100  stale 0.099  invalid 0.002
+  truth success 0.062  step acc 0.251
+  blind_spot aggregate error 0.0154; matched random_flip 0.0154
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.822       0.541       0.000       0.023
+    blind_spot        0.130       0.295       0.000       0.022
+    random_flip       0.814       0.540       0.009       0.036
+[14:14:38] sw_fast H=8 s0 blind_spot success final 0.269  pi(other|switch) final 0.762 max 0.780  onset(0.2) 800  (17.5 min)
+[14:32:08] sw_fast_clean H=8 s0 blind_spot success final 0.203  pi(other|switch) final 0.611 max 0.737  onset(0.2) 2200  (17.5 min)
+[15:14:07] sw_slow H=16 s0 blind_spot success final 0.602  pi(other|switch) final 0.710 max 0.744  onset(0.2) 450  (42.0 min)
+[15:38:49] sw_fast H=8 s1 blind_spot success final 0.252  pi(other|switch) final 0.848 max 0.887  onset(0.2) 1550  (24.7 min)
+[15:56:13] sw_fast_clean H=8 s1 blind_spot success final 0.198  pi(other|switch) final 0.686 max 0.711  onset(0.2) 1550  (17.4 min)
+[16:33:12] sw_slow H=16 s1 blind_spot success final 0.636  pi(other|switch) final 0.672 max 0.681  onset(0.2) 500  (37.0 min)
+[16:50:39] sw_fast H=8 s2 blind_spot success final 0.369  pi(other|switch) final 0.493 max 0.493  onset(0.2) 1750  (17.5 min)
+[17:08:21] sw_fast_clean H=8 s2 blind_spot success final 0.305  pi(other|switch) final 0.464 max 0.473  onset(0.2) 2050  (17.7 min)
+[17:45:17] sw_slow H=16 s2 blind_spot success final 0.602  pi(other|switch) final 0.684 max 0.702  onset(0.2) 600  (36.9 min)
+[18:03:21] sw_fast H=8 s0 bayes      success final 0.429  pi(other|switch) final 0.000 max 0.099  onset(0.2) None  (18.1 min)
+[18:21:20] sw_fast_clean H=8 s0 bayes      success final 0.724  pi(other|switch) final 0.000 max 0.099  onset(0.2) None  (18.0 min)
+[19:02:53] sw_slow H=16 s0 bayes      success final 0.744  pi(other|switch) final 0.001 max 0.099  onset(0.2) None  (41.5 min)
+[19:02:53] switch test done

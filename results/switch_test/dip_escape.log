@@ -1,0 +1,38 @@
+task             H run       min pi    at  onset  bottom->onset
+designed         8 s0      2.10e-05  3822   None           None
+designed         8 s1      1.89e-05  5278   None           None
+designed         8 s2      6.45e-05  2275   3549           1274
+designed         8 pilot   9.16e-05  1850   3100           1250
+designed        16 s0      2.88e-02   125    200             75
+designed        16 s1      3.70e-02   125    200             75
+designed        16 s2      4.17e-02   125    200             75
+designed        16 pilot   2.73e-02   150    200             50
+designed        32 s0      2.25e-02   150    400            250
+designed        32 s1      2.16e-02   150    350            200
+designed        32 s2      2.79e-02   150    350            200
+designed        32 pilot   2.00e-02   150    450            300
+sw_fast          8 s0      4.25e-03   550    800            250
+sw_fast          8 s1      9.49e-04   900   1550            650
+sw_fast          8 s2      6.83e-04  1200   1750            550
+sw_fast_clean    8 s0      3.81e-04  1300   2200            900
+sw_fast_clean    8 s1      5.96e-04   950   1550            600
+sw_fast_clean    8 s2      5.60e-04  1100   2050            950
+sw_slow         16 s0      6.28e-03   250    450            200
+sw_slow         16 s1      4.45e-03   250    500            250
+sw_slow         16 s2      2.08e-03   350    600            250
+rebuild          8 s0      7.22e-03   400    725            325
+rebuild          8 s1      1.36e-02   300    500            200
+rebuild          8 s2      1.00e-02   325    525            200
+rebuild          8 pilot   8.72e-03   350    600            250
+rebuild         16 s0      6.40e-03   328    451            123
+rebuild         16 s1      6.72e-04   902   1394            492
+rebuild         16 s2      1.37e-03   574   1107            533
+rebuild         16 pilot   1.33e-03   750   1200            450
+rebuild         32 s0      1.92e-02   200    300            100
+rebuild         32 s1      1.01e-02   300    500            200
+rebuild         32 s2      2.34e-02   150    350            200
+rebuild         32 pilot   3.62e-02   150    400            250
+
+bottom->onset = -502 + 163 * log(1/min pi);  Pearson r = 0.91, Spearman 0.83, n = 31
+censored: designed H=8 s0: bottom 2.1e-05 at 3822; fit predicts onset at ~5081, budget ended at 5460
+censored: designed H=8 s1: bottom 1.9e-05 at 5278; fit predicts onset at ~6554, budget ended at 5460
