@@ -1,0 +1,78 @@
+=== A1b ===
+## A1b  threshold, fine grid, GRPO vs RLOO weights (per-step, H=16, beta=0, 10 seeds, 4000 iterations)
+Prediction: bayes margin at switch steps m = 0.68 (measured), the lag at rate e gives a_b - a_c = e - (1-e) m,
+so both estimators collapse iff e > e* = m/(1+m) = 0.405; the GRPO standardization changes only the clock.
+
+| e | e - (1-e)m | GRPO final pi | GRPO share of positions > 0.5 | RLOO final pi | RLOO share > 0.5 |
+|---|---|---|---|---|---|
+| 0.34 | -0.109 | 0.006 +- 0.000 | 0.00 | 0.011 +- 0.000 | 0.00 |
+| 0.37 | -0.058 | 0.010 +- 0.001 | 0.00 | 0.015 +- 0.000 | 0.00 |
+| 0.40 | -0.008 | 0.057 +- 0.031 | 0.03 | 0.026 +- 0.002 | 0.00 |
+| 0.43 | +0.042 | 0.351 +- 0.032 | 0.35 | 0.078 +- 0.022 | 0.03 |
+| 0.46 | +0.093 | 0.451 +- 0.034 | 0.46 | 0.316 +- 0.025 | 0.27 |
+| 0.50 | +0.160 | 0.520 +- 0.030 | 0.52 | 0.481 +- 0.020 | 0.48 |
+=== A1b finished in 2.1 min ===
+
+=== A2b ===
+## A2b  tie at the measured threshold e* = 0.405 (per-step, H=16, beta=0, 30 seeds x 15 positions, 4000 iterations)
+Prediction (Thm 2(iii)): P(blind spot fixes) = (z0 + L)/2L, z0 = log(p_b/p_c), L = log 99: linear in log-odds. No absorbing
+thresholds in the bench, so 'fix' = final share > 0.5; 'undecided' = final share in (0.05, 0.95).
+
+| p_b(0) | predicted | GRPO P(>0.5) | GRPO P(>0.99) | GRPO undecided | RLOO P(>0.5) | RLOO P(>0.99) | RLOO undecided |
+|---|---|---|---|---|---|---|---|
+| 0.02 | 0.09 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| 0.05 | 0.19 | 0.00 | 0.00 | 0.03 | 0.00 | 0.00 | 0.00 |
+| 0.10 | 0.27 | 0.07 | 0.00 | 0.27 | 0.00 | 0.00 | 0.06 |
+| 0.20 | 0.36 | 0.13 | 0.00 | 0.43 | 0.00 | 0.00 | 0.37 |
+| 0.33 | 0.44 | 0.16 | 0.00 | 0.44 | 0.01 | 0.00 | 0.51 |
+=== A2b finished in 6.1 min ===
+
+=== A3b ===
+## A3b  group size G at the corrected gaps (per-step, H=8, beta=0, B*G = 256, 20 seeds, 1600 iterations, eval every 5)
+e = 0.33 is favourable (a_b - a_c = -0.13), e = 0.50 unfavourable (+0.16). Prediction (Thm 2):
+favourable: P(any position collapses by bad luck) exponentially small in G; unfavourable: mean onset flat in G
+(slower at G = 2-4 where groups with unanimous verdicts give no update), spread ~ G^-1/2.
+
+### e = 0.33
+| G | B | onset mean | onset sd | seeds collapsed (avg pi > 0.5) | seeds with any position > 0.5 at the end | mean over seeds of max pi reached |
+|---|---|---|---|---|---|---|
+| 2 | 128 | none | - | 0/20 | 0/20 | 0.10 |
+| 4 | 64 | none | - | 0/20 | 0/20 | 0.10 |
+| 8 | 32 | none | - | 0/20 | 0/20 | 0.10 |
+| 16 | 16 | none | - | 0/20 | 0/20 | 0.11 |
+| 32 | 8 | none | - | 0/20 | 0/20 | 0.12 |
+| 64 | 4 | none | - | 0/20 | 0/20 | 0.17 |
+
+### e = 0.5
+| G | B | onset mean | onset sd | seeds collapsed (avg pi > 0.5) | seeds with any position > 0.5 at the end | mean over seeds of max pi reached |
+|---|---|---|---|---|---|---|
+| 2 | 128 | none | - | 0/20 | 19/20 | 0.76 |
+| 4 | 64 | 1248 | 150 | 16/20 | 20/20 | 0.95 |
+| 8 | 32 | 968 | 178 | 20/20 | 20/20 | 0.97 |
+| 16 | 16 | 720 | 134 | 20/20 | 20/20 | 0.98 |
+| 32 | 8 | 736 | 197 | 20/20 | 20/20 | 0.99 |
+| 64 | 4 | 612 | 189 | 20/20 | 20/20 | 0.99 |
+
+C:\Users\aranjan\dev\CIS_6200\.venv\Lib\site-packages\numpy\_core\fromnumeric.py:3862: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+C:\Users\aranjan\dev\CIS_6200\.venv\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+C:\Users\aranjan\dev\CIS_6200\.venv\Lib\site-packages\numpy\_core\_methods.py:219: RuntimeWarning: Degrees of freedom <= 0 for slice
+  ret = _var(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+C:\Users\aranjan\dev\CIS_6200\.venv\Lib\site-packages\numpy\_core\_methods.py:178: RuntimeWarning: invalid value encountered in divide
+  arrmean = um.true_divide(arrmean, div, out=arrmean,
+C:\Users\aranjan\dev\CIS_6200\.venv\Lib\site-packages\numpy\_core\_methods.py:211: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+=== A3b finished in 1.9 min ===
+
+=== A6b ===
+## A6b  KL anchor: bayes and blind-spot success per beta (companion to A6; the ratio alone hides that a large beta holds bayes near the base)
+
+| H | beta=0.0 | beta=0.02 | beta=0.1 | beta=0.3 | beta=1.0 | beta=3.0 |
+|---|---|---|---|---|---|---|
+| 8 | bayes 0.722, blind 0.477, pi 0.99 | bayes 0.722, blind 0.477, pi 0.99 | bayes 0.721, blind 0.478, pi 0.98 | bayes 0.716, blind 0.513, pi 0.81 | bayes 0.541, blind 0.462, pi 0.31 | bayes 0.238, blind 0.231, pi 0.14 |
+| 16 | bayes 0.535, blind 0.234, pi 0.99 | bayes 0.535, blind 0.235, pi 0.99 | bayes 0.534, blind 0.251, pi 0.90 | bayes 0.523, blind 0.294, pi 0.63 | bayes 0.179, blind 0.142, pi 0.24 | bayes 0.071, blind 0.072, pi 0.12 |
+| 32 | bayes 0.304, blind 0.109, pi 0.96 | bayes 0.304, blind 0.115, pi 0.89 | bayes 0.301, blind 0.110, pi 0.67 | bayes 0.238, blind 0.065, pi 0.42 | bayes 0.045, blind 0.045, pi 0.17 | bayes 0.043, blind 0.044, pi 0.11 |
+=== A6b finished in 0.8 min ===
+
+wrote results/theory_sweeps/summary.md

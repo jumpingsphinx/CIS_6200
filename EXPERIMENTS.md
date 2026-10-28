@@ -151,3 +151,44 @@ p_b(0). Dip depths: designed H=16 / 32 ~0.03, rebuild and sw_slow 10⁻³–10�
 are censored, not immune: seed 0 bottomed at 3822 and was climbing at the end (π 0.03 at 5460; fit predicts
 onset ~5080), seed 1 was still at the bottom (5278). Open: what sets the dip's depth (more switches per
 episode and longer H both make it shallower).
+
+## Theory sweeps and follow-ups (2026-10-28)
+
+**E20 — Tabular-bench theory sweeps A1–A10 + A1b/A2b/A3b/A3c/A3d/A6b** (10-28, `analysis/theory_sweeps.py`,
+`results/theory_sweeps/`, `summary.md` there has every table with its prediction written first). One
+experiment per theorem-level claim of `main.pdf`; about 20 min of CPU in all. Headlines:
+- **Threshold (A1, A1b)**: collapse iff e > e* = m/(1+m) = 0.41 where m = 0.68 is the Bayes verifier's own
+  margin at switch steps (its MAP is FOLLOW-from-previous-MAP 72–74% of the time, OTHER 5%, neither 21–23%).
+  Same threshold under GRPO and RLOO weights; GRPO only faster. Not 1/2: the margin is what the paper says
+  it is, and it has to be measured per context.
+- **Tie (A2b)**: at e* nothing moves in 4000 iterations (no position fixes, most sit at base); the bench's noise
+  is far too small for Thm 2(iii)'s gambler's ruin to resolve. A2 (at e = 0.5) was not a tie and is superseded.
+- **Group size (A3, A3b, A3c, A3d)**: bad-luck collapse is absent at every G even from a 40% starting share
+  with gap −0.025 (≤ 2% of positions ever cross ½). Unfavourable gap: mean onset falls with G until G ≈ 32
+  (1289 → 632 at e = 0.5, B fixed), not flat: GRPO's finite-G clock κ_G depends on whether the group contains
+  an accepted sample, and the blind spot's acceptances are rare. Spread does not follow G^−½.
+- **Estimators (A4)**: same fate for GRPO / REINFORCE / baseline / RLOO / MaxRL (blind 0.44–0.46 of bayes);
+  GRPO and MaxRL ~2× faster than the rest.
+- **p_b(0) (A5)**: onset at t=1 follows the softmax-walk clock (e^x − e^−x + 2x), r = 0.999, better than the
+  replicator's linear-in-log form, r = 0.96 (x = log(p_c/p_b) from 1.25 to 3.78).
+- **KL (A6, A6b)**: β ≥ 0.3 caps the blind spot (π 0.81 / 0.63 / 0.42 at H = 8/16/32) but β ≥ 1 also holds
+  bayes near the base; at H=32 there is no β that protects without destroying learning.
+- **Binary end verdict (A7)**: no learning at H=32 (success stays 0.044), slower at H=16; the last position
+  is still exploited (π 0.99) at H ≤ 16, fewer earlier positions than under the mean verdict.
+- **Oracle (A8)**: the Bayes verifier trains as well as the truth oracle (within 0.003) and faster (90% of
+  final in 200 vs 246 iterations at H=16, 583 vs 800 at H=32) while agreeing with it on 95–97% of verdicts.
+- **Moving blind spot (A9)**: dwell ≤ 10 iterations at blind fraction 0.4: safe (final π ≤ 0.08); dwell 100:
+  exploited 35% of the time; dwell ≥ 1000: 77–96%; fraction 0.6 at dwell 1: collapses (0.86). As App. D.
+- **Fig. 2 (A10)**, truth-wrong position-placed blind spot at e = 0.7: (a) per-step, no recovery: only the
+  FIRST placed position collapses (0.99), later placed ones starve (≤ 0.28), early placement first (onset
+  140 / 126 / 226 for early / scattered / late), success → 0.07; (b) per-step with recovery every step: all
+  four positions collapse at the same time in every placement (126–173), success unharmed for early (0.963)
+  and lost for the two that include position 15 (0.037); (c) end-only, no recovery: early on the honest curve
+  (0.530 vs 0.533), late exploits positions 12 / 14 / 15 (0.86 / 0.60 / 0.95), success 0.073; (d) end-only
+  with recovery: everything collapses at 270–330, success as in (b).
+
+**E21 — Existing-data metrics** (10-28, `analysis/existing_data.py`, `results/designed/realized_error.png`,
+`metrics_table.md`). The blind spot's realized error on the policy's own rollouts is ~2× its base-audit value
+(transformer 0.041 → 0.081 at H=8, 0.029 → 0.082 at H=16, 0.020 → 0.066 at H=32; bench 1.5–2×) while the
+matched flip stays at its rate. Gain kept, (blind − base)/(bayes − base): transformer per-step 0.97 / 0.63 /
+0.49 at H = 8/16/32 (budget-censored at H=8), bench 0.57 / 0.37 / 0.28.
