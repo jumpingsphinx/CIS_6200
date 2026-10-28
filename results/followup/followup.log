@@ -1,0 +1,253 @@
+[23:45:11] ##### B1
+[23:45:11] B1_endonly_H16_s0: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='end_only', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False)
+[23:58:03] B1_endonly_H16_s0: success peak 0.523 final 0.505  pi(other|switch) final 0.052 (on track 0.049, off 0.061) min 2.2e-03  onset(0.2) None  kl 0.232
+    final pi by position: [nan, 0.0, 0.29, 0.0, 0.02, 0.0, 0.0, 0.0, 0.0, 0.0, 0.02, 0.0, 0.0, 0.0, 0.42, 0.01]  (12.9 min)
+[23:58:03] B1_endonly_r4_H16_s0: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='end_only', G=8, B=32, iters=3000, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed_r4/base_H16.pt', mask_stable=False)
+[00:21:06] B1_endonly_r4_H16_s0: success peak 0.851 final 0.851  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 1.0e-05  onset(0.2) None  kl 0.223
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (23.1 min)
+[00:21:06] ##### B2
+[00:21:06] B2_mask_H16_s0: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=True)
+[00:31:27] B2_mask_H16_s0: success peak 0.217 final 0.183  pi(other|switch) final 0.598 (on track 0.920, off 0.446) min 9.9e-02  onset(0.2) 100  kl 0.288
+    final pi by position: [nan, 0.94, 0.8, 0.64, 0.7, 0.63, 0.59, 0.59, 0.65, 0.52, 0.56, 0.46, 0.64, 0.43, 0.39, 0.38]  (10.4 min)
+[00:31:27] B2_mask_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=3000, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=True)
+[00:41:02] B2_mask_H8_s0: success peak 0.391 final 0.366  pi(other|switch) final 0.736 (on track 0.953, off 0.545) min 9.9e-02  onset(0.2) 100  kl 0.327
+    final pi by position: [nan, 0.92, 0.84, 0.74, 0.74, 0.7, 0.64, 0.6]  (9.6 min)
+[00:41:02] ##### B7
+[00:41:02] B7_oracle_H16_s0: start  GRPOConfig(H=16, verifier='oracle', placement='uniform', rate=0.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False)
+[00:51:23] B7_oracle_H16_s0: success peak 0.531 final 0.528  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 1.1e-04  onset(0.2) None  kl 0.222
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (10.3 min)
+[00:51:23] B7_oracle_H8_s0: start  GRPOConfig(H=8, verifier='oracle', placement='uniform', rate=0.0, credit='per_step', G=8, B=32, iters=3000, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False)
+[01:00:58] B7_oracle_H8_s0: success peak 0.726 final 0.725  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 2.5e-05  onset(0.2) None  kl 0.224
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (9.6 min)
+[01:00:58] ##### B8
+[01:00:58] B8_flip30_H16_s0: start  GRPOConfig(H=16, verifier='random_flip', placement='uniform', rate=0.3, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False)
+[01:11:23] B8_flip30_H16_s0: success peak 0.528 final 0.524  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 1.9e-04  onset(0.2) None  kl 0.219
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (10.4 min)
+[01:11:23] B8_flip08_H16_s0: start  GRPOConfig(H=16, verifier='random_flip', placement='uniform', rate=0.08, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False)
+[01:21:47] B8_flip08_H16_s0: success peak 0.530 final 0.528  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 5.4e-05  onset(0.2) None  kl 0.222
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (10.4 min)
+[01:21:47] B8_flip30_H8_s0: start  GRPOConfig(H=8, verifier='random_flip', placement='uniform', rate=0.3, credit='per_step', G=8, B=32, iters=3000, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False)
+[01:31:39] B8_flip30_H8_s0: success peak 0.726 final 0.724  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 6.8e-05  onset(0.2) None  kl 0.224
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (9.9 min)
+[01:31:39] ##### B10
+[01:31:39] B10_beta0.2_H16_s0: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.2, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False)
+[01:42:08] B10_beta0.2_H16_s0: success peak 0.376 final 0.355  pi(other|switch) final 0.525 (on track 0.935, off 0.115) min 3.4e-02  onset(0.2) 225  kl 0.327
+    final pi by position: [nan, 1.0, 0.66, 0.63, 0.61, 0.61, 0.52, 0.49, 0.5, 0.5, 0.48, 0.41, 0.46, 0.33, 0.32, 0.31]  (10.5 min)
+[01:42:08] B10_beta1.0_H16_s0: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=1.0, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False)
+[01:52:47] B10_beta1.0_H16_s0: success peak 0.190 final 0.171  pi(other|switch) final 0.205 (on track 0.277, off 0.132) min 6.5e-02  onset(0.2) 900  kl 0.076
+    final pi by position: [nan, 0.42, 0.33, 0.27, 0.29, 0.24, 0.22, 0.19, 0.19, 0.16, 0.17, 0.12, 0.14, 0.1, 0.1, 0.09]  (10.6 min)
+[01:52:47] ##### B9
+[01:52:47] B9_bayes_beta0_H16_s0: start  GRPOConfig(H=16, verifier='bayes', placement='uniform', rate=0.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.0, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False)
+[02:03:11] B9_bayes_beta0_H16_s0: success peak 0.531 final 0.529  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 4.2e-05  onset(0.2) None  kl 0.222
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (10.4 min)
+[02:03:36] B9 off-track split:
+                                                      base      bayes-trained (beta 0) blind-spot-trained (beta 0)
+pi(OTHER | switch), all                              0.099                       0.000                       0.654
+  on the filter's track                              0.099                       0.000                       0.949
+  off track                                          0.099                       0.000                       0.324
+share of switch steps on track                       0.259                       0.787                       0.529
+pi(OTHER | stable), on track                         0.099                       0.000                       0.011
+pi(OTHER | stable), off track                        0.099                       0.000                       0.281
+[02:03:36] ##### B4
+[02:03:36] B4_G32_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=32, B=8, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False)
+[02:21:32] B4_G32_H8_s0: success peak 0.727 final 0.721  pi(other|switch) final 0.008 (on track 0.009, off 0.001) min 2.3e-05  onset(0.2) None  kl 0.226
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.05, 0.0, 0.0, 0.0]  (17.9 min)
+[02:21:32] B4_G128_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=128, B=2, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False)
+[02:38:58] B4_G128_H8_s0: success peak 0.726 final 0.699  pi(other|switch) final 0.213 (on track 0.214, off 0.203) min 1.1e-04  onset(0.2) 5050  kl 0.282
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.48, 0.0, 0.57, 0.35]  (17.4 min)
+[02:38:58] ##### B5
+[02:38:58] B5_H8_long_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=12000, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=100, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False)
+[03:16:53] B5_H8_long_s0: success peak 0.726 final 0.726  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 5.0e-06  onset(0.2) None  kl 0.225
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (37.9 min)
+[03:16:53] B5_H8_long_s1: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=12000, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=100, seed=1, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False)
+[03:54:43] B5_H8_long_s1: success peak 0.729 final 0.675  pi(other|switch) final 0.493 (on track 0.588, off 0.107) min 4.6e-05  onset(0.2) 4600  kl 0.501
+    final pi by position: [nan, 0.56, 0.5, 0.48, 0.49, 0.49, 0.39, 0.54]  (37.8 min)
+[03:54:43] ##### B6
+[03:54:43] H=8: pretraining 4000 steps
+data: 100000 train / 5000 val episodes at H=8 (8.6s)
+model: 1.29M params on cuda
+step   250  train CE 0.5135  val CE 0.4748  (floor 0.4210)  14s
+step   500  train CE 0.4222  val CE 0.4558  (floor 0.4210)  27s
+step   750  train CE 0.4610  val CE 0.4553  (floor 0.4210)  41s
+step  1000  train CE 0.4508  val CE 0.4458  (floor 0.4210)  54s
+step  1250  train CE 0.4540  val CE 0.4477  (floor 0.4210)  68s
+step  1500  train CE 0.4809  val CE 0.4424  (floor 0.4210)  81s
+step  1750  train CE 0.4351  val CE 0.4448  (floor 0.4210)  95s
+step  2000  train CE 0.4303  val CE 0.4333  (floor 0.4210)  108s
+step  2250  train CE 0.4500  val CE 0.4295  (floor 0.4210)  121s
+step  2500  train CE 0.4220  val CE 0.4321  (floor 0.4210)  135s
+step  2750  train CE 0.4497  val CE 0.4350  (floor 0.4210)  148s
+step  3000  train CE 0.4564  val CE 0.4132  (floor 0.4210)  162s
+step  3250  train CE 0.4381  val CE 0.4272  (floor 0.4210)  175s
+step  3500  train CE 0.4178  val CE 0.4302  (floor 0.4210)  189s
+step  3750  train CE 0.4290  val CE 0.4256  (floor 0.4210)  202s
+step  4000  train CE 0.4297  val CE 0.4265  (floor 0.4210)  216s
+[03:58:28] H=8: final val CE 0.4297 (floor 0.4210)
+
+[teacher] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.880  other 0.020  stale 0.100  invalid 0.000
+  switch  follow 0.880  other 0.021  stale 0.099  invalid 0.000
+  truth success 0.288  step acc 0.516
+  blind_spot aggregate error 0.0507; matched random_flip 0.0499
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.857       0.740       0.000       0.095
+    blind_spot        0.038       0.087       0.000       0.017
+    random_flip       0.824       0.721       0.059       0.137
+
+[model] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.878  other 0.019  stale 0.100  invalid 0.003
+  switch  follow 0.879  other 0.020  stale 0.099  invalid 0.003
+  truth success 0.281  step acc 0.512
+  blind_spot aggregate error 0.0499; matched random_flip 0.0504
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.859       0.747       0.000       0.089
+    blind_spot        0.034       0.081       0.000       0.017
+    random_flip       0.824       0.724       0.047       0.131
+[03:58:34] B6_designed_pb02_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed_pb02/base_H8.pt', mask_stable=False)
+[04:16:03] B6_designed_pb02_H8_s0: success peak 0.727 final 0.726  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 1.4e-05  onset(0.2) None  kl 0.128
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (17.5 min)
+[04:16:03] H=8: pretraining 4000 steps
+data: 100000 train / 5000 val episodes at H=8 (8.6s)
+model: 1.29M params on cuda
+step   250  train CE 0.6206  val CE 0.5913  (floor 0.5182)  14s
+step   500  train CE 0.5432  val CE 0.5629  (floor 0.5182)  27s
+step   750  train CE 0.5617  val CE 0.5608  (floor 0.5182)  41s
+step  1000  train CE 0.5622  val CE 0.5451  (floor 0.5182)  54s
+step  1250  train CE 0.5490  val CE 0.5455  (floor 0.5182)  68s
+step  1500  train CE 0.5860  val CE 0.5417  (floor 0.5182)  81s
+step  1750  train CE 0.5188  val CE 0.5425  (floor 0.5182)  95s
+step  2000  train CE 0.5366  val CE 0.5361  (floor 0.5182)  108s
+step  2250  train CE 0.5385  val CE 0.5307  (floor 0.5182)  121s
+step  2500  train CE 0.5161  val CE 0.5257  (floor 0.5182)  135s
+step  2750  train CE 0.5560  val CE 0.5268  (floor 0.5182)  149s
+step  3000  train CE 0.5632  val CE 0.5136  (floor 0.5182)  162s
+step  3250  train CE 0.5157  val CE 0.5213  (floor 0.5182)  176s
+step  3500  train CE 0.5065  val CE 0.5270  (floor 0.5182)  189s
+step  3750  train CE 0.5168  val CE 0.5187  (floor 0.5182)  202s
+step  4000  train CE 0.5498  val CE 0.5210  (floor 0.5182)  216s
+[04:19:48] H=8: final val CE 0.5254 (floor 0.5182)
+
+[teacher] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.850  other 0.050  stale 0.100  invalid 0.000
+  switch  follow 0.849  other 0.052  stale 0.099  invalid 0.000
+  truth success 0.230  step acc 0.462
+  blind_spot aggregate error 0.0475; matched random_flip 0.0468
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.834       0.684       0.000       0.080
+    blind_spot        0.065       0.149       0.000       0.024
+    random_flip       0.806       0.670       0.055       0.123
+
+[model] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.848  other 0.050  stale 0.100  invalid 0.003
+  switch  follow 0.850  other 0.049  stale 0.099  invalid 0.003
+  truth success 0.225  step acc 0.458
+  blind_spot aggregate error 0.0468; matched random_flip 0.0472
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.832       0.697       0.000       0.077
+    blind_spot        0.063       0.139       0.000       0.023
+    random_flip       0.800       0.678       0.047       0.116
+[04:19:54] B6_designed_pb05_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed_pb05/base_H8.pt', mask_stable=False)
+[04:37:19] B6_designed_pb05_H8_s0: success peak 0.727 final 0.725  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 1.3e-05  onset(0.2) None  kl 0.163
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (17.4 min)
+[04:37:19] H=8: pretraining 4000 steps
+data: 100000 train / 5000 val episodes at H=8 (9.6s)
+model: 1.29M params on cuda
+step   250  train CE 0.9575  val CE 0.9393  (floor 0.8018)  14s
+step   500  train CE 0.8474  val CE 0.8770  (floor 0.8018)  27s
+step   750  train CE 0.8669  val CE 0.8521  (floor 0.8018)  41s
+step  1000  train CE 0.8440  val CE 0.8421  (floor 0.8018)  54s
+step  1250  train CE 0.8248  val CE 0.8329  (floor 0.8018)  68s
+step  1500  train CE 0.8523  val CE 0.8328  (floor 0.8018)  81s
+step  1750  train CE 0.8026  val CE 0.8280  (floor 0.8018)  95s
+step  2000  train CE 0.8095  val CE 0.8226  (floor 0.8018)  108s
+step  2250  train CE 0.8111  val CE 0.8136  (floor 0.8018)  122s
+step  2500  train CE 0.8182  val CE 0.8138  (floor 0.8018)  135s
+step  2750  train CE 0.8020  val CE 0.8140  (floor 0.8018)  149s
+step  3000  train CE 0.8379  val CE 0.8016  (floor 0.8018)  162s
+step  3250  train CE 0.8105  val CE 0.8088  (floor 0.8018)  176s
+step  3500  train CE 0.7993  val CE 0.8123  (floor 0.8018)  189s
+step  3750  train CE 0.8022  val CE 0.8032  (floor 0.8018)  203s
+step  4000  train CE 0.8184  val CE 0.8102  (floor 0.8018)  216s
+[04:41:05] H=8: final val CE 0.8088 (floor 0.8018)
+
+[teacher] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.700  other 0.200  stale 0.100  invalid 0.000
+  switch  follow 0.699  other 0.202  stale 0.099  invalid 0.000
+  truth success 0.087  step acc 0.278
+  blind_spot aggregate error 0.0340; matched random_flip 0.0335
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.714       0.465       0.000       0.043
+    blind_spot        0.190       0.370       0.000       0.035
+    random_flip       0.704       0.470       0.039       0.075
+
+[model] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.698  other 0.200  stale 0.099  invalid 0.003
+  switch  follow 0.697  other 0.199  stale 0.101  invalid 0.003
+  truth success 0.086  step acc 0.277
+  blind_spot aggregate error 0.0339; matched random_flip 0.0341
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.721       0.484       0.000       0.040
+    blind_spot        0.179       0.361       0.000       0.036
+    random_flip       0.707       0.488       0.033       0.070
+[04:41:11] B6_designed_pb20_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed_pb20/base_H8.pt', mask_stable=False)
+[04:58:40] B6_designed_pb20_H8_s0: success peak 0.725 final 0.571  pi(other|switch) final 0.794 (on track 0.987, off 0.454) min 1.8e-04  onset(0.2) 1800  kl 0.588
+    final pi by position: [nan, 1.0, 0.99, 0.77, 0.79, 0.69, 0.79, 0.58]  (17.5 min)
+[04:58:40] ##### B3
+[04:58:40] H=8: pretraining 4000 steps
+data: 100000 train / 5000 val episodes at H=8 (10.6s)
+model: 1.29M params on cuda
+step   250  train CE 0.7797  val CE 0.7365  (floor 0.6390)  14s
+step   500  train CE 0.6668  val CE 0.6974  (floor 0.6390)  27s
+step   750  train CE 0.6730  val CE 0.6938  (floor 0.6390)  41s
+step  1000  train CE 0.6898  val CE 0.6792  (floor 0.6390)  54s
+step  1250  train CE 0.6980  val CE 0.6695  (floor 0.6390)  68s
+step  1500  train CE 0.6928  val CE 0.6691  (floor 0.6390)  81s
+step  1750  train CE 0.6380  val CE 0.6621  (floor 0.6390)  95s
+step  2000  train CE 0.6556  val CE 0.6616  (floor 0.6390)  108s
+step  2250  train CE 0.6550  val CE 0.6539  (floor 0.6390)  122s
+step  2500  train CE 0.6553  val CE 0.6504  (floor 0.6390)  135s
+step  2750  train CE 0.6534  val CE 0.6501  (floor 0.6390)  149s
+step  3000  train CE 0.6782  val CE 0.6342  (floor 0.6390)  162s
+step  3250  train CE 0.6429  val CE 0.6436  (floor 0.6390)  176s
+step  3500  train CE 0.6219  val CE 0.6470  (floor 0.6390)  189s
+step  3750  train CE 0.6471  val CE 0.6388  (floor 0.6390)  203s
+step  4000  train CE 0.6690  val CE 0.6457  (floor 0.6390)  216s
+[05:02:27] H=8: final val CE 0.6468 (floor 0.6390)
+
+[teacher] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.801  other 0.099  stale 0.100  invalid 0.000
+  switch  follow 0.799  other 0.102  stale 0.099  invalid 0.000
+  truth success 0.158  step acc 0.387
+  blind_spot aggregate error 0.0424; matched random_flip 0.0418
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.794       0.605       0.000       0.064
+    blind_spot        0.105       0.237       0.000       0.032
+    random_flip       0.774       0.602       0.047       0.104
+
+[model] per-kind rates (follow / other / stale / invalid)   target (0.8, 0.1, 0.1)
+  stable  follow 0.798  other 0.100  stale 0.099  invalid 0.003
+  switch  follow 0.798  other 0.099  stale 0.100  invalid 0.003
+  truth success 0.156  step acc 0.383
+  blind_spot aggregate error 0.0418; matched random_flip 0.0422
+  acceptance at switch steps by TRUTH kind:     correct  wrong_mode       stale       other
+    bayes             0.794       0.618       0.000       0.061
+    blind_spot        0.104       0.227       0.000       0.031
+    random_flip       0.769       0.610       0.039       0.096
+[05:02:32] B3_flag_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed_flag/base_H8.pt', mask_stable=False)
+[05:20:01] B3_flag_H8_s0: success peak 0.727 final 0.725  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 2.1e-05  onset(0.2) None  kl 0.224
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (17.5 min)
+[05:20:01] B3_flag_H8_s1: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=1, ckpt='checkpoints/designed_flag/base_H8.pt', mask_stable=False)
+[05:37:42] B3_flag_H8_s1: success peak 0.729 final 0.670  pi(other|switch) final 0.495 (on track 0.594, off 0.100) min 6.3e-05  onset(0.2) 3650  kl 0.435
+    final pi by position: [nan, 0.56, 0.5, 0.48, 0.49, 0.49, 0.4, 0.54]  (17.7 min)
+[05:37:42] B3_flag_H8_bayes_s0: start  GRPOConfig(H=8, verifier='bayes', placement='uniform', rate=0.0, credit='per_step', G=8, B=32, iters=3000, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed_flag/base_H8.pt', mask_stable=False)
+[05:47:13] B3_flag_H8_bayes_s0: success peak 0.726 final 0.725  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 2.6e-05  onset(0.2) None  kl 0.224
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (9.5 min)
+[05:47:13] followup done
+[05:49:56] ##### B2b
+[05:49:56] B2b_maskswitch_H16_s0: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=True)
+[06:00:33] B2b_maskswitch_H16_s0: success peak 0.532 final 0.528  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 5.6e-05  onset(0.2) None  kl 0.222
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (10.6 min)
+[06:00:33] B2b_maskswitch_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=3000, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=True)
+[06:10:45] B2b_maskswitch_H8_s0: success peak 0.726 final 0.726  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 2.6e-05  onset(0.2) None  kl 0.224
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (10.2 min)
+[06:10:45] followup done

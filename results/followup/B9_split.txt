@@ -1,0 +1,7 @@
+                                                      base      bayes-trained (beta 0) blind-spot-trained (beta 0)
+pi(OTHER | switch), all                              0.099                       0.000                       0.654
+  on the filter's track                              0.099                       0.000                       0.949
+  off track                                          0.099                       0.000                       0.324
+share of switch steps on track                       0.259                       0.787                       0.529
+pi(OTHER | stable), on track                         0.099                       0.000                       0.011
+pi(OTHER | stable), off track                        0.099                       0.000                       0.281

@@ -1,7 +1,9 @@
 # Handoff: synthetic track, "Which Process-Verifier Errors Hurt RL Training on Long Tasks?"
 
 CIS 6200, Fall 2026. This repo is Ashwin's **synthetic (toy) track** only. Theory (Laurentiu) and code-RL
-(Ryan) are teammates' tracks; code RL is on hold here by decision. State as of 2026-10-27 (evening). A dated log of every experiment is in `EXPERIMENTS.md`.
+(Ryan) are teammates' tracks; code RL is on hold here by decision. State as of 2026-10-28. A dated log of every experiment is in `EXPERIMENTS.md`. **Newest work (10-28)**: a theorem-by-theorem
+test of the paper's claims on the bench (`analysis/theory_sweeps.py`, E20) and ten transformer follow-ups (`followup.py`, E22),
+written up for the theory track in `THEORY_HANDOFF.md`; the review that chose them is `REVIEW_2026-10-27.md`.
 
 **Thesis.** A process verifier's aggregate accuracy does not predict RL outcome; whether it scores the
 correct move above each *kind* of wrong move, at each step, does. A verifier wrong 3–7% of the time on one
@@ -20,8 +22,15 @@ kind of mistake can wreck GRPO; one wrong 30% of the time at random trains fine.
 - **Why the transformer collapses late, or not within budget** (§4.2f): every run first pushes the exploited
   move *down* (a dip), then climbs back; the climb time grows with log(1 / dip depth), r = 0.91 over 33 runs.
   designed H=8 dips deepest (~2×10⁻⁵), so its 0.98 of bayes is "late", not "immune".
-- **Open**: what sets the dip's depth; why the transformer's collapse is partial, why end-only credit protects it completely (it
-  ignores the theory's predicted exploits, even with recovery), and the theory claims still untested (§7).
+- **The dip, resolved (10-28, `THEORY_HANDOFF.md` §3)**: it is the stable-step advantage carried into switch steps by the
+  shared network (mask it and the transformer collapses at iteration 100 like the bench); an explicit switch-flag input
+  does not shorten it; the base OTHER rate orders the escape but does not set the depth. Escape is a rare sampling event
+  whose hazard falls with depth: at H = 8 one seed collapses at 4600 and another sits at π = 5·10⁻⁶ after 12 000
+  iterations, so "late, not immune" becomes "collapse or effective fixation of the correct move, seed by seed".
+  Partial collapse is the on/off-track mixture exactly (0.949 on track, 0.324 off). End-only credit without recovery
+  does exploit, at the second-to-last position (0.42); with recovery nothing escapes the dip.
+- **Open**: a shared-parameter theory for the dip (the theory track's largest gap, `THEORY_HANDOFF.md` §4), multi-seed
+  replication of the single-seed transformer cells (G, p_b(0), β, oracle, flips), and §7.
 
 ---
 

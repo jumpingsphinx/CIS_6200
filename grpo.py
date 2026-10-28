@@ -46,6 +46,7 @@ class GRPOConfig:
     seed: int = 0
     ckpt: str = "checkpoints/designed/base_H8.pt"
     mask_stable: bool = False   # zero the advantage at non-switch steps (dip-mechanism test)
+    mask_switch: bool = False   # zero the advantage at switch steps: does stable-step learning alone drive pi(OTHER|switch) down?
 
 
 def load_base(path, dev):
@@ -144,6 +145,8 @@ def run(cfg: GRPOConfig, verbose=True):
         A_np = advantages(v, cfg.credit)
         if cfg.mask_stable:
             A_np = A_np * pool.switch[idx][:, None, :]
+        if cfg.mask_switch:
+            A_np = A_np * (1 - pool.switch[idx][:, None, :])
         A = torch.tensor(A_np, dtype=torch.float32, device=dev).reshape(-1, cfg.H)
         with torch.no_grad():
             _, old = action_logp(policy, tok, pos)

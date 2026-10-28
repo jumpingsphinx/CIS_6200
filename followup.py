@@ -7,6 +7,8 @@ and on-track pi(OTHER | switch)); finished jobs are skipped. Jobs, cheapest and 
 
   B1   end-only blind spot at H=16 (no recovery, and r=4): where, by position, does it exploit?
   B2   per-step blind spot with the advantage zeroed at stable steps (mask_stable): does the dip go away?
+  B2b  the mirror: advantage zeroed at switch steps (mask_switch), so only stable steps are trained; does
+       pi(OTHER | switch) still fall (the dip as pure transfer from stable-step learning)?
   B7   oracle (truth) verifier vs bayes                       B8   random flips at 30% and 8%
   B10  KL beta 0.2 and 1.0                                    B9   off-track OTHER rate of a bayes-trained policy
   B4   group size G = 32, 128 at H=8 (B*G fixed)              B5   designed H=8 to 12000 iterations (de-censoring)
@@ -73,6 +75,13 @@ def B2():
                                           ckpt=CK.format(16), mask_stable=True))
     job("B2_mask_H8_s0", grpo.GRPOConfig(H=8, verifier="blind_spot", rate=1.0, credit="per_step", iters=3000, eval_every=50,
                                          ckpt=CK.format(8), mask_stable=True))
+
+
+def B2b():
+    job("B2b_maskswitch_H16_s0", grpo.GRPOConfig(H=16, verifier="blind_spot", rate=1.0, credit="per_step", iters=1500, eval_every=25,
+                                                 ckpt=CK.format(16), mask_switch=True))
+    job("B2b_maskswitch_H8_s0", grpo.GRPOConfig(H=8, verifier="blind_spot", rate=1.0, credit="per_step", iters=3000, eval_every=50,
+                                                ckpt=CK.format(8), mask_switch=True))
 
 
 def B7():
@@ -158,7 +167,7 @@ def B3():
         teacher.SWITCH_FLAG = False
 
 
-JOBS = [("B1", B1), ("B2", B2), ("B7", B7), ("B8", B8), ("B10", B10), ("B9", B9), ("B4", B4), ("B5", B5), ("B6", B6), ("B3", B3)]
+JOBS = [("B1", B1), ("B2", B2), ("B2b", B2b), ("B7", B7), ("B8", B8), ("B10", B10), ("B9", B9), ("B4", B4), ("B5", B5), ("B6", B6), ("B3", B3)]
 
 
 def main():

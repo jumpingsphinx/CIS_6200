@@ -192,3 +192,36 @@ experiment per theorem-level claim of `main.pdf`; about 20 min of CPU in all. He
 (transformer 0.041 → 0.081 at H=8, 0.029 → 0.082 at H=16, 0.020 → 0.066 at H=32; bench 1.5–2×) while the
 matched flip stays at its rate. Gain kept, (blind − base)/(bayes − base): transformer per-step 0.97 / 0.63 /
 0.49 at H = 8/16/32 (budget-censored at H=8), bench 0.57 / 0.37 / 0.28.
+
+**E22 — Transformer follow-ups B1–B10 (+ B2b)** (10-28, `followup.py`, `results/followup/`; `summary.md` there is the
+table, `followup_curves.png` the six-panel figure, `followup.log` the raw log; ~6.5 h on the 3050 Ti, one seed
+per cell unless stated). Designed task, per-step lagging blind spot at rate 1, β = 0.02, G = 8, B = 32 unless stated.
+- **B2 mask stable steps** (advantage zeroed at non-switch steps): the dip vanishes (min 0.12 at it. 25) and
+  collapse starts at iteration 100 at both H = 8 and H = 16, on-track π 0.92–0.95. The dip is the stable-step
+  gradient carried into switch steps by the shared network; without it the transformer behaves like the bench.
+- **B2b mask switch steps** (only stable steps train): the full dip, π(OTHER | switch) → 5.6e-5 at H = 16 and
+  2.6e-5 at H = 8 with success = bayes (0.528 / 0.726). The stable-step gradient alone makes the dip; in the
+  all-steps run the switch-step drift wins against it at 3e-2 (H = 16) or loses to the sampling floor (H = 8).
+- **B3 switch-flag token** (re-pretrained `designed_flag`, H = 8, 2 seeds + bayes): dip and onset unchanged
+  (s1 onset 3650 vs 3549/4600 baseline; s0 no escape in 5500 either way; bayes 0.725). Information is not what
+  the transformer lacks.
+- **B4 G sweep at H = 8, B·G = 256**: G = 128 (B = 2) climbs out of the dip first (from 1800, π ≥ 0.2 at 5050),
+  G = 32 (B = 8) last (≈5000; π 0.008 at 5500); baseline G = 8 in between. Suggestive of escape hazard ∝ G·π.
+- **B5 H = 8 to 12 000 iterations**: s1 escapes at 4600 (final π 0.49, success 0.673 from peak 0.729); s0 does
+  not (π 5e-6 at 12 000 and still falling, success 0.726 = bayes). Fix-or-escape bimodality at one cell.
+- **B6 teacher OTHER rate** 0.02 / 0.05 / 0.20 (re-pretrained each, H = 8): onset none / none / 1800 (baseline
+  0.10: 3500–12 000+). Dip curves of 0.02, 0.05, 0.10 coincide from it. ≈ 1000 (≈ 1e-4 at 2000, 2e-5 at 5000):
+  p_b(0) orders the escape but does not set the dip depth. Not eq. (2)'s log(1/p_b(0)).
+- **B7 oracle** (H = 16 / 8): success 0.525 / 0.725 vs bayes 0.526 / 0.726, no exploitation (π → 1e-4). Spec C5
+  holds with equality on the transformer.
+- **B8 random flips**: 8% and 30% at H = 16 (0.527 / 0.520 vs 0.529), 30% at H = 8 (0.724 vs 0.725). Harmless.
+- **B9 bayes β = 0**: 0.526 (= β 0.02). Off-track split (`B9_split.txt`): blind-trained π(OTHER | switch) 0.949
+  on track / 0.324 off, 0.011 / 0.281 at stable steps; 53% of switch steps on track; 0.53·0.949 + 0.47·0.324 =
+  0.655 = the measured all-steps 0.654. Bayes-trained: 0.000 everywhere, 79% on track.
+- **B10 KL β at H = 16**: β = 0.2 collapses like 0.02 (onset 225, on-track π 0.935, success 0.353); β = 1 holds
+  π at 0.2 and success at 0.177 (bayes 0.53). No β window on the transformer at H = 16.
+- **B1 end-only** (H = 16): no recovery exploits t = 14 (0.42) and t = 2 (0.29), not t = 15 (0.01), success 0.505 of
+  0.529; with r = 4 nothing (π 0.000 everywhere, success 0.851 = bayes). The bench collapses everywhere with r = 4.
+Reading, in `THEORY_HANDOFF.md` §3: stable-step learning makes the dip; escape from it is a rare sampling event
+whose hazard falls with depth, so the correct mode can effectively fix (H = 8 s0, every end-only r = 4 run) although
+the gap favours the blind spot; no verifier other than the lagging blind spot is exploited.
