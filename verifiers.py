@@ -6,6 +6,13 @@ posterior, see task.py). A verdict is binary: accept iff c is the verifier's arg
   bayes        exact, no injected error: accepts the filter MAP arrangement.
   random_flip  with prob e_t, flip the verdict, independently of the candidate and of
                WHICH wrong arrangement it is (per-query coin). The control.
+  oracle       accepts the TRUE arrangement (needs the hidden state; the truth ceiling).
+  blind_spot_true  the lagging verifier restricted to steps where the filter switch is also a
+               true mode switch, so the arrangement it accepts is always truth-wrong (the
+               paper's model). Needs the hidden modes.
+  blind_spot_pos  position-placed blind spot: at the placed positions (e_t > 0) it accepts the
+               OTHER swap's arrangement from the previous MAP whether or not the filter switched
+               (the paper's Fig. 2 blind spot). Truth-wrong wherever the filter's mode call is right.
   blind_spot   the "lagging" verifier: at a step where the filter's mode call switches
                (m_hat_t != m_hat_{t-1}), with prob e_t it keeps the previous mode, i.e.
                swaps the scores of the MAP arrangement and the arrangement reached by the
@@ -21,7 +28,7 @@ import numpy as np
 
 from task import INIT, SWAP_TABLE, TaskConfig, forward_filter_batch, prev_arrangement, sample_episode
 
-VERIFIERS = ("bayes", "random_flip", "blind_spot")
+VERIFIERS = ("bayes", "random_flip", "blind_spot", "oracle", "blind_spot_true", "blind_spot_pos")
 KINDS = ("correct", "wrong_mode", "stale", "other")
 
 
@@ -79,11 +86,18 @@ def placement_profile(name, H, rate, margin=None, thin=0.5):
     """e_t: `rate` on the selected positions, 0 elsewhere.
 
     uniform | early (t < H/2) | late (t >= H/2) | thin (true margin < `thin`; needs margin,
-    returns the margin's shape, i.e. per episode).
+    returns the margin's shape, i.e. per episode) | early4 (t = 1..4) | late4 (last four) |
+    scat4 (every 4th from t = 3): equal-count placements as in the paper's Fig. 2.
     """
     t = np.arange(H)
     if name == "uniform":
         mask = np.ones(H)
+    elif name == "early4":
+        mask = ((t >= 1) & (t <= 4)).astype(float)
+    elif name == "late4":
+        mask = (t >= H - 4).astype(float)
+    elif name == "scat4":
+        mask = ((t % 4 == 3) & (t >= 3)).astype(float)
     elif name == "early":
         mask = (t < H / 2).astype(float)
     elif name == "late":
@@ -102,14 +116,26 @@ def verdicts(verifier, pool: EpisodePool, idx, cands, e, rng):
     """
     B, G, H = cands.shape
     target = pool.map_a[idx]
-    if verifier == "blind_spot":
+    if verifier == "oracle":
+        target = pool.states[idx]
+    elif verifier in ("blind_spot", "blind_spot_true"):
         fired = pool.switch[idx] & (rng.random((B, H)) < np.broadcast_to(e, (B, H)))
+        if verifier == "blind_spot_true":
+            m = pool.modes[idx]
+            true_switch = np.zeros_like(fired)
+            true_switch[:, 1:] = m[:, 1:] != m[:, :-1]
+            fired &= true_switch
         target = np.where(fired, pool.blind[idx], target)
+    elif verifier == "blind_spot_pos":
+        fired = rng.random((B, H)) < np.broadcast_to(e, (B, H))
+        prev_map = prev_arrangement(pool.map_a[idx], pool.reveal[idx])
+        other = SWAP_TABLE[prev_map, np.take_along_axis(pool.offers[idx], (1 - pool.map_m[idx])[..., None], -1)[..., 0]]
+        target = np.where(fired, other, target)
     v = cands == target[:, None, :]
     if verifier == "random_flip":
         e_bgh = np.broadcast_to(np.broadcast_to(e, (B, H))[:, None, :], (B, G, H))
         v = v ^ (rng.random((B, G, H)) < e_bgh)
-    elif verifier not in ("bayes", "blind_spot"):
+    elif verifier not in ("bayes", "oracle", "blind_spot", "blind_spot_true", "blind_spot_pos"):
         raise ValueError(verifier)
     return v.astype(np.int8)
 

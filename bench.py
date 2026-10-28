@@ -12,8 +12,15 @@ frozen base policy. One on-policy step per batch, so the PPO ratio is 1 and the 
 binds; that is what makes this replicator dynamics plus finite-group sampling noise.
 
 Credit:
-  end_only  R = mean_t verdict_t, normalized within the group, same number on every step.
-  per_step  A_t = verdict_t normalized within the group at step t.
+  end_only    R = mean_t verdict_t, normalized within the group, same number on every step.
+  per_step    A_t = verdict_t normalized within the group at step t.
+  end_binary  R = the LAST step's verdict (0/1), same number on every step (the paper's
+              binary end verdict; fades like c^H).
+Estimator (the group weight applied to R; Appendix B of the paper): grpo (standardized),
+reinforce (raw R), mean_baseline (R - group mean), rloo (R - mean of the others),
+maxrl (G R / K, 0 if no success in the group).
+Moving blind spot (Appendix D): moving_dwell > 0 makes the blind spot's firing follow a two-state
+chain over ITERATIONS with stationary blind fraction moving_frac and mean cycle ~ moving_dwell.
 """
 import argparse
 from dataclasses import dataclass, replace
@@ -35,6 +42,9 @@ class BenchConfig:
     placement: str = "uniform"
     rate: float = 0.0          # e_t on the placed positions
     credit: str = "per_step"
+    estimator: str = "grpo"
+    moving_dwell: float = 0.0   # 0 = static blind spot
+    moving_frac: float = 1.0    # stationary fraction of iterations the blind spot is on
     G: int = 8
     B: int = 32
     iters: int = 400
@@ -71,13 +81,32 @@ def rollout(theta, pool, idx, G, rng):
     return k, apply_actions(offers, actions, resync=pool.reveal[idx][:, None, :]), ctx, p
 
 
-def advantages(v, credit, eps=1e-6):
+def group_weight(R, estimator, eps=1e-6):
+    """Weight of each rollout's reward R [B, G, ...] within its group (axis 1)."""
+    G = R.shape[1]
+    if estimator == "grpo":
+        return (R - R.mean(1, keepdims=True)) / (R.std(1, keepdims=True) + eps)
+    if estimator == "reinforce":
+        return R.astype(float)
+    if estimator == "mean_baseline":
+        return R - R.mean(1, keepdims=True)
+    if estimator == "rloo":
+        return R - (R.sum(1, keepdims=True) - R) / (G - 1)
+    if estimator == "maxrl":
+        K = R.sum(1, keepdims=True)
+        return np.where(K > 0, G * R / np.maximum(K, 1), 0.0)
+    raise ValueError(estimator)
+
+
+def advantages(v, credit, estimator="grpo", eps=1e-6):
     if credit == "end_only":
-        R = v.mean(-1)
-        A = (R - R.mean(1, keepdims=True)) / (R.std(1, keepdims=True) + eps)
+        A = group_weight(v.mean(-1), estimator, eps)
+        return np.broadcast_to(A[..., None], v.shape)
+    if credit == "end_binary":
+        A = group_weight(v[..., -1], estimator, eps)
         return np.broadcast_to(A[..., None], v.shape)
     if credit == "per_step":
-        return (v - v.mean(1, keepdims=True)) / (v.std(1, keepdims=True) + eps)
+        return group_weight(v, estimator, eps)
     raise ValueError(credit)
 
 
@@ -120,10 +149,19 @@ def run(cfg: BenchConfig):
     hist = {k: [] for k in ("iter", "success", "step_acc", "pi_other_switch",
                             "pi_follow_stable", "verr", "kl", "theta")}
     verr = []
+    blind_on = True  # moving blind spot: state of the firing chain (starts on)
     for it in range(cfg.iters + 1):
         idx = rng.integers(cfg.n_pool, size=cfg.B)
         k, cands, ctx, p = rollout(theta, pool, idx, cfg.G, rng)
-        v = verdicts(cfg.verifier, pool, idx, cands, error_profile(cfg, pool, idx), rng)
+        e = error_profile(cfg, pool, idx)
+        if cfg.moving_dwell > 0:
+            if blind_on and rng.random() < (1 - cfg.moving_frac) / cfg.moving_dwell:
+                blind_on = False
+            elif not blind_on and rng.random() < cfg.moving_frac / cfg.moving_dwell:
+                blind_on = True
+            if not blind_on:
+                e = np.zeros_like(np.asarray(e, dtype=float))
+        v = verdicts(cfg.verifier, pool, idx, cands, e, rng)
         verr.append(aggregate_error(v, verdicts("bayes", pool, idx, cands, 0.0, rng)))
         if it % cfg.eval_every == 0:
             s, a = evaluate(theta, eval_pool, eval_idx, rng)
@@ -139,7 +177,7 @@ def run(cfg: BenchConfig):
             verr = []
         if it == cfg.iters:
             break
-        pg, klgrad = grpo_grad(theta, log_ref, k, ctx, p, advantages(v, cfg.credit))
+        pg, klgrad = grpo_grad(theta, log_ref, k, ctx, p, advantages(v, cfg.credit, cfg.estimator))
         theta = theta + cfg.lr * (pg - cfg.beta_kl * klgrad)
     return {k: np.array(v) for k, v in hist.items()}, theta
 

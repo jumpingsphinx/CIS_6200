@@ -112,8 +112,20 @@ TASKS = {"designed": dict(_DESIGNED, reveal_every=0),
          "rebuild": dict(p_stay=0.85, eps_hint=0.05, offers="random", reveal_every=0)}
 
 
+# Aliases: the same task under another name, so a variant of the LEARNER (teacher kind rates, the
+# switch-flag token) gets its own checkpoints/<alias>/ and results/<alias>/ folders.
+#   designed_r1     recovery every step (the paper's Fig. 2b/d)
+#   designed_flag   designed, with the switch-flag token in the REV slot (teacher.SWITCH_FLAG)
+#   designed_pb02 / _pb05 / _pb20   designed, teacher OTHER rate 0.02 / 0.05 / 0.20 (bench BASE unchanged)
+ALIASES = {"designed_r1": dict(_DESIGNED, reveal_every=1),
+           "designed_flag": TASKS["designed"], "designed_pb02": TASKS["designed"],
+           "designed_pb05": TASKS["designed"], "designed_pb20": TASKS["designed"]}
+TEACHER_BASE = {"designed_pb02": (0.88, 0.02, 0.10), "designed_pb05": (0.85, 0.05, 0.10),
+                "designed_pb20": (0.70, 0.20, 0.10)}
+
+
 def task_config(name, H):
-    return TaskConfig(H=H, **TASKS[name])
+    return TaskConfig(H=H, **(TASKS[name] if name in TASKS else ALIASES[name]))
 
 
 @dataclass

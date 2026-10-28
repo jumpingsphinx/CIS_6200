@@ -45,6 +45,7 @@ class GRPOConfig:
     eval_every: int = 10
     seed: int = 0
     ckpt: str = "checkpoints/designed/base_H8.pt"
+    mask_stable: bool = False   # zero the advantage at non-switch steps (dip-mechanism test)
 
 
 def load_base(path, dev):
@@ -81,9 +82,15 @@ def evaluate(policy, pool, gen):
     p_other = np.take_along_axis(p, other[..., None], -1)[..., 0]
     sw = pool.switch
     kinds = policy_kinds(pool, idx, arrs)
+    on = prev == prev_arrangement(pool.map_a, pool.reveal)      # on the filter's track at t
+    sw1 = sw.copy()
+    sw1[:, 0] = False
+    by_pos = np.array([p_other[:, t][sw1[:, t]].mean() if sw1[:, t].any() else np.nan for t in range(H)])
     return dict(success=np.mean(arrs[..., -1] == truth[..., -1]), step_acc=np.mean(arrs == truth),
                 pi_other_switch=p_other[:, 1:][sw[:, 1:]].mean(), pi_follow_stable=p_follow[~sw].mean(),
-                invalid=np.mean(kinds == 3))
+                invalid=np.mean(kinds == 3),
+                pi_other_switch_on=p_other[sw1 & on].mean(), pi_other_switch_off=p_other[sw1 & ~on].mean(),
+                on_share_switch=on[sw1].mean(), pi_other_switch_pos=by_pos)
 
 
 def base_blind_error(policy, tcfg, n=1000, G=8, seed=7):
@@ -109,7 +116,8 @@ def run(cfg: GRPOConfig, verbose=True):
     opt = torch.optim.Adam(policy.parameters(), lr=cfg.lr)
     pos = act_pos(cfg.H)
     hist = {k: [] for k in ("iter", "success", "step_acc", "pi_other_switch", "pi_follow_stable",
-                            "invalid", "verr", "kl")}
+                            "invalid", "verr", "kl", "pi_other_switch_on", "pi_other_switch_off",
+                            "on_share_switch", "pi_other_switch_pos")}
     verr, kls, t0 = [], [], time.time()
     for it in range(cfg.iters + 1):
         if it % cfg.eval_every == 0:
@@ -133,7 +141,10 @@ def run(cfg: GRPOConfig, verbose=True):
         tok, arrs = generate(policy, pool.offers[idx], pool.hints[idx], cfg.G, gen, reveal=pool.reveal[idx])
         v = verdicts(cfg.verifier, pool, idx, arrs, error_profile(cfg, pool, idx), rng)
         verr.append(aggregate_error(v, verdicts("bayes", pool, idx, arrs, 0.0, rng)))
-        A = torch.tensor(advantages(v, cfg.credit), dtype=torch.float32, device=dev).reshape(-1, cfg.H)
+        A_np = advantages(v, cfg.credit)
+        if cfg.mask_stable:
+            A_np = A_np * pool.switch[idx][:, None, :]
+        A = torch.tensor(A_np, dtype=torch.float32, device=dev).reshape(-1, cfg.H)
         with torch.no_grad():
             _, old = action_logp(policy, tok, pos)
             ref_logp, _ = action_logp(ref, tok, pos)

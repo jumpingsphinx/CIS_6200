@@ -30,6 +30,10 @@ REV = REV_NONE + 1  # 40..63
 VOCAB = REV + S
 BLOCK = 5
 KINDS = ("follow", "other", "stale", "invalid")
+# Switch-flag token (ablation, task alias designed_flag): when True, encode() writes REV + 0 instead of
+# REV_NONE in the REV slot of every step whose hint differs from the previous step's hint, so the
+# network need not learn to detect a filter switch. Only for tasks without reveals.
+SWITCH_FLAG = False
 
 
 def seq_len(H):
@@ -48,6 +52,10 @@ def encode(offers, hints, arrs=None, reveal=None):
     tok = np.full((N, seq_len(H)), BOS, dtype=np.int64)
     base = 1 + BLOCK * np.arange(H)
     tok[:, base] = REV_NONE if reveal is None else np.where(reveal >= 0, REV + reveal, REV_NONE)
+    if SWITCH_FLAG:
+        flag = np.zeros((N, H), dtype=bool)
+        flag[:, 1:] = hints[:, 1:] != hints[:, :-1]
+        tok[:, base] = np.where(flag & (tok[:, base] == REV_NONE), REV + 0, tok[:, base])
     tok[:, base + 1] = OFF0 + offers[..., 0]
     tok[:, base + 2] = OFF1 + offers[..., 1]
     tok[:, base + 3] = HINT + hints

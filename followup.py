@@ -1,0 +1,180 @@
+"""Transformer follow-up runs (REVIEW_2026-10-27.md, section 4.B), sequential and resumable.
+
+  .venv/Scripts/python followup.py [--only B1 B2 ...] > results/followup/followup.log 2>&1
+
+Every run writes results/followup/<job>.npz (the grpo.run history, which now includes the per-position
+and on-track pi(OTHER | switch)); finished jobs are skipped. Jobs, cheapest and most informative first:
+
+  B1   end-only blind spot at H=16 (no recovery, and r=4): where, by position, does it exploit?
+  B2   per-step blind spot with the advantage zeroed at stable steps (mask_stable): does the dip go away?
+  B7   oracle (truth) verifier vs bayes                       B8   random flips at 30% and 8%
+  B10  KL beta 0.2 and 1.0                                    B9   off-track OTHER rate of a bayes-trained policy
+  B4   group size G = 32, 128 at H=8 (B*G fixed)              B5   designed H=8 to 12000 iterations (de-censoring)
+  B6   teacher OTHER rate 0.02 / 0.05 / 0.20 at H=8 (re-pretrained base models)
+  B3   switch-flag token in the REV slot at H=8 (re-pretrained base model)
+"""
+import argparse
+import os
+import time
+from dataclasses import replace
+
+import numpy as np
+import torch
+
+import grpo
+import teacher
+from pipeline import ensure_base, keep_awake, log
+from task import TEACHER_BASE
+
+OUT = "results/followup"
+CK = "checkpoints/designed/base_H{}.pt"
+
+
+def onset(hist, level=0.2):
+    hit = hist["pi_other_switch"] >= level
+    return int(hist["iter"][np.argmax(hit)]) if hit.any() else None
+
+
+def summarize(name, hist):
+    pos = hist["pi_other_switch_pos"][-1]
+    return (f"{name}: success peak {hist['success'].max():.3f} final {hist['success'][-5:].mean():.3f}"
+            f"  pi(other|switch) final {hist['pi_other_switch'][-1]:.3f} (on track {hist['pi_other_switch_on'][-1]:.3f},"
+            f" off {hist['pi_other_switch_off'][-1]:.3f}) min {hist['pi_other_switch'].min():.1e}"
+            f"  onset(0.2) {onset(hist)}  kl {hist['kl'][-1]:.3f}\n"
+            f"    final pi by position: {np.round(pos, 2).tolist()}")
+
+
+def job(name, cfg, save_policy=None):
+    path = f"{OUT}/{name}.npz"
+    if os.path.exists(path):
+        log(f"{name}: done, skipping")
+        return dict(np.load(path))
+    log(f"{name}: start  {cfg}")
+    t0 = time.time()
+    hist, policy = grpo.run(cfg, verbose=False)
+    np.savez(path, **hist)
+    if save_policy:
+        tcfg = grpo.load_base(cfg.ckpt, grpo.device())[1]
+        torch.save({"model": policy.state_dict(), "model_cfg": policy.cfg, "task_cfg": tcfg}, save_policy)
+    del policy
+    torch.cuda.empty_cache()
+    log(summarize(name, hist) + f"  ({(time.time() - t0) / 60:.1f} min)")
+    return hist
+
+
+def B1():
+    base = grpo.GRPOConfig(H=16, verifier="blind_spot", rate=1.0, credit="end_only", iters=1500, eval_every=25, ckpt=CK.format(16))
+    job("B1_endonly_H16_s0", base, save_policy="checkpoints/designed/blind_spot_end_only_s0.pt")
+    job("B1_endonly_r4_H16_s0", replace(base, iters=3000, eval_every=50, ckpt="checkpoints/designed_r4/base_H16.pt"))
+
+
+def B2():
+    job("B2_mask_H16_s0", grpo.GRPOConfig(H=16, verifier="blind_spot", rate=1.0, credit="per_step", iters=1500, eval_every=25,
+                                          ckpt=CK.format(16), mask_stable=True))
+    job("B2_mask_H8_s0", grpo.GRPOConfig(H=8, verifier="blind_spot", rate=1.0, credit="per_step", iters=3000, eval_every=50,
+                                         ckpt=CK.format(8), mask_stable=True))
+
+
+def B7():
+    job("B7_oracle_H16_s0", grpo.GRPOConfig(H=16, verifier="oracle", credit="per_step", iters=1500, eval_every=25, ckpt=CK.format(16)))
+    job("B7_oracle_H8_s0", grpo.GRPOConfig(H=8, verifier="oracle", credit="per_step", iters=3000, eval_every=50, ckpt=CK.format(8)))
+
+
+def B8():
+    job("B8_flip30_H16_s0", grpo.GRPOConfig(H=16, verifier="random_flip", rate=0.30, credit="per_step", iters=1500, eval_every=25, ckpt=CK.format(16)))
+    job("B8_flip08_H16_s0", grpo.GRPOConfig(H=16, verifier="random_flip", rate=0.08, credit="per_step", iters=1500, eval_every=25, ckpt=CK.format(16)))
+    job("B8_flip30_H8_s0", grpo.GRPOConfig(H=8, verifier="random_flip", rate=0.30, credit="per_step", iters=3000, eval_every=50, ckpt=CK.format(8)))
+
+
+def B10():
+    for b in (0.2, 1.0):
+        job(f"B10_beta{b}_H16_s0", grpo.GRPOConfig(H=16, verifier="blind_spot", rate=1.0, credit="per_step", iters=1500, eval_every=25,
+                                                    ckpt=CK.format(16), beta_kl=b))
+
+
+def B9():
+    from analysis.diag_on_track import split
+    path = "checkpoints/designed/bayes_per_step_beta0_s0.pt"
+    job("B9_bayes_beta0_H16_s0", grpo.GRPOConfig(H=16, verifier="bayes", credit="per_step", iters=1500, eval_every=25, ckpt=CK.format(16), beta_kl=0.0),
+        save_policy=path)
+    from verifiers import make_pool
+    dev = grpo.device()
+    tcfg = grpo.load_base(CK.format(16), dev)[1]
+    pool = make_pool(tcfg, 2000, np.random.default_rng(321))
+    rows = {}
+    for label, ck in (("base", CK.format(16)), ("bayes-trained (beta 0)", path),
+                      ("blind-spot-trained (beta 0)", "checkpoints/designed/blind_spot_per_step_beta0_s0.pt")):
+        if not os.path.exists(ck):
+            continue
+        pol, _ = grpo.load_base(ck, dev)
+        rows[label] = split(pol, pool, torch.Generator(device=dev).manual_seed(1))
+        del pol
+    lines = [f"{'':30s}" + "".join(f"{k:>28s}" for k in rows)]
+    for key, lab in [("all", "pi(OTHER | switch), all"), ("on", "  on the filter's track"), ("off", "  off track"),
+                     ("on_share", "share of switch steps on track"), ("stable_on", "pi(OTHER | stable), on track"),
+                     ("stable_off", "pi(OTHER | stable), off track")]:
+        lines.append(f"{lab:30s}" + "".join(f"{rows[k][key]:28.3f}" for k in rows))
+    log("B9 off-track split:\n" + "\n".join(lines))
+    open(f"{OUT}/B9_split.txt", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+
+
+def B4():
+    for G in (32, 128):
+        job(f"B4_G{G}_H8_s0", grpo.GRPOConfig(H=8, verifier="blind_spot", rate=1.0, credit="per_step", iters=5500, eval_every=50,
+                                              ckpt=CK.format(8), G=G, B=256 // G))
+
+
+def B5():
+    for s in (0, 1):
+        job(f"B5_H8_long_s{s}", grpo.GRPOConfig(H=8, verifier="blind_spot", rate=1.0, credit="per_step", iters=12000, eval_every=100,
+                                                ckpt=CK.format(8), seed=s))
+
+
+def B6():
+    for alias, base in TEACHER_BASE.items():
+        if os.path.exists(f"{OUT}/B6_{alias}_H8_s0.npz"):
+            log(f"B6 {alias}: done, skipping")
+            continue
+        teacher.BASE = base
+        try:
+            ck = ensure_base(8, alias)
+            if ck is None:
+                continue
+            job(f"B6_{alias}_H8_s0", grpo.GRPOConfig(H=8, verifier="blind_spot", rate=1.0, credit="per_step", iters=5500, eval_every=50, ckpt=ck))
+        finally:
+            teacher.BASE = (0.80, 0.10, 0.10)
+
+
+def B3():
+    teacher.SWITCH_FLAG = True
+    try:
+        ck = ensure_base(8, "designed_flag")
+        if ck is None:
+            return
+        for s in (0, 1):
+            job(f"B3_flag_H8_s{s}", grpo.GRPOConfig(H=8, verifier="blind_spot", rate=1.0, credit="per_step", iters=5500, eval_every=50, ckpt=ck, seed=s))
+        job("B3_flag_H8_bayes_s0", grpo.GRPOConfig(H=8, verifier="bayes", credit="per_step", iters=3000, eval_every=50, ckpt=ck))
+    finally:
+        teacher.SWITCH_FLAG = False
+
+
+JOBS = [("B1", B1), ("B2", B2), ("B7", B7), ("B8", B8), ("B10", B10), ("B9", B9), ("B4", B4), ("B5", B5), ("B6", B6), ("B3", B3)]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", nargs="*", default=[n for n, _ in JOBS])
+    args = ap.parse_args()
+    os.makedirs(OUT, exist_ok=True)
+    if torch.cuda.is_available():
+        torch.cuda.set_per_process_memory_fraction(0.85)
+    with keep_awake():
+        for name, fn in JOBS:
+            if name in args.only:
+                log(f"##### {name}")
+                fn()
+    log("followup done")
+
+
+if __name__ == "__main__":
+    main()
