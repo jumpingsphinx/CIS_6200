@@ -19,6 +19,11 @@ Second batch (2026-10-29), confidence rather than coverage:
   C2   blind-spot rate sweep on the transformer at H=16 (e = 0.3, 0.45, 0.6, 0.8): is the threshold e* = 0.41 there too?
   C1   two more seeds of the single-seed cells B10 (beta), B4 (G), B6 (teacher OTHER rate)
   C3   H=8 fixation: seed 0 to 20000 iterations, seed 2 to 12000
+
+Third batch (2026-10-29), estimator weights on the transformer (bench A4 already covers the tabular learner):
+  D1   RLOO and MaxRL group-size sweeps at H=8 (G = 8, 32, 128 at B*G = 256, 3 seeds): the escape-from-the-dip
+       mechanism predicts the lone accepted sample's advantage is ~1 (RLOO), ~sqrt(G) (GRPO), ~G (MaxRL)
+  D2   RLOO and MaxRL at the H=16 default cell, 3 seeds: same fate as GRPO, different clock (App. B)
 """
 import argparse
 import os
@@ -207,7 +212,22 @@ def C3():
                                          ckpt=CK.format(8), seed=2))
 
 
-JOBS = [("B1", B1), ("B2", B2), ("B2b", B2b), ("B7", B7), ("B8", B8), ("B10", B10), ("B9", B9), ("B4", B4), ("B5", B5), ("B6", B6), ("B3", B3), ("C2", C2), ("C1", C1), ("C3", C3)]
+def D1():
+    for est in ("rloo", "maxrl"):
+        for G in (8, 32, 128):
+            for s_ in range(3):
+                job(f"D1_{est}_G{G}_H8_s{s_}", grpo.GRPOConfig(H=8, verifier="blind_spot", rate=1.0, credit="per_step", iters=5500, eval_every=50,
+                                                               ckpt=CK.format(8), G=G, B=256 // G, seed=s_, estimator=est))
+
+
+def D2():
+    for est in ("rloo", "maxrl"):
+        for s_ in range(3):
+            job(f"D2_{est}_H16_s{s_}", grpo.GRPOConfig(H=16, verifier="blind_spot", rate=1.0, credit="per_step", iters=1500, eval_every=25,
+                                                       ckpt=CK.format(16), seed=s_, estimator=est))
+
+
+JOBS = [("B1", B1), ("B2", B2), ("B2b", B2b), ("B7", B7), ("B8", B8), ("B10", B10), ("B9", B9), ("B4", B4), ("B5", B5), ("B6", B6), ("B3", B3), ("C2", C2), ("C1", C1), ("C3", C3), ("D2", D2), ("D1", D1)]
 
 
 def main():

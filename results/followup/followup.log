@@ -321,3 +321,115 @@ step  4000  train CE 0.6690  val CE 0.6457  (floor 0.6390)  216s
 [07:50:01] B5_H8_long_s2: success peak 0.735 final 0.733  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 6.1e-06  onset(0.2) None  kl 0.225
     final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (37.9 min)
 [07:50:01] followup done
+[11:35:14] ##### D2
+[11:35:14] D2_rloo_H16_s0: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False, estimator='rloo')
+[11:45:43] D2_rloo_H16_s0: success peak 0.423 final 0.372  pi(other|switch) final 0.624 (on track 0.950, off 0.275) min 2.5e-02  onset(0.2) 200  kl 0.466
+    final pi by position: [nan, 1.0, 0.67, 0.62, 0.7, 0.66, 0.63, 0.56, 0.64, 0.54, 0.66, 0.52, 0.71, 0.46, 0.55, 0.37]  (10.5 min)
+[11:45:43] D2_rloo_H16_s1: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=1, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False, estimator='rloo')
+[11:56:06] D2_rloo_H16_s1: success peak 0.406 final 0.356  pi(other|switch) final 0.655 (on track 0.956, off 0.342) min 3.3e-02  onset(0.2) 200  kl 0.472
+    final pi by position: [nan, 1.0, 0.8, 0.67, 0.65, 0.67, 0.6, 0.58, 0.62, 0.56, 0.74, 0.51, 0.71, 0.59, 0.67, 0.41]  (10.4 min)
+[11:56:06] D2_rloo_H16_s2: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=2, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False, estimator='rloo')
+[12:07:04] D2_rloo_H16_s2: success peak 0.402 final 0.355  pi(other|switch) final 0.632 (on track 0.942, off 0.294) min 3.5e-02  onset(0.2) 200  kl 0.466
+    final pi by position: [nan, 1.0, 0.68, 0.65, 0.74, 0.62, 0.61, 0.55, 0.69, 0.5, 0.65, 0.51, 0.7, 0.51, 0.53, 0.47]  (11.0 min)
+[12:07:04] D2_maxrl_H16_s0: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False, estimator='maxrl')
+[12:20:24] D2_maxrl_H16_s0: success peak 0.357 final 0.342  pi(other|switch) final 0.620 (on track 0.932, off 0.306) min 5.8e-02  onset(0.2) 250  kl 0.545
+    final pi by position: [nan, 0.99, 0.68, 0.6, 0.68, 0.67, 0.6, 0.63, 0.59, 0.57, 0.64, 0.57, 0.67, 0.44, 0.46, 0.48]  (13.3 min)
+[12:20:24] D2_maxrl_H16_s1: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=1, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False, estimator='maxrl')
+[12:36:33] D2_maxrl_H16_s1: success peak 0.353 final 0.340  pi(other|switch) final 0.634 (on track 0.936, off 0.319) min 6.0e-02  onset(0.2) 225  kl 0.555
+    final pi by position: [nan, 0.99, 0.73, 0.69, 0.62, 0.64, 0.59, 0.63, 0.6, 0.54, 0.66, 0.48, 0.7, 0.56, 0.57, 0.45]  (16.2 min)
+[12:36:33] D2_maxrl_H16_s2: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=2, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False, estimator='maxrl')
+[12:52:45] D2_maxrl_H16_s2: success peak 0.344 final 0.332  pi(other|switch) final 0.622 (on track 0.923, off 0.312) min 6.4e-02  onset(0.2) 200  kl 0.532
+    final pi by position: [nan, 0.99, 0.69, 0.69, 0.74, 0.63, 0.61, 0.57, 0.66, 0.5, 0.55, 0.51, 0.68, 0.49, 0.51, 0.44]  (16.2 min)
+[12:52:45] ##### D1
+[12:52:45] D1_rloo_G8_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='rloo')
+[13:22:36] D1_rloo_G8_H8_s0: success peak 0.726 final 0.726  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 2.4e-05  onset(0.2) None  kl 0.224
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (29.9 min)
+[13:22:36] D1_rloo_G8_H8_s1: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=1, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='rloo')
+[13:48:26] D1_rloo_G8_H8_s1: success peak 0.731 final 0.650  pi(other|switch) final 0.536 (on track 0.632, off 0.225) min 3.9e-05  onset(0.2) 4750  kl 0.470
+    final pi by position: [nan, 0.93, 0.5, 0.48, 0.48, 0.48, 0.39, 0.51]  (25.8 min)
+[13:48:26] D1_rloo_G8_H8_s2: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=2, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='rloo')
+[14:11:43] D1_rloo_G8_H8_s2: success peak 0.734 final 0.693  pi(other|switch) final 0.252 (on track 0.270, off 0.147) min 7.0e-05  onset(0.2) 3400  kl 0.289
+    final pi by position: [nan, 0.0, 0.46, 0.0, 0.5, 0.0, 0.48, 0.33]  (23.3 min)
+[14:11:43] D1_rloo_G32_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=32, B=8, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='rloo')
+[14:34:42] D1_rloo_G32_H8_s0: success peak 0.727 final 0.725  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 2.1e-05  onset(0.2) None  kl 0.224
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (23.0 min)
+[14:34:42] D1_rloo_G32_H8_s1: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=32, B=8, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=1, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='rloo')
+[14:57:54] D1_rloo_G32_H8_s1: success peak 0.729 final 0.728  pi(other|switch) final 0.002 (on track 0.002, off 0.001) min 3.3e-05  onset(0.2) None  kl 0.225
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01, 0.0]  (23.2 min)
+[14:57:54] D1_rloo_G32_H8_s2: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=32, B=8, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=2, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='rloo')
+[15:18:03] D1_rloo_G32_H8_s2: success peak 0.735 final 0.734  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 2.2e-05  onset(0.2) None  kl 0.224
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (20.1 min)
+[15:18:03] D1_rloo_G128_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=128, B=2, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='rloo')
+[15:36:17] D1_rloo_G128_H8_s0: success peak 0.727 final 0.725  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 2.9e-05  onset(0.2) None  kl 0.225
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (18.2 min)
+[15:36:17] D1_rloo_G128_H8_s1: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=128, B=2, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=1, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='rloo')
+[15:54:21] D1_rloo_G128_H8_s1: success peak 0.729 final 0.728  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 3.2e-05  onset(0.2) None  kl 0.224
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (18.1 min)
+[15:54:21] D1_rloo_G128_H8_s2: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=128, B=2, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=2, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='rloo')
+[16:13:05] D1_rloo_G128_H8_s2: success peak 0.734 final 0.733  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 2.8e-05  onset(0.2) None  kl 0.225
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (18.7 min)
+[16:13:05] D1_maxrl_G8_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='maxrl')
+[16:31:11] D1_maxrl_G8_H8_s0: success peak 0.599 final 0.583  pi(other|switch) final 0.719 (on track 0.975, off 0.274) min 5.3e-02  onset(0.2) 500  kl 0.655
+    final pi by position: [nan, 1.0, 0.78, 0.74, 0.66, 0.64, 0.59, 0.63]  (18.1 min)
+[16:31:11] D1_maxrl_G8_H8_s1: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=1, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='maxrl')
+[16:49:39] D1_maxrl_G8_H8_s1: success peak 0.580 final 0.554  pi(other|switch) final 0.750 (on track 0.964, off 0.344) min 5.6e-02  onset(0.2) 450  kl 0.660
+    final pi by position: [nan, 1.0, 0.77, 0.75, 0.76, 0.67, 0.63, 0.7]  (18.5 min)
+[16:49:39] D1_maxrl_G8_H8_s2: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=2, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='maxrl')
+[17:08:12] D1_maxrl_G8_H8_s2: success peak 0.555 final 0.536  pi(other|switch) final 0.743 (on track 0.966, off 0.310) min 5.2e-02  onset(0.2) 500  kl 0.681
+    final pi by position: [nan, 1.0, 0.77, 0.73, 0.67, 0.72, 0.61, 0.67]  (18.5 min)
+[17:08:12] D1_maxrl_G32_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=32, B=8, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='maxrl')
+[17:27:01] D1_maxrl_G32_H8_s0: success peak 0.568 final 0.528  pi(other|switch) final 0.721 (on track 0.957, off 0.340) min 9.9e-02  onset(0.2) 650  kl 0.845
+    final pi by position: [nan, 0.99, 0.77, 0.74, 0.69, 0.61, 0.59, 0.67]  (18.8 min)
+[17:27:01] D1_maxrl_G32_H8_s1: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=32, B=8, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=1, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='maxrl')
+[17:45:45] D1_maxrl_G32_H8_s1: success peak 0.537 final 0.520  pi(other|switch) final 0.734 (on track 0.952, off 0.357) min 9.9e-02  onset(0.2) 650  kl 0.805
+    final pi by position: [nan, 0.99, 0.74, 0.73, 0.71, 0.69, 0.63, 0.68]  (18.7 min)
+[17:45:45] D1_maxrl_G32_H8_s2: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=32, B=8, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=2, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='maxrl')
+[18:04:22] D1_maxrl_G32_H8_s2: success peak 0.521 final 0.490  pi(other|switch) final 0.717 (on track 0.948, off 0.313) min 9.9e-02  onset(0.2) 600  kl 0.789
+    final pi by position: [nan, 0.99, 0.68, 0.71, 0.66, 0.66, 0.59, 0.69]  (18.6 min)
+[18:04:22] D1_maxrl_G128_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=128, B=2, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='maxrl')
+Traceback (most recent call last):
+  File "C:\Users\aranjan\dev\CIS_6200\followup.py", line 249, in <module>
+    main()
+  File "C:\Users\aranjan\dev\CIS_6200\followup.py", line 244, in main
+    fn()
+  File "C:\Users\aranjan\dev\CIS_6200\followup.py", line 219, in D1
+    job(f"D1_{est}_G{G}_H8_s{s_}", grpo.GRPOConfig(H=8, verifier="blind_spot", rate=1.0, credit="per_step", iters=5500, eval_every=50,
+  File "C:\Users\aranjan\dev\CIS_6200\followup.py", line 66, in job
+    hist, policy = grpo.run(cfg, verbose=False)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\aranjan\dev\CIS_6200\grpo.py", line 146, in run
+    A_np = advantages(v, cfg.credit, cfg.estimator)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\aranjan\dev\CIS_6200\bench.py", line 109, in advantages
+    return group_weight(v, estimator, eps)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\aranjan\dev\CIS_6200\bench.py", line 97, in group_weight
+    return np.where(K > 0, G * R / np.maximum(K, 1), 0.0)
+                           ~~^~~
+OverflowError: Python integer 128 out of bounds for int8
+[18:05:10] ##### D1
+[18:05:10] D1_rloo_G8_H8_s0: done, skipping
+[18:05:10] D1_rloo_G8_H8_s1: done, skipping
+[18:05:10] D1_rloo_G8_H8_s2: done, skipping
+[18:05:10] D1_rloo_G32_H8_s0: done, skipping
+[18:05:10] D1_rloo_G32_H8_s1: done, skipping
+[18:05:10] D1_rloo_G32_H8_s2: done, skipping
+[18:05:10] D1_rloo_G128_H8_s0: done, skipping
+[18:05:10] D1_rloo_G128_H8_s1: done, skipping
+[18:05:10] D1_rloo_G128_H8_s2: done, skipping
+[18:05:10] D1_maxrl_G8_H8_s0: done, skipping
+[18:05:10] D1_maxrl_G8_H8_s1: done, skipping
+[18:05:10] D1_maxrl_G8_H8_s2: done, skipping
+[18:05:10] D1_maxrl_G32_H8_s0: done, skipping
+[18:05:10] D1_maxrl_G32_H8_s1: done, skipping
+[18:05:10] D1_maxrl_G32_H8_s2: done, skipping
+[18:05:10] D1_maxrl_G128_H8_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=128, B=2, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='maxrl')
+[18:23:17] D1_maxrl_G128_H8_s0: success peak 0.555 final 0.528  pi(other|switch) final 0.677 (on track 0.931, off 0.272) min 8.0e-02  onset(0.2) 1300  kl 0.982
+    final pi by position: [nan, 0.98, 0.76, 0.7, 0.64, 0.58, 0.53, 0.57]  (18.1 min)
+[18:23:17] D1_maxrl_G128_H8_s1: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=128, B=2, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=1, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='maxrl')
+[18:41:46] D1_maxrl_G128_H8_s1: success peak 0.534 final 0.516  pi(other|switch) final 0.721 (on track 0.918, off 0.372) min 8.8e-02  onset(0.2) 1250  kl 0.666
+    final pi by position: [nan, 0.98, 0.77, 0.68, 0.78, 0.7, 0.56, 0.61]  (18.5 min)
+[18:41:46] D1_maxrl_G128_H8_s2: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=128, B=2, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=2, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False, estimator='maxrl')
+[19:04:33] D1_maxrl_G128_H8_s2: success peak 0.512 final 0.492  pi(other|switch) final 0.718 (on track 0.930, off 0.331) min 8.4e-02  onset(0.2) 1300  kl 0.821
+    final pi by position: [nan, 0.98, 0.81, 0.71, 0.67, 0.69, 0.47, 0.67]  (22.8 min)
+[19:04:33] followup done

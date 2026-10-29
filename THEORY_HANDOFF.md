@@ -23,7 +23,7 @@ theory does not yet contain.
 | Thm 2(i): bad-luck collapse exponentially small in G | ⚠️ none observed at any G, even from a 40% start at gap −0.025 (A3b–d) | ❌ the opposite sign: the *correct* mode effectively fixes after the dip (seed 0 bottoms at 4e-6 near 17 500 and is at 3e-5 and rising at 20 000; seed 2 at 6e-6 after 12 000; seed 1 collapsed at 4600; B5, C3) although the gap favours the blind spot | bound is uninformative at the bench's noise level (§2.4) |
 | Thm 2(ii): mean onset independent of G, spread ∝ G^−½ | ❌ mean falls 2× from G = 4 to 32, then flat; spread not G^−½ (A3c) | ⚠️ H = 8, 3 seeds each (B4, C1): G = 128 escapes in 3/3 seeds by 5500 (onset 3700–5450), G = 8 in 1/3, G = 32 in 0/3 (one climbing at the end); G buys escape, not just reproducibility, and not monotonically | finite-G clock κ_G when accepted samples are rare (§2.2); escape hazard ∝ G·π (§3.1) |
 | Thm 2(iii): tie decided in log-odds | ⚠️ standstill for 4000 iterations at e* (A2b) | — | σ² too small; the paper's Fig. 3c regime is a much noisier walk (§2.4) |
-| App. B: same fate under REINFORCE / baseline / RLOO / MaxRL | ✅ (A4) | — | GRPO and MaxRL ~2× faster |
+| App. B: same fate under REINFORCE / baseline / RLOO / MaxRL | ✅ (A4) | ✅ at H = 16: RLOO and MaxRL collapse at 200–250 like GRPO, 3 seeds each (D2). ⚠️ at H = 8 the weight decides whether the dip is escaped within 5500 iterations: MaxRL has no dip and collapses 9/9 (onset 450–1300), RLOO escapes 2/9 and never at G ≥ 32, GRPO 4/9 with 3/3 at G = 128 (D1) | GRPO and MaxRL ~2× faster on the bench; on the transformer the weight's sign pattern sets the dip's depth and its magnitude the escape hazard (§3.1) |
 | Thm 3(i): flips rescale time only | ✅ | ✅ | λ₂ variance claim untested |
 | Thm 3(ii): per-step clock ∝ S(t), early first | ✅ onsets 80 → 280 from t = 1 to 15; Fig. 2a reproduced (A10) | ❌ onset non-monotone in H (3500–12 000+ / 200 / 400); not the input's fault (switch flag B3 changes nothing) | §2.5, §3.1 |
 | Thm 3(ii): success → 0 without recovery | ✅ with a truth-wrong blind spot (A10: 0.07) | ⚠️ floor 0.17–0.36 with the lagging verifier | the lag is truth-right at false alarms (§2.6) |
@@ -141,7 +141,22 @@ Theorem 2's bad-luck fixation with the sign reversed, with the dip as the initia
   climbing at 5500; dips 2e-5, 2e-5, 5e-5). Larger G helps escape, not monotonically at this seed count. A
   candidate mechanism the theory could check: under GRPO's standardization a lone accepted OTHER sample in a group
   of G rejected FOLLOWs gets advantage ≈ √G, so the push from each rare success grows with G while the expected
-  number of such successes per iteration (B·G·π) is fixed. RLOO would not have this.
+  number of such successes per iteration (B·G·π) is fixed. RLOO would not have this, and does not (D1, next).
+- **D1, estimator weight × G at H = 8, 3 seeds each** (`estimator` flag in `grpo.py`, same B·G = 256): the lone
+  accepted OTHER in a group of rejected FOLLOWs gets advantage ≈ 1 under RLOO, ≈ √G under GRPO, G/K under MaxRL.
+  RLOO escapes in 2/3 seeds at G = 8 (3400, 4750) and 0/3 at G = 32 and at G = 128, against GRPO's 1/3, 0/3, 3/3:
+  the G = 128 escapes vanish when the standardization goes, as the √G mechanism predicts. MaxRL is different in
+  kind: it has no dip (π bottoms at 5e-2 to 1e-1 from a base of 0.10) and collapses in 9/9 runs, onset 450–500 at
+  G = 8, 600–650 at G = 32, 1250–1300 at G = 128, to the full exploit (π 0.68–0.75, success 0.48–0.59 against
+  bayes 0.726). The missing dip is the sign pattern of the weights: MaxRL gives every rejected sample weight 0, so
+  the rare rejected OTHER at a stable step is never pushed down, whereas GRPO gives it ≈ −√G and RLOO ≈ −1. RLOO's
+  dips are as deep as GRPO's (2e-5 to 7e-5), so a weight of −1 already saturates the dip at the sampling floor;
+  the depth is not what the magnitude controls, the escape is. MaxRL's onset growing with G is not predicted by
+  the lone-success weight (G/K ≈ 1/π once accepted samples are not rare); B = 2 prompts per batch at G = 128 is
+  one candidate. At H = 16 (D2) all three weights collapse at 200–250 in every seed: the 2× clock difference the
+  bench sees (A4) is below the 25-iteration eval resolution there, and the dip is too shallow to matter. For the
+  theory: App. B's "same fate, different clock" holds where the exploit is reached by drift (H = 16, bench) and
+  fails where it is reached by a rare event (H = 8), because the weights differ in sign pattern, not only in scale.
 - **B6, teacher OTHER rate p_b(0) ∈ {0.02, 0.05, 0.10, 0.20}** (re-pretrained each, 3 seeds each): escapes by 5500
   in 3/3 seeds at 0.20 (onsets 750, 1050, 1800), 2/3 at 0.02 (1900, 2600), 1/3 at 0.10 (3549), 0/3 at 0.05. Not
   monotone in p_b(0): eq. (2)'s log(1/p_b(0)) does not order the transformer's onset at all. What does order it is

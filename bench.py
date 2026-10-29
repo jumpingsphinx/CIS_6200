@@ -84,6 +84,7 @@ def rollout(theta, pool, idx, G, rng):
 def group_weight(R, estimator, eps=1e-6):
     """Weight of each rollout's reward R [B, G, ...] within its group (axis 1)."""
     G = R.shape[1]
+    R = R.astype(float)  # verdicts arrive as int8; G * R overflows at G = 128
     if estimator == "grpo":
         return (R - R.mean(1, keepdims=True)) / (R.std(1, keepdims=True) + eps)
     if estimator == "reinforce":

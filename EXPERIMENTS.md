@@ -242,3 +242,16 @@ the gap favours the blind spot; no verifier other than the lagging blind spot is
   escape may be starting), success 0.726 = bayes; seed 2 to 12 000, 6e-6. With seed 1's collapse at 4600: effective
   fixation of the correct move in 2 of 3 seeds at these budgets.
 Corrects E22's B6 reading ("p_b(0) orders the escape"): it does not; the dip's bottom does.
+
+## E24  2026-10-29  Estimator weights on the transformer (D1, D2)
+`estimator` flag added to `GRPOConfig` (passed through to `bench.advantages`; `bench.group_weight` now casts the
+int8 verdicts to float, which MaxRL at G = 128 overflowed). Per-step lagging blind spot, e = 1, β = 0.02. Results
+in `results/followup/summary.md` (third table) and `followup_curves3.png`.
+- **D2, H = 16 default cell, 3 seeds each**: RLOO onset 200, 200, 200; MaxRL 250, 225, 200; GRPO baseline 200.
+  Final success 0.35–0.37 for all three. Same fate, same clock at this resolution (App. B).
+- **D1, H = 8, G ∈ {8, 32, 128} at B·G = 256, 3 seeds each, 5500 iterations**: RLOO escapes 2/3 at G = 8 (3400,
+  4750), 0/3 at G = 32, 0/3 at G = 128 (dips 2e-5 to 7e-5, as deep as GRPO's); GRPO 1/3, 0/3, 3/3. MaxRL has no
+  dip (min 5e-2 to 1e-1) and collapses 9/9: onset 450–500, 600–650, 1250–1300; final π 0.68–0.75, success
+  0.48–0.59. Reading: the G = 128 escapes under GRPO are the √G advantage of a lone accepted sample (gone under
+  RLOO); the dip itself comes from the negative weight on rare rejected samples at stable steps (absent under
+  MaxRL, whose rejected samples get 0). MaxRL's onset increasing with G is unexplained.

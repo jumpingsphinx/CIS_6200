@@ -121,6 +121,7 @@ def main():
     fig.tight_layout()
     fig.savefig(f"{OUT}/followup_curves.png", dpi=140)
     second_batch(runs, base8, base16)
+    third_batch(runs, base8, base16)
 
 
 def cell(name):
@@ -195,6 +196,64 @@ def second_batch(runs, base8, base16):
     fig.suptitle("Second batch: the transformer's threshold, and the single-seed cells replicated", fontsize=11)
     fig.tight_layout()
     fig.savefig(f"{OUT}/followup_curves2.png", dpi=140)
+
+
+def third_batch(runs, base8, base16):
+    """Estimator weights on the transformer: RLOO / MaxRL against the GRPO cells, by group size at H = 8 and at the
+    H = 16 default. Escape counts per cell, and a figure."""
+    def seeds_of(prefix):
+        return [runs[n] for n in sorted(runs) if n.startswith(prefix)]
+    cells = []  # (label, est, G, list of hist)
+    for G in (8, 32, 128):
+        g = base8 if G == 8 else seeds_of(f"B4_G{G}_H8_s")
+        cells.append((f"H8 G={G} grpo", "grpo", G, g))
+        for est in ("rloo", "maxrl"):
+            cells.append((f"H8 G={G} {est}", est, G, seeds_of(f"D1_{est}_G{G}_H8_s")))
+    cells.append(("H16 G=8 grpo", "grpo", 8, base16))
+    for est in ("rloo", "maxrl"):
+        cells.append((f"H16 G=8 {est}", est, 8, seeds_of(f"D2_{est}_H16_s")))
+    lines = ["", "## Third batch (2026-10-29): estimator weights on the transformer (per-step lagging blind spot, e = 1)", "",
+             "Lone accepted sample in a group of G rejected ones gets advantage ~1 (RLOO), ~sqrt(G) (GRPO), ~G (MaxRL).",
+             "If escape from the dip is driven by that weight, escapes should be flat in G under RLOO and most frequent under MaxRL.", "",
+             "| cell | seeds | escapes (pi >= 0.2) | dip min per seed | onset per seed | final pi per seed | success final per seed |",
+             "|---|---|---|---|---|---|---|"]
+    for lab, est, G, ds in cells:
+        if not ds:
+            continue
+        ons = [onset(d) for d in ds]
+        lines.append(f"| {lab} | {len(ds)} | {sum(o is not None for o in ons)}/{len(ds)} | "
+                     f"{', '.join(f'{dip(d)[0]:.0e}' for d in ds)} | {', '.join(str(o) if o is not None else 'none' for o in ons)} | "
+                     f"{', '.join('%.2f' % d['pi_other_switch'][-1] for d in ds)} | {', '.join('%.3f' % d['success'][-1] for d in ds)} |")
+    with open(f"{OUT}/summary.md", "a", encoding="utf-8") as f:
+        f.write(chr(10).join(lines) + chr(10))
+    print(chr(10).join(lines))
+
+    fig, axes = plt.subplots(2, 2, figsize=(12, 7.5))
+    col = {"grpo": "C3", "rloo": "C0", "maxrl": "C1"}
+    def curve(ax, d, lab, **kw):
+        ax.semilogy(d["iter"], np.maximum(d["pi_other_switch"], 1e-6), label=lab, **kw)
+    for ax, G in zip(axes.ravel()[:3], (8, 32, 128)):
+        for lab, est, G_, ds in cells:
+            if G_ != G or lab.startswith("H16"):
+                continue
+            for i, d in enumerate(ds):
+                curve(ax, d, est if i == 0 else None, color=col[est], lw=1.5)
+        ax.set_title(f"H=8, G={G}, B={256 // G}: estimator weight, 3 seeds each", fontsize=10)
+    ax = axes[1, 1]
+    for lab, est, G_, ds in cells:
+        if not lab.startswith("H16"):
+            continue
+        for i, d in enumerate(ds):
+            curve(ax, d, est if i == 0 else None, color=col[est], lw=1.5)
+    ax.set_title("H=16, G=8, B=32: estimator weight, 3 seeds each", fontsize=10)
+    for ax in axes.ravel():
+        ax.set_ylim(5e-7, 1.5); ax.set_xlabel("iteration"); ax.legend(fontsize=8); ax.grid(alpha=0.3)
+        ax.axhline(0.2, color="k", ls=":", lw=0.8)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("pi(OTHER | filter switch)")
+    fig.suptitle("Third batch: RLOO and MaxRL against GRPO (lone-success advantage ~1, ~sqrt(G), ~G)", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(f"{OUT}/followup_curves3.png", dpi=140)
 
 
 if __name__ == "__main__":

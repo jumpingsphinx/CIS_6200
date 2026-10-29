@@ -47,6 +47,7 @@ class GRPOConfig:
     ckpt: str = "checkpoints/designed/base_H8.pt"
     mask_stable: bool = False   # zero the advantage at non-switch steps (dip-mechanism test)
     mask_switch: bool = False   # zero the advantage at switch steps: does stable-step learning alone drive pi(OTHER|switch) down?
+    estimator: str = "grpo"    # group weight: grpo | reinforce | mean_baseline | rloo | maxrl (bench.group_weight)
 
 
 def load_base(path, dev):
@@ -142,7 +143,7 @@ def run(cfg: GRPOConfig, verbose=True):
         tok, arrs = generate(policy, pool.offers[idx], pool.hints[idx], cfg.G, gen, reveal=pool.reveal[idx])
         v = verdicts(cfg.verifier, pool, idx, arrs, error_profile(cfg, pool, idx), rng)
         verr.append(aggregate_error(v, verdicts("bayes", pool, idx, arrs, 0.0, rng)))
-        A_np = advantages(v, cfg.credit)
+        A_np = advantages(v, cfg.credit, cfg.estimator)
         if cfg.mask_stable:
             A_np = A_np * pool.switch[idx][:, None, :]
         if cfg.mask_switch:
@@ -176,10 +177,11 @@ def main():
     ap.add_argument("--iters", type=int, default=300)
     ap.add_argument("--lr", type=float, default=3e-5)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--estimator", default="grpo", help="grpo | reinforce | mean_baseline | rloo | maxrl")
     ap.add_argument("--task", default="designed")
     args = ap.parse_args()
     cfg = GRPOConfig(H=args.H, verifier=args.verifier, credit=args.credit, iters=args.iters, lr=args.lr,
-                     seed=args.seed, ckpt=f"checkpoints/{args.task}/base_H{args.H}.pt")
+                     seed=args.seed, estimator=args.estimator, ckpt=f"checkpoints/{args.task}/base_H{args.H}.pt")
     if args.verifier == "blind_spot":
         cfg = replace(cfg, rate=1.0 if args.rate is None else args.rate)
     elif args.verifier == "random_flip":

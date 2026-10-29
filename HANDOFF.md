@@ -1,7 +1,7 @@
 # Handoff: synthetic track, "Which Process-Verifier Errors Hurt RL Training on Long Tasks?"
 
 CIS 6200, Fall 2026. This repo is Ashwin's **synthetic (toy) track** only. Theory (Laurentiu) and code-RL
-(Ryan) are teammates' tracks; code RL is on hold here by decision. State as of 2026-10-28. A dated log of every experiment is in `EXPERIMENTS.md`. **Newest work (10-28)**: a theorem-by-theorem
+(Ryan) are teammates' tracks; code RL is on hold here by decision. State as of 2026-10-29. A dated log of every experiment is in `EXPERIMENTS.md`. **Newest work (10-28)**: a theorem-by-theorem
 test of the paper's claims on the bench (`analysis/theory_sweeps.py`, E20) and ten transformer follow-ups (`followup.py`, E22),
 written up for the theory track in `THEORY_HANDOFF.md`; the review that chose them is `REVIEW_2026-10-27.md`.
 
@@ -32,6 +32,12 @@ kind of mistake can wreck GRPO; one wrong 30% of the time at random trains fine.
   threshold is between e = 0.45 and 0.6 at H = 16, consistent with the bench's e* = 0.41 (`THEORY_HANDOFF.md` §3.4).
   Partial collapse is the on/off-track mixture exactly (0.949 on track, 0.324 off). End-only credit without recovery
   does exploit, at the second-to-last position (0.42); with recovery nothing escapes the dip.
+- **Estimator weights on the transformer (10-29, `THEORY_HANDOFF.md` §3.1 D1/D2, `EXPERIMENTS.md` E24)**: `grpo.py`
+  takes `estimator` (grpo | rloo | maxrl | reinforce | mean_baseline). At H = 16 RLOO and MaxRL collapse at 200–250
+  like GRPO. At H = 8 the weight decides the fate within 5500 iterations: RLOO (lone success weighted 1) escapes 0/3
+  at G = 128 where GRPO (≈ √G) escapes 3/3, and MaxRL (rejected samples weighted 0) has no dip at all and collapses
+  9/9 with onset 450–1300. The dip is the negative weight on rare rejected samples at stable steps; the escape is
+  the positive weight on a rare accepted one.
 - **Open**: a shared-parameter theory for the dip (the theory track's largest gap, `THEORY_HANDOFF.md` §4), a second
   seed of the rate sweep, and §7.
 
