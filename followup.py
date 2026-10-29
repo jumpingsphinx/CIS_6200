@@ -14,6 +14,11 @@ and on-track pi(OTHER | switch)); finished jobs are skipped. Jobs, cheapest and 
   B4   group size G = 32, 128 at H=8 (B*G fixed)              B5   designed H=8 to 12000 iterations (de-censoring)
   B6   teacher OTHER rate 0.02 / 0.05 / 0.20 at H=8 (re-pretrained base models)
   B3   switch-flag token in the REV slot at H=8 (re-pretrained base model)
+
+Second batch (2026-10-29), confidence rather than coverage:
+  C2   blind-spot rate sweep on the transformer at H=16 (e = 0.3, 0.45, 0.6, 0.8): is the threshold e* = 0.41 there too?
+  C1   two more seeds of the single-seed cells B10 (beta), B4 (G), B6 (teacher OTHER rate)
+  C3   H=8 fixation: seed 0 to 20000 iterations, seed 2 to 12000
 """
 import argparse
 import os
@@ -167,7 +172,42 @@ def B3():
         teacher.SWITCH_FLAG = False
 
 
-JOBS = [("B1", B1), ("B2", B2), ("B2b", B2b), ("B7", B7), ("B8", B8), ("B10", B10), ("B9", B9), ("B4", B4), ("B5", B5), ("B6", B6), ("B3", B3)]
+def C2():
+    for e in (0.3, 0.45, 0.6, 0.8):
+        job(f"C2_rate{e}_H16_s0", grpo.GRPOConfig(H=16, verifier="blind_spot", rate=e, credit="per_step", iters=1500, eval_every=25,
+                                                   ckpt=CK.format(16)))
+
+
+def C1():
+    for s_ in (1, 2):
+        for b in (0.2, 1.0):
+            job(f"B10_beta{b}_H16_s{s_}", grpo.GRPOConfig(H=16, verifier="blind_spot", rate=1.0, credit="per_step", iters=1500, eval_every=25,
+                                                         ckpt=CK.format(16), beta_kl=b, seed=s_))
+    for s_ in (1, 2):
+        for G in (32, 128):
+            job(f"B4_G{G}_H8_s{s_}", grpo.GRPOConfig(H=8, verifier="blind_spot", rate=1.0, credit="per_step", iters=5500, eval_every=50,
+                                                    ckpt=CK.format(8), G=G, B=256 // G, seed=s_))
+    for s_ in (1, 2):
+        for alias, base in TEACHER_BASE.items():
+            teacher.BASE = base
+            try:
+                ck = ensure_base(8, alias)
+                if ck is None:
+                    continue
+                job(f"B6_{alias}_H8_s{s_}", grpo.GRPOConfig(H=8, verifier="blind_spot", rate=1.0, credit="per_step", iters=5500, eval_every=50,
+                                                           ckpt=ck, seed=s_))
+            finally:
+                teacher.BASE = (0.80, 0.10, 0.10)
+
+
+def C3():
+    job("B5_H8_long20k_s0", grpo.GRPOConfig(H=8, verifier="blind_spot", rate=1.0, credit="per_step", iters=20000, eval_every=100,
+                                            ckpt=CK.format(8), seed=0))
+    job("B5_H8_long_s2", grpo.GRPOConfig(H=8, verifier="blind_spot", rate=1.0, credit="per_step", iters=12000, eval_every=100,
+                                         ckpt=CK.format(8), seed=2))
+
+
+JOBS = [("B1", B1), ("B2", B2), ("B2b", B2b), ("B7", B7), ("B8", B8), ("B10", B10), ("B9", B9), ("B4", B4), ("B5", B5), ("B6", B6), ("B3", B3), ("C2", C2), ("C1", C1), ("C3", C3)]
 
 
 def main():

@@ -251,3 +251,73 @@ step  4000  train CE 0.6690  val CE 0.6457  (floor 0.6390)  216s
 [06:10:45] B2b_maskswitch_H8_s0: success peak 0.726 final 0.726  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 2.6e-05  onset(0.2) None  kl 0.224
     final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (10.2 min)
 [06:10:45] followup done
+[01:50:21] ##### C2
+[01:50:21] C2_rate0.3_H16_s0: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=0.3, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False)
+[02:01:19] C2_rate0.3_H16_s0: success peak 0.530 final 0.528  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 5.9e-05  onset(0.2) None  kl 0.222
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (11.0 min)
+[02:01:19] C2_rate0.45_H16_s0: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=0.45, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False)
+[02:11:39] C2_rate0.45_H16_s0: success peak 0.531 final 0.528  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 9.0e-05  onset(0.2) None  kl 0.222
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (10.3 min)
+[02:11:39] C2_rate0.6_H16_s0: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=0.6, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False)
+[02:22:00] C2_rate0.6_H16_s0: success peak 0.528 final 0.488  pi(other|switch) final 0.155 (on track 0.190, off 0.055) min 8.9e-04  onset(0.2) None  kl 0.264
+    final pi by position: [nan, 0.0, 0.53, 0.0, 0.5, 0.0, 0.28, 0.0, 0.29, 0.0, 0.28, 0.0, 0.23, 0.0, 0.25, 0.0]  (10.3 min)
+[02:22:00] C2_rate0.8_H16_s0: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=0.8, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False)
+[02:32:23] C2_rate0.8_H16_s0: success peak 0.501 final 0.360  pi(other|switch) final 0.651 (on track 0.950, off 0.351) min 1.3e-02  onset(0.2) 450  kl 0.502
+    final pi by position: [nan, 0.99, 0.87, 0.64, 0.75, 0.68, 0.62, 0.58, 0.67, 0.54, 0.68, 0.54, 0.73, 0.46, 0.59, 0.38]  (10.4 min)
+[02:32:23] ##### C1
+[02:32:23] B10_beta0.2_H16_s1: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.2, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=1, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False)
+[02:42:44] B10_beta0.2_H16_s1: success peak 0.392 final 0.348  pi(other|switch) final 0.542 (on track 0.918, off 0.120) min 3.7e-02  onset(0.2) 250  kl 0.340
+    final pi by position: [nan, 1.0, 0.69, 0.66, 0.55, 0.58, 0.51, 0.54, 0.52, 0.45, 0.5, 0.37, 0.49, 0.41, 0.39, 0.4]  (10.4 min)
+[02:42:44] B10_beta1.0_H16_s1: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=1.0, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=1, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False)
+[02:53:05] B10_beta1.0_H16_s1: success peak 0.193 final 0.175  pi(other|switch) final 0.214 (on track 0.285, off 0.140) min 6.5e-02  onset(0.2) 850  kl 0.075
+    final pi by position: [nan, 0.39, 0.35, 0.3, 0.3, 0.26, 0.22, 0.2, 0.21, 0.17, 0.16, 0.12, 0.16, 0.12, 0.11, 0.1]  (10.3 min)
+[02:53:05] B10_beta0.2_H16_s2: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.2, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=2, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False)
+[03:03:31] B10_beta0.2_H16_s2: success peak 0.399 final 0.349  pi(other|switch) final 0.534 (on track 0.929, off 0.126) min 3.9e-02  onset(0.2) 225  kl 0.334
+    final pi by position: [nan, 1.0, 0.67, 0.66, 0.64, 0.61, 0.5, 0.51, 0.52, 0.44, 0.42, 0.39, 0.5, 0.35, 0.38, 0.36]  (10.4 min)
+[03:03:31] B10_beta1.0_H16_s2: start  GRPOConfig(H=16, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=1.0, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=2, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False)
+[03:14:06] B10_beta1.0_H16_s2: success peak 0.195 final 0.165  pi(other|switch) final 0.214 (on track 0.294, off 0.136) min 6.5e-02  onset(0.2) 850  kl 0.078
+    final pi by position: [nan, 0.45, 0.33, 0.3, 0.33, 0.25, 0.21, 0.2, 0.2, 0.15, 0.16, 0.13, 0.16, 0.11, 0.11, 0.1]  (10.6 min)
+[03:14:06] B4_G32_H8_s1: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=32, B=8, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=1, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False)
+[03:31:33] B4_G32_H8_s1: success peak 0.729 final 0.729  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 1.8e-05  onset(0.2) None  kl 0.225
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (17.4 min)
+[03:31:33] B4_G128_H8_s1: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=128, B=2, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=1, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False)
+[03:48:58] B4_G128_H8_s1: success peak 0.729 final 0.694  pi(other|switch) final 0.213 (on track 0.217, off 0.186) min 6.8e-04  onset(0.2) 3700  kl 0.284
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.51, 0.0, 0.6, 0.36]  (17.4 min)
+[03:48:58] B4_G32_H8_s2: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=32, B=8, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=2, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False)
+[04:06:34] B4_G32_H8_s2: success peak 0.735 final 0.704  pi(other|switch) final 0.190 (on track 0.191, off 0.183) min 4.7e-05  onset(0.2) None  kl 0.270
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.5, 0.0, 0.48, 0.34]  (17.6 min)
+[04:06:34] B4_G128_H8_s2: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=128, B=2, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=2, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False)
+[04:24:07] B4_G128_H8_s2: success peak 0.734 final 0.691  pi(other|switch) final 0.211 (on track 0.221, off 0.157) min 5.0e-05  onset(0.2) 5450  kl 0.285
+    final pi by position: [nan, 0.0, 0.37, 0.0, 0.29, 0.0, 0.47, 0.35]  (17.6 min)
+[04:24:07] H=8: base model exists (checkpoints/designed_pb02/base_H8.pt)
+[04:24:07] B6_designed_pb02_H8_s1: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=1, ckpt='checkpoints/designed_pb02/base_H8.pt', mask_stable=False, mask_switch=False)
+[04:41:36] B6_designed_pb02_H8_s1: success peak 0.726 final 0.627  pi(other|switch) final 0.550 (on track 0.623, off 0.330) min 4.0e-04  onset(0.2) 2600  kl 0.626
+    final pi by position: [nan, 0.56, 0.99, 0.48, 0.5, 0.49, 0.24, 0.54]  (17.5 min)
+[04:41:36] H=8: base model exists (checkpoints/designed_pb05/base_H8.pt)
+[04:41:36] B6_designed_pb05_H8_s1: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=1, ckpt='checkpoints/designed_pb05/base_H8.pt', mask_stable=False, mask_switch=False)
+[04:59:03] B6_designed_pb05_H8_s1: success peak 0.730 final 0.729  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 1.7e-05  onset(0.2) None  kl 0.163
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (17.5 min)
+[04:59:03] H=8: base model exists (checkpoints/designed_pb20/base_H8.pt)
+[04:59:03] B6_designed_pb20_H8_s1: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=1, ckpt='checkpoints/designed_pb20/base_H8.pt', mask_stable=False, mask_switch=False)
+[05:16:32] B6_designed_pb20_H8_s1: success peak 0.713 final 0.584  pi(other|switch) final 0.749 (on track 0.903, off 0.397) min 1.4e-03  onset(0.2) 750  kl 0.567
+    final pi by position: [nan, 0.57, 0.93, 0.71, 0.86, 0.73, 0.79, 0.66]  (17.5 min)
+[05:16:32] H=8: base model exists (checkpoints/designed_pb02/base_H8.pt)
+[05:16:32] B6_designed_pb02_H8_s2: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=2, ckpt='checkpoints/designed_pb02/base_H8.pt', mask_stable=False, mask_switch=False)
+[05:34:09] B6_designed_pb02_H8_s2: success peak 0.729 final 0.628  pi(other|switch) final 0.484 (on track 0.572, off 0.109) min 4.6e-04  onset(0.2) 1900  kl 0.476
+    final pi by position: [nan, 0.49, 0.54, 0.45, 0.5, 0.54, 0.35, 0.51]  (17.6 min)
+[05:34:09] H=8: base model exists (checkpoints/designed_pb05/base_H8.pt)
+[05:34:09] B6_designed_pb05_H8_s2: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=2, ckpt='checkpoints/designed_pb05/base_H8.pt', mask_stable=False, mask_switch=False)
+[05:51:36] B6_designed_pb05_H8_s2: success peak 0.735 final 0.733  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 2.2e-05  onset(0.2) None  kl 0.168
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (17.5 min)
+[05:51:36] H=8: base model exists (checkpoints/designed_pb20/base_H8.pt)
+[05:51:36] B6_designed_pb20_H8_s2: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=5500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=50, seed=2, ckpt='checkpoints/designed_pb20/base_H8.pt', mask_stable=False, mask_switch=False)
+[06:09:04] B6_designed_pb20_H8_s2: success peak 0.726 final 0.553  pi(other|switch) final 0.743 (on track 0.869, off 0.465) min 6.0e-04  onset(0.2) 1050  kl 0.581
+    final pi by position: [nan, 0.49, 0.94, 0.78, 0.79, 0.7, 0.8, 0.74]  (17.5 min)
+[06:09:04] ##### C3
+[06:09:04] B5_H8_long20k_s0: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=20000, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=100, seed=0, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False)
+[07:12:05] B5_H8_long20k_s0: success peak 0.726 final 0.726  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 3.7e-06  onset(0.2) None  kl 0.225
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (63.0 min)
+[07:12:05] B5_H8_long_s2: start  GRPOConfig(H=8, verifier='blind_spot', placement='uniform', rate=1.0, credit='per_step', G=8, B=32, iters=12000, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=100, seed=2, ckpt='checkpoints/designed/base_H8.pt', mask_stable=False, mask_switch=False)
+[07:50:01] B5_H8_long_s2: success peak 0.735 final 0.733  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 6.1e-06  onset(0.2) None  kl 0.225
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (37.9 min)
+[07:50:01] followup done

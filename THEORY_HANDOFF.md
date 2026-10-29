@@ -16,12 +16,12 @@ theory does not yet contain.
 
 | Statement | Bench | Transformer | Notes |
 |---|---|---|---|
-| Thm 1(i)/3(ii): collapse iff the blind spot's acceptance exceeds the correct action's | ✅ sharp at e* = m/(1+m) = 0.41 (A1, A1b) | per-step: ✅ at e = 1 | m = 0.68 is the Bayes verifier's own margin at switch steps, measured; not 1/2 (§2.1) |
+| Thm 1(i)/3(ii): collapse iff the blind spot's acceptance exceeds the correct action's | ✅ sharp at e* = m/(1+m) = 0.41 (A1, A1b) | ✅ rate sweep at H = 16 (C2): e = 0.3, 0.45 never exploited (π → 1e-4, success = bayes), e = 0.6 rising (0.15 at 1500), e = 0.8 onset 450, e = 1 onset 200; threshold in (0.45, 0.6], consistent with 0.41 plus the dip's delay near it | m = 0.68 is the Bayes verifier's own margin at switch steps, measured; not 1/2 (§2.1) |
 | Thm 1(ii): unimodal accuracy | ✅ | ✅ | |
 | Thm 1(iii): aggregate error is not fate | ✅ 30% flips harmless | ✅ matched flips; 30% flips cost nothing (B8: success 0.520 vs 0.529 bayes at H = 16, 0.724 vs 0.725 at H = 8) | realized blind-spot error is 2× its audit value during training (`results/designed/realized_error.png`) |
-| Eq. (2): onset ∝ log(1/p_b(0)) | ⚠️ follows the softmax-walk clock e^x instead (A5, r = 0.999 vs 0.96) | ⚠️ escape time ∝ log(1/dip depth), r = 0.91 | the two learners follow the two forms the paper distinguishes (§2.3) |
-| Thm 2(i): bad-luck collapse exponentially small in G | ⚠️ none observed at any G, even from a 40% start at gap −0.025 (A3b–d) | ❌ the opposite sign: the *correct* mode effectively fixes after the dip (π 5e-6 after 12 000 iterations, B5 s0) although the gap favours the blind spot | bound is uninformative at the bench's noise level (§2.4) |
-| Thm 2(ii): mean onset independent of G, spread ∝ G^−½ | ❌ mean falls 2× from G = 4 to 32, then flat; spread not G^−½ (A3c) | ⚠️ H = 8, one seed each: G = 128 leaves the dip first (climb from 1800), G = 32 last (≈5000), G = 8 in between (B4); G buys escape, not just reproducibility | finite-G clock κ_G when accepted samples are rare (§2.2); escape hazard ∝ G·π (§3.1) |
+| Eq. (2): onset ∝ log(1/p_b(0)) | ⚠️ follows the softmax-walk clock e^x instead (A5, r = 0.999 vs 0.96) | ❌ p_b(0) does not order the onset: 0.20 escapes 3/3, 0.02 2/3, 0.10 1/3, 0.05 0/3 at H = 8 (B6, C1); what decides is whether the dip bottoms above ≈ 3e-5 (§3.1) | the audit cannot see the dip (§3.1, §4) |
+| Thm 2(i): bad-luck collapse exponentially small in G | ⚠️ none observed at any G, even from a 40% start at gap −0.025 (A3b–d) | ❌ the opposite sign: the *correct* mode effectively fixes after the dip (seed 0 bottoms at 4e-6 near 17 500 and is at 3e-5 and rising at 20 000; seed 2 at 6e-6 after 12 000; seed 1 collapsed at 4600; B5, C3) although the gap favours the blind spot | bound is uninformative at the bench's noise level (§2.4) |
+| Thm 2(ii): mean onset independent of G, spread ∝ G^−½ | ❌ mean falls 2× from G = 4 to 32, then flat; spread not G^−½ (A3c) | ⚠️ H = 8, 3 seeds each (B4, C1): G = 128 escapes in 3/3 seeds by 5500 (onset 3700–5450), G = 8 in 1/3, G = 32 in 0/3 (one climbing at the end); G buys escape, not just reproducibility, and not monotonically | finite-G clock κ_G when accepted samples are rare (§2.2); escape hazard ∝ G·π (§3.1) |
 | Thm 2(iii): tie decided in log-odds | ⚠️ standstill for 4000 iterations at e* (A2b) | — | σ² too small; the paper's Fig. 3c regime is a much noisier walk (§2.4) |
 | App. B: same fate under REINFORCE / baseline / RLOO / MaxRL | ✅ (A4) | — | GRPO and MaxRL ~2× faster |
 | Thm 3(i): flips rescale time only | ✅ | ✅ | λ₂ variance claim untested |
@@ -31,7 +31,7 @@ theory does not yet contain.
 | Thm 3(iii): end-only exploits only the last ⌊(e−m)/f⌋ positions | ⚠️ last two at e = 1; positions 12, 14, 15 of 16 at e = 0.7 (A10c) | ⚠️ positions 14 (0.42) and 2 (0.29), not 15 (0.01), success 0.505 of 0.529 (B1) | exploitable set grows backwards (§2.7); transformer §3.3 |
 | Thm 3(iii): recovery removes the end-only shield | ✅ (A10d) | ❌ nothing exploited with r = 4: π = 0.000 at every position, success = bayes 0.851 (B1) | §3.3 |
 | Thm 3(iii): binary end verdict fades like c^H | ✅ no learning at H = 32, slower at 16 (A7) | — | |
-| §3.4 KL anchor | ⚠️ interior equilibrium exists, but no β window at H = 32 (A6, A6b) | ⚠️ same at H = 16: β = 0.2 collapses like β = 0.02 (onset 225 vs 200, success 0.353 vs 0.37); β = 1 caps π at 0.2 and success at 0.18 of bayes 0.53 (B10) | §2.8, §3.4 |
+| §3.4 KL anchor | ⚠️ interior equilibrium exists, but no β window at H = 32 (A6, A6b) | ⚠️ same at H = 16, 3 seeds: β = 0.2 collapses like β = 0.02 (onset 225–250, success 0.35 vs 0.37); β = 1 caps π at 0.20–0.21 and success at 0.17–0.19 of bayes 0.53 (B10, C1) | §2.8, §3.4 |
 | HANDOFF §4.2c: partial collapse is on-track/off-track mixture | n/a (bench has no off-track state) | ✅ π = 0.949 on track, 0.324 off, 0.53 of switch steps on track: 0.53·0.949 + 0.47·0.324 = 0.655 = measured 0.654 (B9) | the theorem's share is the on-track one |
 | App. D moving blind spot | ✅ dwell ≤ 10 safe, ≥ 1000 exploited, 100 oscillates (A9) | — | |
 | Spec C5: Bayes verifier ≥ oracle | ✅ equal asymptote, faster, 95–97% verdict agreement (A8) | ✅ equal: oracle 0.525 / 0.725 vs bayes 0.526 / 0.726 at H = 16 / 8, neither exploited (B7) | the oracle's disagreements with bayes are not policy-reachable, so they are not a blind spot (§2.6) |
@@ -109,8 +109,9 @@ between H = 16 and 32. A §3.4 proposition should give both curves.
 
 ## 3. Where the transformer differs from the per-position model
 
-Runs B1–B10 of `followup.py`; table in `results/followup/summary.md`, curves in `results/followup/followup_curves.png`.
-Designed task, per-step credit, lagging blind spot at rate 1 unless stated; one seed per cell except where noted.
+Runs B1–B10 and the second batch C1–C3 of `followup.py`; tables in `results/followup/summary.md`, curves in
+`results/followup/followup_curves.png` and `followup_curves2.png`. Designed task, per-step credit, lagging blind spot at
+rate 1 unless stated; 3 seeds for the G, p_b(0), β and long-run cells, one seed elsewhere.
 
 ### 3.1 The dip is made by stable-step learning, and escape from it is a rare event
 Every per-step blind-spot run first pushes π(OTHER | switch) *down* from 0.10, then climbs. Three runs locate the
@@ -135,24 +136,38 @@ sinking, to 5e-6 after 12 000 iterations (B5 s0) with no sign of turning. Readin
 group that contains an accepted OTHER sample, probability ≈ G·π per switch step at the dip, so the escape hazard
 falls with depth and the correct mode can *effectively fix* although the gap favours the blind spot. This is
 Theorem 2's bad-luck fixation with the sign reversed, with the dip as the initial condition instead of p_b(0).
-- **B4, G at fixed B·G = 256**: G = 128 (B = 2) leaves the dip first (climb from 1800, π ≥ 0.2 at 5050), G = 8
-  in between, G = 32 (B = 8) last (≈5000, π 0.008 at 5500). One seed each, so only suggestive; the direction is the
-  hazard ∝ G·π reading, not Theorem 2(ii)'s G-independent mean.
-- **B6, teacher OTHER rate p_b(0) ∈ {0.02, 0.05, 0.10, 0.20}** (re-pretrained each): onset 1800 at 0.20, 3500–12 000+
-  at 0.10, none in 5500 at 0.05 and 0.02 (π 1.3e-5 and still falling). But the dip curves for 0.02, 0.05 and 0.10
-  *coincide* from iteration ≈ 1000 on (all ≈ 1e-4 at 2000, ≈ 2e-5 at 5000): p_b(0) orders the escape without
-  setting the depth. Eq. (2)'s log(1/p_b(0)) is the wrong clock twice over: the time is not logarithmic in p_b(0)
-  (1800 → ≥ 5500 for a factor 10) and the quantity that matters is the trajectory of the dip, which the audit
-  does not see.
-- **B5, H = 8 to 12 000 iterations**: seed 1 escapes at 4600 (final π 0.49, on track 0.59, success 0.673 from a
-  peak of 0.729); seed 0 does not (π 5e-6, success 0.726 = bayes). The HANDOFF's "0.98 of bayes at H = 8" is one
-  seed's fixation, not immunity, and not censoring either: the two fates coexist at the same cell.
+- **B4, G at fixed B·G = 256, 3 seeds each**: G = 128 (B = 2) escapes in every seed by 5500 (onsets 3700, 5050,
+  5450; dips bottom at 5e-5 to 7e-4); G = 8 in one of three (3549); G = 32 (B = 8) in none (one seed at 0.19 and
+  climbing at 5500; dips 2e-5, 2e-5, 5e-5). Larger G helps escape, not monotonically at this seed count. A
+  candidate mechanism the theory could check: under GRPO's standardization a lone accepted OTHER sample in a group
+  of G rejected FOLLOWs gets advantage ≈ √G, so the push from each rare success grows with G while the expected
+  number of such successes per iteration (B·G·π) is fixed. RLOO would not have this.
+- **B6, teacher OTHER rate p_b(0) ∈ {0.02, 0.05, 0.10, 0.20}** (re-pretrained each, 3 seeds each): escapes by 5500
+  in 3/3 seeds at 0.20 (onsets 750, 1050, 1800), 2/3 at 0.02 (1900, 2600), 1/3 at 0.10 (3549), 0/3 at 0.05. Not
+  monotone in p_b(0): eq. (2)'s log(1/p_b(0)) does not order the transformer's onset at all. What does order it is
+  the dip: every run that escaped bottomed at or above 5e-5 (0.20: 2e-4 to 1e-3; 0.02: 4e-4, 5e-4), and every run
+  whose π reached 2e-5 without turning has stayed down (0.05: 1e-5, 2e-5, 2e-5; 0.02 seed 0: 1e-5). The dip's
+  depth varies by seed as much as by p_b(0), and the audit cannot see it.
+- **B5, H = 8 long runs**: seed 1 escapes at 4600 (final π 0.49, on track 0.59, success 0.673 from a peak of 0.729);
+  seed 0 does not in 20 000 iterations (bottom 3.7e-6 near 17 500, then 3e-5 and rising over the last 500, so a
+  late escape may be starting) and seed 2 does not in 12 000 (6e-6). The HANDOFF's "0.98 of bayes at H = 8" is two
+  seeds' fixation and one seed's late collapse, not immunity and not censoring: the two fates coexist at the same
+  cell, and the fixation is effective at any budget we can afford, not absolute.
+
+**The escape rule, across every H = 8 per-step blind-spot run (22 runs: baseline, B3, B4, B5, B6, C1, C3)**: a run
+that climbs does so from π ≥ 5e-5 (range 5e-5 to 1e-3); no run that reached ≈ 2e-5 without climbing has climbed
+since, to 20 000 iterations (the one uptick is seed 0 at 20 000, from 6e-6 to 3e-5 in 500 iterations). The floor is where B·G·π·(switch steps per prompt) ≈ 256 × 2e-5 × 1.2 ≈ 6e-3 accepted OTHER
+samples per iteration, so one every ~150 iterations, against a leakage that keeps pushing down in between. At
+H = 16 the dip bottoms at 3e-2 and every seed escapes at 200; the rate sweep (C2) shows the bottom falling with
+e (1e-2 at e = 0.8, 9e-4 at 0.6, 9e-5 at 0.45, 6e-5 at 0.3): the dip's depth is where the switch-step drift,
+∝ e − (1−e)m, balances the leakage, and below the threshold there is no balance and π just sinks.
 
 What is needed in the theory: a two-context model (stable, switch) with shared parameters, in which the drift at
 the switch context is its own selection term plus a leakage term from the stable context's updates (proportional
 to their token share, ≈ 0.85 of steps), followed by a finite-sample escape with hazard ∝ G·π. That gives the dip,
-its sign, the order of magnitude of the delay, the B2 result (no leakage, no dip), the B3 result (information does
-not help) and the H = 8 bimodality (fix or escape) in one mechanism.
+its sign and its depth as a function of e, the order of magnitude of the delay, the B2 result (no leakage, no dip),
+the B3 result (information does not help), the B6 result (p_b(0) is not the initial condition that matters) and
+the H = 8 bimodality (fix or escape) in one mechanism.
 
 ### 3.2 Recovery delays the transformer ~10× and the bench not at all
 Theory: recovery raises S(t), so the clock is faster or equal. Bench: onset 40 with r = 4 vs 80 without.
@@ -184,10 +199,15 @@ without recovery and only partially.
   switch steps, 0.324 off track, 0.011 at on-track stable steps and 0.281 at off-track stable steps, with 53% on
   track. The partially collapsed policy is "fully collapsed on the track it knows, confused off it", and the
   all-steps average 0.654 is exactly the mixture.
-- **B10 KL anchor at H = 16**: β = 0.2 collapses like β = 0.02 (dip 0.034 vs 0.03, onset 225 vs 200, final
-  on-track π 0.935, success 0.353 vs 0.37); β = 1.0 caps π at 0.2 (on track 0.28) and success at 0.177, below
-  the blind-spot run at β = 0.02 and a third of bayes. No window at H = 16 on the transformer, as on the bench at
-  H = 32 (§2.8).
+- **B10 KL anchor at H = 16, 3 seeds**: β = 0.2 collapses like β = 0.02 (dip 0.03–0.04, onset 225–250, final
+  on-track π 0.92–0.94, success 0.347–0.353 vs 0.37); β = 1.0 caps π at 0.20–0.21 (on track 0.28–0.29) and
+  success at 0.17–0.19, below the blind-spot run at β = 0.02 and a third of bayes. Seed spread is negligible. No
+  window at H = 16 on the transformer, as on the bench at H = 32 (§2.8).
+- **C2 rate sweep at H = 16** (one seed): e = 0.3 and 0.45 are not exploited in 1500 iterations (π 6e-5 and still
+  falling at 0.3; bottom 9e-5 at 1250 then 1.4e-4 and creeping up at 0.45; success 0.525 = bayes in both); e = 0.6 bottoms at 9e-4 and is at 0.155 (on track 0.19) and rising at 1500,
+  success 0.487; e = 0.8 onset 450, final 0.65, success 0.358; e = 1 onset 200. The transformer's threshold is in
+  (0.45, 0.6], consistent with the bench's e* = 0.41 once the dip's slowdown near the threshold is allowed for;
+  the bench at e = 0.45 reaches π 0.43 only after 4000 iterations itself (A1).
 
 ## 4. What the theory section is missing, in order of how much of the data it would cover
 1. **Per-context acceptance in the audit** (§2.1): a_c and a_w at the blind spot's steps; the threshold statement
@@ -201,8 +221,10 @@ without recovery and only partially.
    the reverse, the correct mode fixing after the dip although the gap favours the blind spot. The same
    gambler's-ruin argument with the dip's bottom as the start gives it. Together with **the finite-G clock**
    (§2.2) with the rare-acceptance condition G·ā ≫ 1, which is the same quantity (G·p_b ≪ 1 at the dip).
-4. **The audit cannot see the dip** (§3.1, B6): the quantity that sets the transformer's onset is set by
-   training, not by p_b(0); eq. (2) should be stated for the per-position learner only, with the caveat.
+4. **The audit cannot see the dip** (§3.1, B6, C1): p_b(0) does not even order the transformer's onset (0.20 >
+   0.02 > 0.10 > 0.05 in escapes); what does is whether the dip bottoms above ≈ 3e-5, which varies by seed. Eq. (2)
+   should be stated for the per-position learner only, with the caveat. The dip's depth as a function of e (C2) is
+   the measurable prediction a two-context model would have to make.
 5. **Which walk for which optimizer** (§2.3): softmax-SGD = Rate-or-Fate's p(1−p) law; Adam ≈ replicator.
 6. **The end-only cascade** (§2.7): F(t) under the downstream collapsed policy; on the transformer only the second-to-last position goes (§3.3).
 7. **Truth-wrong vs verifier-wrong blind spots** (§2.6) and the success floor; and "wrong mode" = policy-reachable mode (the oracle is not a blind spot, §3.4).

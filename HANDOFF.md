@@ -24,13 +24,16 @@ kind of mistake can wreck GRPO; one wrong 30% of the time at random trains fine.
   designed H=8 dips deepest (~2×10⁻⁵), so its 0.98 of bayes is "late", not "immune".
 - **The dip, resolved (10-28, `THEORY_HANDOFF.md` §3)**: it is the stable-step advantage carried into switch steps by the
   shared network (mask it and the transformer collapses at iteration 100 like the bench); an explicit switch-flag input
-  does not shorten it; the base OTHER rate orders the escape but does not set the depth. Escape is a rare sampling event
-  whose hazard falls with depth: at H = 8 one seed collapses at 4600 and another sits at π = 5·10⁻⁶ after 12 000
-  iterations, so "late, not immune" becomes "collapse or effective fixation of the correct move, seed by seed".
+  does not shorten it; the base OTHER rate neither sets the depth nor orders the escape (3 seeds each). Escape is a
+  rare sampling event whose hazard falls with depth: across 22 H = 8 runs every climb starts from π ≥ 5·10⁻⁵ and no run
+  that reached 2·10⁻⁵ has climbed yet (seed 0 bottoms at 4·10⁻⁶ and is at 3·10⁻⁵ and rising after 20 000 iterations;
+  seed 1 collapsed at 4600), so
+  "late, not immune" becomes "collapse or effective fixation of the correct move, seed by seed". The transformer's
+  threshold is between e = 0.45 and 0.6 at H = 16, consistent with the bench's e* = 0.41 (`THEORY_HANDOFF.md` §3.4).
   Partial collapse is the on/off-track mixture exactly (0.949 on track, 0.324 off). End-only credit without recovery
   does exploit, at the second-to-last position (0.42); with recovery nothing escapes the dip.
-- **Open**: a shared-parameter theory for the dip (the theory track's largest gap, `THEORY_HANDOFF.md` §4), multi-seed
-  replication of the single-seed transformer cells (G, p_b(0), β, oracle, flips), and §7.
+- **Open**: a shared-parameter theory for the dip (the theory track's largest gap, `THEORY_HANDOFF.md` §4), a second
+  seed of the rate sweep, and §7.
 
 ---
 

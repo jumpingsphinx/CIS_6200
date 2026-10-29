@@ -225,3 +225,20 @@ per cell unless stated). Designed task, per-step lagging blind spot at rate 1, �
 Reading, in `THEORY_HANDOFF.md` §3: stable-step learning makes the dip; escape from it is a rare sampling event
 whose hazard falls with depth, so the correct mode can effectively fix (H = 8 s0, every end-only r = 4 run) although
 the gap favours the blind spot; no verifier other than the lagging blind spot is exploited.
+
+**E23 — Second transformer batch: rate sweep, seed replication, long H = 8** (10-29, `followup.py` jobs C2 / C1 / C3,
+`results/followup/summary.md` second table, `followup_curves2.png`; ~6 h GPU).
+- **C2 rate sweep, H = 16, per-step lagging blind spot at e ∈ {0.3, 0.45, 0.6, 0.8}** (1 seed): 0.3 and 0.45 not
+  exploited in 1500 (π 6e-5 falling / 1.4e-4 creeping up from a 9e-5 bottom; success 0.525 = bayes); 0.6 bottoms at 9e-4, at 0.155 and rising at 1500 (success
+  0.487); 0.8 onset 450, final 0.65 (0.358); 1.0 onset 200. Threshold in (0.45, 0.6]; the dip's bottom falls
+  monotonically with e (1e-2, 9e-4, 9e-5, 6e-5).
+- **C1 seeds 1, 2 for B10 / B4 / B6**: β = 0.2 → onset 225 / 250 / 225, success 0.35 ± 0.003; β = 1 → onset
+  850–900, π 0.20–0.21, success 0.17–0.19 (seed spread negligible). G = 128 escapes 3/3 by 5500 (3700, 5050, 5450),
+  G = 32 0/3 (one at 0.19 climbing), G = 8 1/3. Teacher OTHER 0.20 escapes 3/3 (750, 1050, 1800), 0.02 2/3 (1900,
+  2600), 0.10 1/3, 0.05 0/3: p_b(0) does not order the onset. Across all 22 H = 8 blind-spot runs, every escape
+  starts from π ≥ 5e-5 and no run that reached 2e-5 without turning has climbed since (seed 0's 20 000-iteration
+  uptick to 3e-5 is the one candidate).
+- **C3 long H = 8**: seed 0 to 20 000 iterations, bottom 3.7e-6 near 17 500 then 3e-5 and rising at 20 000 (a late
+  escape may be starting), success 0.726 = bayes; seed 2 to 12 000, 6e-6. With seed 1's collapse at 4600: effective
+  fixation of the correct move in 2 of 3 seeds at these budgets.
+Corrects E22's B6 reading ("p_b(0) orders the escape"): it does not; the dip's bottom does.

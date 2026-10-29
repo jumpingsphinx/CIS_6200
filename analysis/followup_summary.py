@@ -89,7 +89,7 @@ def main():
         if k in runs: curve(ax, runs[k], lab, color=c, lw=2)
     for k, lab in (("B5_H8_long_s0", "0.10 (baseline), s0, 12k it"), ("B5_H8_long_s1", "0.10 (baseline), s1, 12k it")):
         if k in runs: curve(ax, runs[k], lab, color="C3", lw=1.2)
-    ax.set_title("(c) H=8: p_b(0) orders the escape, not the dip depth", fontsize=10)
+    ax.set_title("(c) H=8: base OTHER rate (seed 0 of 3; see followup_curves2)", fontsize=10)
     # (d) KL beta at H16
     ax = axes[1, 0]
     for d in base16:
@@ -120,6 +120,81 @@ def main():
     fig.suptitle("Transformer follow-ups: stable-step learning makes the dip; escape from it is a rare event whose hazard falls with depth; no verifier other than the blind spot is exploited", fontsize=11)
     fig.tight_layout()
     fig.savefig(f"{OUT}/followup_curves.png", dpi=140)
+    second_batch(runs, base8, base16)
+
+
+def cell(name):
+    """Strip the seed suffix: 'B4_G32_H8_s1' -> 'B4_G32_H8'."""
+    return name.rsplit("_s", 1)[0]
+
+
+def second_batch(runs, base8, base16):
+    """Seed table for the replicated cells, and a figure for the rate sweep, the replications and the long runs."""
+    import collections
+    groups = collections.OrderedDict()
+    for n in sorted(runs):
+        if n.startswith(("B4_", "B6_", "B10_", "B5_", "C2_")):
+            groups.setdefault(cell(n), []).append(n)
+    lines = ["", "## Second batch (2026-10-29): seeds, the transformer rate sweep, the long H = 8 runs", "",
+             "| cell | seeds | dip min per seed | onset pi >= 0.2 per seed | final pi per seed | success final per seed |",
+             "|---|---|---|---|---|---|"]
+    for c, names in groups.items():
+        ds = [runs[n] for n in names]
+        lines.append(f"| {c} | {len(ds)} | {', '.join(f'{dip(d)[0]:.0e}' for d in ds)} | "
+                     f"{', '.join(str(onset(d)) if onset(d) is not None else 'none' for d in ds)} | "
+                     f"{', '.join('%.2f' % d['pi_other_switch'][-1] for d in ds)} | {', '.join('%.3f' % d['success'][-1] for d in ds)} |")
+    with open(f"{OUT}/summary.md", "a", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+    fig, axes = plt.subplots(2, 3, figsize=(15, 7.5))
+    def curve(ax, d, lab, **kw):
+        ax.semilogy(d["iter"], np.maximum(d["pi_other_switch"], 1e-6), label=lab, **kw)
+    ax = axes[0, 0]
+    for d in base16:
+        curve(ax, d, "e = 1.0 (baseline)" if d is base16[0] else None, color="C3", lw=1)
+    for e, c in ((0.8, "C1"), (0.6, "C2"), (0.45, "C0"), (0.3, "C4")):
+        k = f"C2_rate{e}_H16_s0"
+        if k in runs: curve(ax, runs[k], f"e = {e}", color=c, lw=2)
+    ax.axhline(0.5, color="k", ls=":", lw=0.8)
+    ax.set_title("(a) H=16: blind-spot rate e (bench threshold e* = 0.41)", fontsize=10)
+    ax = axes[0, 1]
+    for d in base8:
+        curve(ax, d, "G=8, B=32 (baseline, 3 seeds)" if d is base8[0] else None, color="C3", lw=1)
+    for G, c in ((32, "C1"), (128, "C0")):
+        for s_ in range(3):
+            k = f"B4_G{G}_H8_s{s_}"
+            if k in runs: curve(ax, runs[k], f"G={G}, B={256 // G}" if s_ == 0 else None, color=c, lw=1.5)
+    ax.set_title("(b) H=8: group size, 3 seeds each", fontsize=10)
+    ax = axes[0, 2]
+    for alias, lab, c in (("pb02", "teacher OTHER 0.02", "C0"), ("pb05", "0.05", "C2"), ("pb20", "0.20", "C1")):
+        for s_ in range(3):
+            k = f"B6_designed_{alias}_H8_s{s_}"
+            if k in runs: curve(ax, runs[k], lab if s_ == 0 else None, color=c, lw=1.5)
+    for d in base8:
+        curve(ax, d, "0.10 (baseline)" if d is base8[0] else None, color="C3", lw=1)
+    ax.set_title("(c) H=8: base OTHER rate, 3 seeds each", fontsize=10)
+    ax = axes[1, 0]
+    for d in base16:
+        curve(ax, d, "beta 0.02 (baseline)" if d is base16[0] else None, color="C3", lw=1)
+    for b, c in ((0.2, "C1"), (1.0, "C0")):
+        for s_ in range(3):
+            k = f"B10_beta{b}_H16_s{s_}"
+            if k in runs: curve(ax, runs[k], f"beta {b}" if s_ == 0 else None, color=c, lw=1.5)
+    ax.set_title("(d) H=16: KL anchor, 3 seeds each", fontsize=10)
+    ax = axes[1, 1]
+    for k, lab, c in (("B5_H8_long20k_s0", "seed 0, 20 000 it", "C0"), ("B5_H8_long_s0", "seed 0, 12 000 it", "C3"),
+                      ("B5_H8_long_s1", "seed 1", "C1"), ("B5_H8_long_s2", "seed 2", "C2")):
+        if k in runs: curve(ax, runs[k], lab, color=c, lw=1.5)
+    ax.set_title("(e) H=8: long runs (fixation or late escape?)", fontsize=10)
+    axes[1, 2].axis("off")
+    for ax in axes.ravel()[:5]:
+        ax.set_ylim(5e-7, 1.5); ax.set_xlabel("GRPO iteration"); ax.legend(fontsize=7); ax.grid(alpha=0.3)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("pi(OTHER | filter switch)")
+    fig.suptitle("Second batch: the transformer's threshold, and the single-seed cells replicated", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(f"{OUT}/followup_curves2.png", dpi=140)
 
 
 if __name__ == "__main__":
