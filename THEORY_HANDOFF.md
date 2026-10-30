@@ -234,9 +234,13 @@ without recovery and only partially.
    it covers every transformer cell the per-position model gets wrong.
    *A first version of this model is built in `analysis/two_context_model.py` (E25, `results/two_context/`): it
    reproduces the H=16 dip, the e-threshold and the ordering of the dip's depth with e (C2), the B2/B2b masks,
-   and the H=8 deep dip + bistability, from the one coupling. It still puts the leakage's finite-sample escape in
-   as a per-run balance jitter rather than the hazard-∝-G·π kick, so it gets the H=8 late-escape fraction, the
-   escape slope and D1's estimator pattern only qualitatively — the finite-kick term is the next step.*
+   and the H=8 deep dip + bistability, from the one coupling. The finite-kick term is added in
+   `analysis/finite_kick.py` (E26): modelling the switch-step update at the group level — a lone accepted OTHER
+   gets √(G−1) under GRPO, 1 under RLOO, and MaxRL has no leakage — reproduces 7 of D1's 9 escape cells,
+   including the GRPO-vs-RLOO contrast at G=128 (100% vs 0%) and MaxRL's always-collapse. What remains open is
+   the H=8 late-escape timing/fraction itself: the mean-field model is sharply bistable with an unstable interior
+   point, so the slow late escape from a ~2e-5 floor is a trajectory-noise (barrier-crossing) effect it does not
+   time, only the per-run jitter stands in for it.*
 3. **Fixation of the correct mode** (§3.1, B5): Theorem 2(i) bounds bad luck against the blind spot; the data show
    the reverse, the correct mode fixing after the dip although the gap favours the blind spot. The same
    gambler's-ruin argument with the dip's bottom as the start gives it. Together with **the finite-G clock**

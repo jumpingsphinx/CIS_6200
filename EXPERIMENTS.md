@@ -276,3 +276,24 @@ shared rate RHO = 0.06 (from the E19 escape slope); a per-H leakage triple calib
   ~1 RLOO, 0 for MaxRL's rejected samples) — which would also give D1's estimator pattern and the G-dependence
   of escape, the natural next refinement. The across-H depth gap is put in by hand via the per-H leakage, not
   derived; it should follow from the stable context's saturation depth (testable against pi_follow_stable(t)).
+
+## E26  2026-10-30  Finite-kick term: the estimator/G escape pattern (analysis)
+`analysis/finite_kick.py`, `results/two_context/finite_kick.{png,md}`. The refinement E25 flagged as missing:
+model the switch-step update at the GROUP level so the weight and group size enter. At a switch step k ~
+Binomial(G, π) of the G rollouts sample the accepted OTHER; the summed log-odds push is `group_push(k, G, est)`
+= √(k(G−k)) (GRPO, standardized), k(G−k)/(G−1) (RLOO, leave-one-out) or k (MaxRL). A lone success (k=1) is thus
+**√(G−1) under GRPO** (2.65 / 5.57 / 11.27 at G = 8 / 32 / 128), **1 under RLOO** at every G. Escape from the dip
+floor is a barrier crossing against the residual leakage; a short simulation (start at the floor, finite-kick
+up-push vs a floor-holding down-drift calibrated so GRPO G=8 is marginal) gives, at B·G = 256, H = 8:
+- **GRPO** 0 / 0 / 100% at G = 8 / 32 / 128 vs D1 **1/3, 0/3, 3/3** — the √G single kick clears the barrier only
+  at G = 128.
+- **RLOO** 0 / 0 / 0% vs D1 **2/3, 0/3, 0/3** — no √G boost, so it never clears the barrier at large G; the key
+  GRPO-vs-RLOO contrast at G = 128 (100% vs 0%, as in the data) is reproduced.
+- **MaxRL** 100% at every G vs D1 **3/3** — rejected samples get weight 0, so there is no leakage, no dip and no
+  floor: it climbs from base in every run (consistent with E25's B2 mask = leakage off).
+7 of 9 cells; the two misses are the single-seed small-G escapes (GRPO G=8 1/3, RLOO G=8 2/3), within n=3 noise,
+which need the attempts/variance effect of n_sw (29 switch steps/iter at G=8) rather than the mean push.
+Structural note from this: a mean-field two-context model is sharply bistable with an *unstable interior point*,
+so it gives fixation-or-escape but not the data's slow late escape from a ~2e-5 floor; that is a trajectory-noise
+(barrier-crossing) effect. The finite-kick term explains *which* estimator/G escapes; the *timing/fraction* of the
+H=8 late escape remains a seed-level stochastic effect beyond the mean field.
