@@ -232,6 +232,11 @@ without recovery and only partially.
    (stable, switch) with a leakage coefficient ≈ the stable token share, plus a finite-sample escape with hazard
    ∝ G·π, would predict the sign, the order of magnitude, and the B2/B3 results. This is now the largest gap:
    it covers every transformer cell the per-position model gets wrong.
+   *A first version of this model is built in `analysis/two_context_model.py` (E25, `results/two_context/`): it
+   reproduces the H=16 dip, the e-threshold and the ordering of the dip's depth with e (C2), the B2/B2b masks,
+   and the H=8 deep dip + bistability, from the one coupling. It still puts the leakage's finite-sample escape in
+   as a per-run balance jitter rather than the hazard-∝-G·π kick, so it gets the H=8 late-escape fraction, the
+   escape slope and D1's estimator pattern only qualitatively — the finite-kick term is the next step.*
 3. **Fixation of the correct mode** (§3.1, B5): Theorem 2(i) bounds bad luck against the blind spot; the data show
    the reverse, the correct mode fixing after the dip although the gap favours the blind spot. The same
    gambler's-ruin argument with the dip's bottom as the start gives it. Together with **the finite-G clock**

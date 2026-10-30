@@ -255,3 +255,24 @@ in `results/followup/summary.md` (third table) and `followup_curves3.png`.
   0.48–0.59. Reading: the G = 128 escapes under GRPO are the √G advantage of a lone accepted sample (gone under
   RLOO); the dip itself comes from the negative weight on rare rejected samples at stable steps (absent under
   MaxRL, whose rejected samples get 0). MaxRL's onset increasing with G is unexplained.
+
+## E25  2026-10-30  Two-context shared-parameter model of the dip (analysis)
+`analysis/two_context_model.py`, `results/two_context/{model.png, summary.md}`. A minimal model for the
+transformer's dip-then-climb (THEORY_HANDOFF §3.1/§4 item 2, "the largest gap"), built to be the thing the
+per-position overlay (`theory_overlay.py`) cannot be. State: one log-odds w = logit π(OTHER | switch). Switch
+selection is present only when the batch holds an accepted-OTHER switch sample (prob ≈ 1 − exp(−η π), η = B·G·s_sw)
+and pushes with the sign of the verdict gap g(e) = e − (1−e)m; leakage from the stable steps, carried in by the
+shared net, is deterministic and decays as the stable context saturates, L(t) = L∞ + (L0 − L∞)·exp(−t/τ). One
+shared rate RHO = 0.06 (from the E19 escape slope); a per-H leakage triple calibrated to that H's e=1 dip only.
+- **Reproduced**: the dip and its H=16 shape/onset (model 3.0e-2 @75, onset 175 vs data 3e-2 @125, onset 200,
+  fitted); the **threshold and the ordering of the dip's depth with e** — below e* = m/(1+m) = 0.41 π just sinks,
+  above it the dip is shallower the larger e is (prediction, matches C2's monotone ordering 3e-5→4e-2); the
+  **masks** B2 (leakage off → no dip, immediate climb) and B2b (switch off → sink to floor, success = bayes) as
+  the two limits of the one equation; the H=8 deep dip and **bistability** (the interior balance is a repeller →
+  fixation vs escape, dominant branch fixation as in 2 of 3 baseline seeds); the **escape-time law form** (iters
+  from dip bottom to onset linear in log(1/depth), r = 0.82, as E19's r = 0.91).
+- **Not yet**: mid-e dip depths are compressed (model 3e-4 vs data 1e-2 at e=0.8); the H=8 late escape from a
+  ~2e-5 floor (the ~1/3 tail) and the escape slope (model ~650 vs 163) need a finite per-event kick (~√G GRPO,
+  ~1 RLOO, 0 for MaxRL's rejected samples) — which would also give D1's estimator pattern and the G-dependence
+  of escape, the natural next refinement. The across-H depth gap is put in by hand via the per-H leakage, not
+  derived; it should follow from the stable context's saturation depth (testable against pi_follow_stable(t)).
