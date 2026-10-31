@@ -324,10 +324,10 @@ had stopped exactly at the turn and made the transformer look immune (`results/r
 | Thm 3(ii), no recovery: per-step damage grows with H; clock ∝ on-track share S(t) | ✅ bench `designed` to H=32, transformer `rebuild` to H=32; budgets must be sized per H |
 | Thm 3(ii), with recovery: damage bounded by r, flat in H | ✅ bench (r = 8/4/2); transformer r=4: every run collapses, to 0.92 of bayes, ~10× later than without recovery |
 | Thm 3(ii): exploitable positions collapse | ✅ transformer: π(OTHER) = 0.95 at switch steps where the rollout is on track (§4.2c); the ~0.65 average is a mix with off-track steps. Success stays above zero because the blind spot only fires at switches (half are false alarms) and the policy learns to re-sync; not the KL term (§4.2b) |
-| Thm 3(iii): end-only, late exploitable, early harmless; recovery removes the shield | ✅ bench (incl. Fig. 2d effect); ⚠️ transformer exploits (almost) nothing under end-only, with or without recovery |
+| Thm 3(iii): end-only, late exploitable, early harmless; recovery removes the shield | ✅ bench (incl. Fig. 2d effect); ✅ transformer with the position-placed blind spot (E27: late/scattered exploited at positions 14–15, early honest, recovery exploits all four); the earlier ⚠️ "exploits nothing" was the situation-placed lagging verifier (B1) |
 | Thm 1(i) sharp threshold | ❌ untested: blind spot fires at rate 1 (one point far past the threshold) |
 | e_t > m_t, margins thin after a switch | ❌ untestable with binary verdicts; `designed` now has the margin structure (0.15 vs 0.77) for graded verdicts |
-| Fig. 2: position-placed blind spot | ❌ blind spot is situation-placed |
+| Fig. 2: position-placed blind spot | ✅ bench (A10) and transformer (E27, `fig2_tf.py`): all four panels; scattered behaves like late because it contains position 15 |
 | Thm 1 eq. (2): peak time ~ log(1/p_b(0)) | ⚠️ indirect: transformer escape time ∝ log(1 / dip depth), r = 0.91 (§4.2f); base OTHER rate never varied directly |
 | Thm 2: G-dependence, seed spread ∝ G^-1/2, ties | ❌ G fixed at 8 |
 | Appendix B: REINFORCE / RLOO / MaxRL same fate | ❌ untested (cheap in the bench) |

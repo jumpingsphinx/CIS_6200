@@ -28,8 +28,8 @@ theory does not yet contain.
 | Thm 3(ii): per-step clock ∝ S(t), early first | ✅ onsets 80 → 280 from t = 1 to 15; Fig. 2a reproduced (A10) | ❌ onset non-monotone in H (3500–12 000+ / 200 / 400); not the input's fault (switch flag B3 changes nothing) | §2.5, §3.1 |
 | Thm 3(ii): success → 0 without recovery | ✅ with a truth-wrong blind spot (A10: 0.07) | ⚠️ floor 0.17–0.36 with the lagging verifier | the lag is truth-right at false alarms (§2.6) |
 | Thm 3(ii): recovery bounds damage, same collapse times | ✅ (A10b, bench r = 8/4/2) | ⚠️ fate same, onset ~10× later with r = 4 | §3.2 |
-| Thm 3(iii): end-only exploits only the last ⌊(e−m)/f⌋ positions | ⚠️ last two at e = 1; positions 12, 14, 15 of 16 at e = 0.7 (A10c) | ⚠️ positions 14 (0.42) and 2 (0.29), not 15 (0.01), success 0.505 of 0.529 (B1) | exploitable set grows backwards (§2.7); transformer §3.3 |
-| Thm 3(iii): recovery removes the end-only shield | ✅ (A10d) | ❌ nothing exploited with r = 4: π = 0.000 at every position, success = bayes 0.851 (B1) | §3.3 |
+| Thm 3(iii): end-only exploits only the last ⌊(e−m)/f⌋ positions | ⚠️ last two at e = 1; positions 12, 14, 15 of 16 at e = 0.7 (A10c) | ⚠️ lagging verifier: positions 14 (0.42) and 2 (0.29), not 15 (0.01), success 0.505 of 0.529 (B1). ✅ position-placed at e = 0.7 (E27): late exploits 14 and 15 (0.44 / 0.48), success 0.07; scattered exploits 15 only, success 0.28; early honest | exploitable set grows backwards (§2.7); transformer §3.3 |
+| Thm 3(iii): recovery removes the end-only shield | ✅ (A10d) | ❌ lagging verifier with r = 4: nothing exploited (B1). ✅ position-placed with r = 1 (E27): all four positions π = 1.0 in every placement; success hidden for early (0.968), lost for scattered / late (0.032) | §3.3 |
 | Thm 3(iii): binary end verdict fades like c^H | ✅ no learning at H = 32, slower at 16 (A7) | — | |
 | §3.4 KL anchor | ⚠️ interior equilibrium exists, but no β window at H = 32 (A6, A6b) | ⚠️ same at H = 16, 3 seeds: β = 0.2 collapses like β = 0.02 (onset 225–250, success 0.35 vs 0.37); β = 1 caps π at 0.20–0.21 and success at 0.17–0.19 of bayes 0.53 (B10, C1) | §2.8, §3.4 |
 | HANDOFF §4.2c: partial collapse is on-track/off-track mixture | n/a (bench has no off-track state) | ✅ π = 0.949 on track, 0.324 off, 0.53 of switch steps on track: 0.53·0.949 + 0.47·0.324 = 0.655 = measured 0.654 (B9) | the theorem's share is the on-track one |
@@ -81,7 +81,8 @@ placed positions never follow (π ≤ 0.28): once the first one goes, S(t) = 0 d
 Theorem 3(ii)'s "placement sets the order, not which positions collapse" is right about the order but the
 later positions do not collapse at all. Success → 0.07 either way. With recovery (r = 1) all four collapse at
 the same time in every placement (126–173), as Fig. 2b says, and only placements containing position 15 lose
-success.
+success. The transformer reproduces all four panels at H = 16 (E27, `fig2_tf.py`): first placed position only
+under (a), all four under recovery, scattered = late whenever position 15 is included.
 
 ### 2.6 "Success → 0" needs a truth-wrong blind spot
 The lagging verifier of the main experiments fires at every filter switch, and about half of those are false

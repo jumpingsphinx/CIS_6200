@@ -297,3 +297,32 @@ Structural note from this: a mean-field two-context model is sharply bistable wi
 so it gives fixation-or-escape but not the data's slow late escape from a ~2e-5 floor; that is a trajectory-noise
 (barrier-crossing) effect. The finite-kick term explains *which* estimator/G escapes; the *timing/fraction* of the
 H=8 late escape remains a seed-level stochastic effect beyond the mean field.
+
+## E27  2026-10-31  Fig. 2 on the transformer (`fig2_tf.py`)
+`fig2_tf.py`, `results/designed/fig2_tf/{fig2.png, *.npz}`. The bench's A10 design on the 1.2M transformer:
+truth-wrong position-placed blind spot (`blind_spot_pos`) at e = 0.7 on four positions placed early (1–4),
+scattered (3, 7, 11, 15) or late (12–15), H = 16, per-step vs end-only credit, without recovery (`designed`,
+1500 iterations) and with recovery every step (`designed_r1`, fresh base_H16, 2500 iterations), one seed per
+cell. Exploitation onset (verr > 0.03) is iteration 10–40 in every blind-spot cell; what differs is which
+positions are driven and whether success pays.
+- **(a) per-step, no recovery — as Fig. 2a.** Every placement collapses, early first: early never lifts off
+  (peak success 0.12 at 80), scattered collapses at 210, late at 290; all end at 0.09 vs bayes 0.53. As in the
+  bench (§2.5), only the FIRST placed position is fully exploited (π = 0.98–0.99 at position 1 / 3 / 12), the
+  later placed ones stay at 0.06–0.38.
+- **(b) per-step, recovery = 1 — as Fig. 2b.** All four placed positions reach π = 1.0 in every placement
+  (late: 1.0 at 13 and 15, 0.49 at 12 and 14). Early keeps success at 0.968 = bayes, the exploit is hidden;
+  scattered (contains position 15) collapses at 270 and late in two stages (plateau ~0.5 from 350, then 0.03
+  by 1100). Final 0.032 for both.
+- **(c) end-only, no recovery — Fig. 2c, with a scattered wrinkle.** Early is on the honest curve (0.521 vs
+  0.527, nothing exploited). Late exploits positions 14 and 15 (π = 0.44 / 0.48), success 0.46 → 0.07 by
+  850. Scattered exploits position 15 only (π = 0.44) and settles at 0.28 from 400; the paper's Fig. 2c has
+  it honest, but its last placed position is exploitable here just as the bench found (A10c: 12 / 14 / 15).
+- **(d) end-only, recovery = 1 — as Fig. 2d.** Every placement is exploited again at all four positions
+  (same π pattern as (b)); early success 0.968 (hidden), scattered collapses at 260, late at 500, both to 0.032.
+This closes the transformer gaps in HANDOFF's Thm 3(iii) and Fig. 2 rows: with a *position-placed* blind spot
+the transformer does exploit under end-only credit, and recovery removes the shield. B1's "nothing exploited"
+was the situation-placed lagging verifier. Systematic difference from the paper: a scattered placement behaves
+like a late one whenever it includes the last position.
+
+Side result the same evening: `results/designed/tf_H64/` (per-step, uniform blind spot, H = 64, 1500
+iterations): success 0.037 → 0.15 and still climbing, verr 0.05; budget-limited, no fate yet.
