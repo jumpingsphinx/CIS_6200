@@ -57,8 +57,18 @@ def _tests(info):
     return out
 
 
-def candidates(n, min_tests=5, n_public=2, max_tests=20, seed=0, rows=None):
-    """Up to n problems in a seeded random order. `rows` overrides the download (tests)."""
+def _difficulty(meta):
+    if isinstance(meta, str):
+        try:
+            meta = json.loads(meta)
+        except ValueError:
+            return "unknown"
+    return str((meta or {}).get("difficulty") or "unknown").lower()
+
+
+def candidates(n, min_tests=5, n_public=2, max_tests=20, seed=0, rows=None, difficulty=None):
+    """Up to n problems in a seeded random order. `rows` overrides the download (tests).
+    `difficulty`: keep only these values of metadata.difficulty (the [data] line lists them)."""
     if rows is None:
         from datasets import load_dataset
         rows = load_dataset(DATASET, split="train")
@@ -87,7 +97,14 @@ def candidates(n, min_tests=5, n_public=2, max_tests=20, seed=0, rows=None):
             seen.add(r["problem_statement"])
             kept.append({"id": r["problem_id"], "statement": r["problem_statement"],
                          "tests": tests, "n_public": n_public,
+                         "difficulty": _difficulty(r.get("metadata")),
+                         "source": r.get("source"),
                          "gold": extract_code(r["gold_standard_solution"])})
     print(f"[data] {len(rows)} rows, {len(kept)} usable; dropped: {dict(why)}")
+    print(f"[data] difficulty of usable problems: "
+          f"{dict(Counter(p['difficulty'] for p in kept).most_common(12))}")
+    if difficulty:
+        kept = [p for p in kept if p["difficulty"] in {d.lower() for d in difficulty}]
+        print(f"[data] {len(kept)} after --difficulty {' '.join(difficulty)}")
     random.Random(seed).shuffle(kept)
     return kept[:n]

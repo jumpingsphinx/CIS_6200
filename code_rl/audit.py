@@ -143,6 +143,8 @@ def main():
     ap.add_argument("--n-public", type=int, default=2)
     ap.add_argument("--min-tests", type=int, default=5)
     ap.add_argument("--max-tests", type=int, default=20)
+    ap.add_argument("--difficulty", nargs="+", default=None,
+                    help="keep only these metadata.difficulty values, e.g. introductory")
     ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--max-new-tokens", type=int, default=1024)
     ap.add_argument("--timeout", type=float, default=5.0)
@@ -161,7 +163,8 @@ def main():
     if os.path.exists(os.path.join(a.out, "problems.jsonl")):
         problems = read_jsonl(os.path.join(a.out, "problems.jsonl"))
     else:
-        cands = data.candidates(int(a.n * 1.5), a.min_tests, a.n_public, a.max_tests, a.seed)
+        cands = data.candidates(int(a.n * 1.5), a.min_tests, a.n_public, a.max_tests, a.seed,
+                                difficulty=a.difficulty)
         problems = stage_problems(a.out, cands, a.n, a.n_val, a.timeout, a.workers)
     print(f"[problems] {len(problems)} problems "
           f"({sum(p['split'] == 'val' for p in problems)} val)")

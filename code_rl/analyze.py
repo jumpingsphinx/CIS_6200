@@ -107,6 +107,16 @@ def main():
 
     ids, ok, secs = load(a.out, a.split)
     assert ids, "no verdicts for this split"
+    # why rollouts fail: status of the first test (every rollout runs it) and of all tests
+    from collections import Counter
+    keep = set(ids)
+    vs = [v for v in read_jsonl(os.path.join(a.out, "verdicts.jsonl")) if v["id"] in keep]
+    first = Counter(r[0] for v in vs for r in v["status"])
+    n = sum(first.values())
+    print("first-test status: " + ", ".join(f"{s} {c / n:.3f}" for s, c in first.most_common()))
+    fenced = [("```" in c) for r in read_jsonl(os.path.join(a.out, "rollouts.jsonl"))
+              if r["id"] in keep for c in r["completions"]]
+    print(f"completions with a code fence: {np.mean(fenced):.3f}")
     shown = read_jsonl(os.path.join(a.out, "problems.jsonl"))[0]["n_public"]
     k = ok[0].shape[0]
     Ns = [n for n in (1, 2, 4, 8, 16, 32) if n <= k]
