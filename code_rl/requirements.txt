@@ -1,0 +1,7 @@
+# Colab (A100). Unpinned on purpose: Colab ships its own torch / transformers builds.
+# vllm is optional and installed separately in the notebook (--backend hf works without it).
+numpy
+matplotlib
+datasets
+transformers
+accelerate
