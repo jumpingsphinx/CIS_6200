@@ -3,7 +3,7 @@
 State as of 2026-11-10. This covers `code_rl/` only: extending the toy results to a language model
 writing code against imperfect unit tests. The synthetic track is in `HANDOFF.md` (read its thesis and
 §3–§4 first; this document assumes them). The project spec ("Verifier Errors on Long Tasks: Project
-Spec", a PDF) is not in the repo; the parts that matter here are summarised in §2.
+Spec") is at `docs/project_spec.pdf`; the parts that matter here are summarised in §2.
 
 **Where things stand.** Everything up to the first model run on the generated tasks is written, tested
 without a GPU, and pushed. No training code exists yet. The next action is the per-primitive audit (§6).
