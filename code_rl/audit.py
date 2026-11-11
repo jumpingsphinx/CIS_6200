@@ -77,13 +77,15 @@ def make_generator(backend, model, k, temperature, max_new_tokens, seed):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
     torch.manual_seed(seed)
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    dev = ("cuda" if torch.cuda.is_available()
+           else "mps" if torch.backends.mps.is_available() else "cpu")
     tok = AutoTokenizer.from_pretrained(model)
     tok.padding_side = "left"
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     lm = AutoModelForCausalLM.from_pretrained(
-        model, torch_dtype=torch.bfloat16 if dev == "cuda" else torch.float32).to(dev).eval()
+        model, torch_dtype={"cuda": torch.bfloat16, "mps": torch.float16}.get(dev, torch.float32)
+    ).to(dev).eval()
 
     @torch.no_grad()
     def gen(prompts):
@@ -96,13 +98,13 @@ def make_generator(backend, model, k, temperature, max_new_tokens, seed):
     return gen
 
 
-def stage_generate(out, problems, gen, batch=64):
+def stage_generate(out, problems, gen, batch=64, prompt_fn=data.build_prompt):
     path = os.path.join(out, "rollouts.jsonl")
     done = {r["id"] for r in read_jsonl(path)}
     todo = [p for p in problems if p["id"] not in done]
     t0 = time.time()
     for i, part in enumerate(chunks(todo, batch)):
-        comps = gen([data.build_prompt(p) for p in part])
+        comps = gen([prompt_fn(p) for p in part])
         append_jsonl(path, [{"id": p["id"], "completions": c} for p, c in zip(part, comps)])
         print(f"[generate] {min((i + 1) * batch, len(todo))}/{len(todo)} problems, "
               f"{time.time() - t0:.0f}s", flush=True)

@@ -68,6 +68,22 @@ def run_program(code, tests, timeout=5.0, max_timeouts=1):
     return out
 
 
+def run_capture(code, stdin, timeout=10.0):
+    """stdout of one run of `code`, or None on a nonzero exit, a timeout or a launch failure."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        path = os.path.join(d, "prog.py")
+        with open(path, "w", encoding="utf-8", errors="replace") as f:
+            f.write(code)
+        try:
+            p = subprocess.run(
+                [sys.executable, "-I", path], input=stdin, capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=timeout, cwd=d,
+                preexec_fn=_limit_memory if os.name == "posix" else None)
+        except Exception:
+            return None
+        return p.stdout if p.returncode == 0 else None
+
+
 def run_many(jobs, timeout=5.0, workers=None):
     """jobs: [(code, tests)]. Results in job order. Threads suffice: the work is in
     child processes. Wall times rise when workers exceed free cores; keep that in mind
