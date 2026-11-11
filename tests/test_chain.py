@@ -118,6 +118,7 @@ def test_runner(task):
     mut = full({0: step(0).replace("def step_1(xs):", "def step_1(xs):\n    ys = list(xs)\n    xs.clear()\n    xs = ys")})
     assert kinds(mut) == "r" * H
     assert kinds("no code at all") == "n" * H
+    assert kinds(full({}).replace("step_", "step")) == "r" * H                      # step1 read as step_1
     loop = kinds(full({1: "def step_2(xs):\n    while True:\n        pass\n"}))
     if hasattr(signal, "SIGALRM"):
         assert loop == "rnrr"              # per-call alarm: only the looping step is lost

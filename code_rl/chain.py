@@ -245,6 +245,9 @@ def build_prompt(task):
     return (f"Write {H} Python functions, step_1 to step_{H}. Each takes a list of integers "
             f"`xs` and returns a new list of integers. They will be applied in order, each to "
             f"the result of the one before.\n\n{lines}\n\n"
+            f"Use exactly these names and signatures (helper functions are allowed, but each "
+            f"step must be its own function with this name):\n\n"
+            + "\n".join(f"def step_{t + 1}(xs):" for t in range(H)) + "\n\n"
             f"Reply with a single ```python code block that defines all {H} functions and "
             f"nothing else.")
 
@@ -260,8 +263,9 @@ def program(task, readings=None):
 
 def split_steps(code, H):
     """preamble (everything before the first step) and the source of each step_t, None if
-    missing. Each step is run separately so a syntax error in one does not take the others down."""
-    lines = code.split("\n")
+    missing. Each step is run separately so a syntax error in one does not take the others down.
+    `stepN` is read as `step_N` everywhere (definitions and calls), a common naming slip."""
+    lines = re.sub(r"\bstep(\d+)\b", r"step_\1", code).split("\n")
     starts = [(i, int(m.group(1))) for i, ln in enumerate(lines)
               if (m := re.match(r"def step_(\d+)\s*\(", ln))]
     steps = [None] * H
@@ -284,11 +288,16 @@ if ALARM:
         raise TimeoutError
     signal.signal(signal.SIGALRM, _raise)
 
+TIMED_OUT = object()
+dead = set()          # ids of functions that hit the alarm once: not called again
+
 def guarded(f, *a):
     if ALARM:
         signal.setitimer(signal.ITIMER_REAL, P["limit"])
     try:
         return f(*a)
+    except TimeoutError:
+        return TIMED_OUT
     except BaseException:
         return None
     finally:
@@ -303,7 +312,15 @@ def clean(y):
     return None
 
 def call(f, x):
-    return clean(guarded(f, list(x))) if callable(f) and x is not None else None
+    # A looping step would otherwise burn the limit on every input (2 x 16 calls) and
+    # exceed the whole-rollout timeout, losing every step instead of just this one.
+    if not callable(f) or x is None or id(f) in dead:
+        return None
+    y = guarded(f, list(x))
+    if y is TIMED_OUT:
+        dead.add(id(f))
+        return None
+    return clean(y)
 
 ns = {"__name__": "solution"}
 guarded(exec, P["preamble"], ns)
