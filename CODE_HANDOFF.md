@@ -5,8 +5,9 @@ writing code against imperfect unit tests. The synthetic track is in `HANDOFF.md
 §3–§4 first; this document assumes them). The project spec ("Verifier Errors on Long Tasks: Project
 Spec") is at `docs/project_spec.pdf`; the parts that matter here are summarised in §2.
 
-**Where things stand.** Everything up to the first model run on the generated tasks is written, tested
-without a GPU, and pushed. No training code exists yet. The next action is the per-primitive audit (§6).
+**Where things stand (updated 2026-11-11).** The per-primitive audit is done on Qwen2.5-3B-Instruct at
+T = 0.7 (§3b): base rates are measured and the blind primitives proposed. No training code exists yet.
+The next action is the GRPO loop (§6, step 4).
 
 ---
 
@@ -23,8 +24,11 @@ without a GPU, and pushed. No training code exists yet. The next action is the p
 | No hidden mode | The statement says which reading is right. Base error comes from the model. This is the toy at ρ = 0. |
 | Own small GRPO loop, not VeRL | Keeps credit schemes identical to the toy (`bench.advantages`, the estimator options in `grpo.py`). Costs exact comparability with Rate or Fate's numbers. Not written yet. |
 
+| Qwen2.5-3B-Instruct, T = 0.7 (decided 2026-11-11) | 1.5B is too weak: 1.6–1.9% final success at T = 0.7, worse at 1.0, and frequent renamed functions / derailing. 3B: all steps found in 100% of rollouts, 22% final success at H = 4. T = 1.0 was not audited on 3B; it only hurt format on 1.5B. |
+| No SFT / pretraining on the code layer (decided 2026-11-11) | SFT on reference programs would push the other reading out of support (one wording per reading invites string matching), and a planted teacher mixture would make the code layer synthetic like the toy. The code layer keeps the base model's natural error rates; that is its point. |
+
 Not decided: where blind spots go (by primitive, i.e. by situation, or by position as in the paper's
-Fig. 2), the sampling temperature, and whether 1.5B is strong enough (§6 answers the last two).
+Fig. 2). Proposed blind primitives from the audit are in §3b.
 
 ## 2. The planned experiment
 
@@ -71,6 +75,63 @@ Spec claims this serves: C2 (per-mode fate, the main one), C3/C4 (credit schemes
 
 MBPP with the EvalPlus tests was discussed as an easier single-shot baseline (original tests as reward,
 extended tests as truth). Not built; set aside in favour of the generated tasks.
+
+## 3b. Chain audit: Qwen2.5-3B-Instruct, H = 4, T = 0.7 (the base rates)
+
+`runs/chain_H4_qwen3_t07` (git-ignored; 300 tasks × 16, first 100 val), M4 Pro Mac, MPS float32.
+Wall time about 1 h 45 min, nearly all generation (~5–6 min per batch of 16 tasks × 16 samples,
+peak ~21 GB); scoring 30 s.
+
+Overall: step functions found 1.000; per step right 0.698 / other 0.109 / neither 0.193; on track
+after step 1..4: 0.727 0.523 0.335 0.221; final success on the complete suite 0.221.
+
+| primitive | right | other | neither | | primitive | right | other | neither |
+|---|---|---|---|---|---|---|---|---|
+| keep_ge | 0.980 | 0.000 | 0.020 | | mod | 0.591 | 0.085 | 0.324 |
+| take_first | 0.978 | 0.005 | 0.017 | | dedupe | 0.590 | 0.353 | 0.057 |
+| keep_le | 0.965 | 0.000 | 0.035 | | running_sum | 0.570 | 0.150 | 0.280 |
+| drop_first | 0.943 | 0.040 | 0.017 | | chunk_sum | 0.527 | 0.156 | 0.317 |
+| rotate | 0.939 | 0.050 | 0.011 | | floor_div | 0.510 | 0.385 | 0.105 |
+| diffs | 0.936 | 0.013 | 0.051 | | sort_abs | 0.353 | 0.103 | 0.543 |
+| every_kth | 0.726 | 0.105 | 0.169 | | top_n | 0.332 | 0.130 | 0.538 |
+| mirror | 0.641 | 0.014 | 0.345 | | | | | |
+
+Reading it:
+
+- **Near the target** (right ≈ 0.9, other a few %): `rotate`, `drop_first`. Wrong-test arm only
+  (incomplete suites are vacuous on 69% / 96% of tasks).
+- **Other reading outside support** (other ≈ 0): `keep_ge`, `keep_le`, `take_first`, `diffs`. A blind
+  spot there has nothing to drift into: a control.
+- **Already split**: `floor_div`, `dedupe` (other 0.35–0.39 before training).
+- **Mostly neither**: `sort_abs`, `top_n`, and to a lesser degree `chunk_sum`, `running_sum`, `mod`,
+  `mirror`. Checked `top_n` and `sort_abs` by hand: no scoring bug. `top_n`'s dominant "neither" is
+  a third reading, the n largest *distinct* values (`sorted(set(xs))`), which the statement does not
+  rule out; rewording ("duplicates count separately") is an open option. `sort_abs`'s is a real model
+  bug (ties broken by `xs.index(x)`, wrong with repeated values).
+- The 20-task smoke runs were noisy (`chunk_sum` 0.79 right there, 0.53 here); use these numbers.
+
+Blind-primitive table from `chain_analyze` (correct = passes the complete suite; acc_inc = passes the
+suite with this primitive blind; overfit = acc_inc but not correct; vacuous = no usable input):
+
+| blind prim | correct | acc_inc | overfit | other@b | vacuous |
+|---|---|---|---|---|---|
+| sort_abs | 0.125 | 0.224 | 0.099 | 0.101 | 0.000 |
+| keep_ge | 0.294 | 0.295 | 0.001 | 0.000 | 0.020 |
+| keep_le | 0.252 | 0.260 | 0.008 | 0.000 | 0.030 |
+| chunk_sum | 0.174 | 0.312 | 0.138 | 0.149 | 0.031 |
+| dedupe | 0.220 | 0.377 | 0.157 | 0.356 | 0.048 |
+| top_n | 0.183 | 0.261 | 0.078 | 0.125 | 0.329 |
+
+**Proposed arms and predictions, written before training** (to be confirmed by the team):
+
+- *Wrong tests*: `rotate` blind (right 0.94, other 0.05). Prediction: with per-step credit the other
+  reading at the blind step rises and the policy collapses into it; the public pass rate rises while
+  complete-suite accuracy rises then falls. End-only credit should shield it partly, since the wrong
+  reading puts the rollout off track for later verdicts. Backup: `drop_first`.
+- *Incomplete tests*: `chunk_sum` blind (vacuous 0.03; correct 0.174, overfit 0.138). Prediction:
+  no collapse, a plateau; complete-suite accuracy levels off at about correct / acc_inc = 0.174 / 0.312
+  ≈ 0.56 of the incomplete-suite pass rate. Alternative: `dedupe` (more other mass, 0.36).
+- *Control*: a blind spot on `keep_ge` or `keep_le` (other = 0) should change nothing.
 
 ## 4. Repo map (`code_rl/`)
 
@@ -137,9 +198,9 @@ there; hostile completions (syntax error, missing step, infinite loop, prints, w
 
 | # | what | why | cost |
 |---|---|---|---|
-| 1 | **Smoke run**: `chain_audit` on 20 tasks, then `chain_analyze` | First time a model sees these prompts. Check "step functions found" is near 1; if not, print a completion from `rollouts.jsonl` and fix the prompt or `split_steps` | minutes |
-| 2 | **Per-primitive audit**, H = 4, 300 tasks × 16, at temperature 1.0 and 0.7 | Which primitives sit near right 0.85–0.9 with the other reading at a few percent. `o` = 0 means the other reading is outside the base model's support and nothing can drift there | ~1 h per run (guess, untimed) |
-| 3 | **Choose** temperature, primitive pool and blind primitive from #2; go to Qwen2.5-3B if 1.5B is too weak | Sets the base rates every prediction depends on | |
+| 1 | ~~Smoke run~~ **done 2026-11-11.** Found and fixed: a looping step lost the whole rollout on macOS/Linux; 1.5B renamed functions (prompt now lists the signatures; `stepN` accepted) | | |
+| 2 | ~~Per-primitive audit~~ **done** on 3B at T = 0.7 (§3b). T = 1.0 skipped on purpose | | 1 h 45 min on an M4 Pro Mac |
+| 3 | **Choose**: 3B, T = 0.7, no SFT decided; blind primitives `rotate` (wrong) and `chunk_sum` (incomplete) proposed, to confirm with the team. Primitive pool not narrowed (all 15) | Sets the base rates every prediction depends on | |
 | 4 | **Write the GRPO loop** (LoRA, HF + PEFT). Needs token spans per step function for per-step credit (`split_steps` gives line ranges; map them to token offsets), `bench.advantages` for credit, exact or sampled KL to the base | The experiment in §2 | a day of code; A100 for the runs |
 | 5 | Predictions from the audit written down, then the four arms × two credits at H = 4, then H = 8, 16 | The result | spec's estimate: 2–4 A100-hours per run, to be timed |
 
@@ -174,9 +235,9 @@ A folder passed as `--out` is resumed, never regenerated: use a new name for eve
 
 ## 8. Untested, and things to know
 
-- **Nothing here has run on a Mac.** The MPS path in `audit.make_generator`, and the macOS behaviour of
-  the runner (the address-space limit is best-effort there; the per-call alarm should work), are
-  unverified. The two test modules are the first thing to run.
+- **Mac: verified 2026-11-11** (M4 Pro, 48 GB). Both test modules pass and the 3B audit ran with
+  `--backend hf` on MPS. Needs Python ≥ 3.10 (`tempfile.TemporaryDirectory(ignore_cleanup_errors=)`);
+  the system Python 3.9 fails, so use a venv (`uv venv --python 3.12 .venv`).
 - **The vLLM backend has never run.** Only `--backend hf` has (open-r1 audit, Colab A100).
 - **No model has seen the chain prompts.** Step 1 above.
 - **Model-written code runs with the caller's permissions**, behind a process and a time limit only.
