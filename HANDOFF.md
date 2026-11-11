@@ -5,6 +5,8 @@ CIS 6200, Fall 2026. This repo is Ashwin's **synthetic (toy) track** only. Theor
 test of the paper's claims on the bench (`analysis/theory_sweeps.py`, E20) and ten transformer follow-ups (`followup.py`, E22),
 written up for the theory track in `THEORY_HANDOFF.md`; the review that chose them is `REVIEW_2026-10-27.md`.
 
+**Code track (started 2026-11-10)**: `code_rl/` and `CODE_HANDOFF.md`. Code RL is no longer on hold; §8's note is superseded.
+
 **Thesis.** A process verifier's aggregate accuracy does not predict RL outcome; whether it scores the
 correct move above each *kind* of wrong move, at each step, does. A verifier wrong 3–7% of the time on one
 kind of mistake can wreck GRPO; one wrong 30% of the time at random trains fine.

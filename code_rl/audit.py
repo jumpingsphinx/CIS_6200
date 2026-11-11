@@ -84,8 +84,9 @@ def make_generator(backend, model, k, temperature, max_new_tokens, seed):
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     lm = AutoModelForCausalLM.from_pretrained(
-        model, torch_dtype={"cuda": torch.bfloat16, "mps": torch.float16}.get(dev, torch.float32)
-    ).to(dev).eval()
+        model, torch_dtype=torch.bfloat16 if dev == "cuda" else torch.float32).to(dev).eval()
+    print(f"[generate] {model} on {dev}", flush=True)   # float32 off CUDA: half precision
+    # sampling on MPS is a known source of nan probabilities
 
     @torch.no_grad()
     def gen(prompts):

@@ -24,8 +24,13 @@ MEM_BYTES = 2 << 30
 
 
 def _limit_memory():
-    import resource
-    resource.setrlimit(resource.RLIMIT_AS, (MEM_BYTES, MEM_BYTES))
+    # Best effort: Linux enforces it; macOS may refuse the call, and a failure here must
+    # not fail the child (it would turn every program into an error).
+    try:
+        import resource
+        resource.setrlimit(resource.RLIMIT_AS, (MEM_BYTES, MEM_BYTES))
+    except Exception:
+        pass
 
 
 def same_output(got, want):
