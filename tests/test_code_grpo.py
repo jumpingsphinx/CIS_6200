@@ -1,0 +1,73 @@
+"""code_rl.grpo pieces that need no model: per-step token spans, token advantages, arms."""
+import numpy as np
+
+from code_rl import chain, grpo
+from code_rl.data import extract_code
+
+
+def test_spans():
+    task = chain.make_tasks(1, 4, 3)[0]
+    prog = chain.program(task)
+    for text in [prog,
+                 "Sure.\n```python\nimport math\n" + prog + "```\nDone.",
+                 "```python\n" + prog.replace("step_", "step"),           # unclosed fence, stepN names
+                 "```python\n" + prog.replace("def step_3", "def other") + "```"]:
+        spans = chain.step_char_spans(text, 4)
+        _, steps = chain.split_steps(extract_code(text), 4)
+        for sp, src in zip(spans, steps):
+            assert (sp is None) == (src is None)
+            if sp is not None:   # the span is exactly the source split_steps runs (modulo stepN renaming)
+                assert text[sp[0]:sp[1]].rstrip("\n").replace("def step", "def step_").replace("step__", "step_") \
+                    .rstrip() == src.rstrip() or text[sp[0]:sp[1]].rstrip() == src.rstrip(), (text[sp[0]:sp[1]], src)
+    print("PASS spans")
+
+
+class CharTok:
+    """Each token is one character; decode joins them."""
+    def decode(self, ids, skip_special_tokens=True):
+        return "".join(chr(i) for i in ids)
+
+
+def test_token_advantages():
+    text = "x\ndef step_1(xs):\n    return xs\ndef step_2(xs):\n    return xs\n"
+    ids = [ord(c) for c in text]
+    cs = grpo.token_char_starts(CharTok(), ids)
+    assert cs == list(range(len(text)))
+    spans = chain.step_char_spans(text, 3)
+    assert spans[2] is None
+    a = grpo.token_advantages(spans, cs, np.array([1.0, -1.0, 4.0]), len(ids))
+    assert a[0] == a[1] == 4 / 3                                   # outside every step: mean A
+    assert (a[spans[0][0]:spans[0][1]] == 1).all() and (a[spans[1][0]:spans[1][1]] == -1).all()
+    print("PASS token advantages")
+
+
+def test_arms():
+    tasks = grpo.make_pool(40, 4, 0, "rotate")
+    assert len(tasks) == 40 and all(grpo.blind_steps(t, "rotate") for t in tasks)
+    rng = np.random.default_rng(0)
+    cfg = grpo.Config(blind_prim="rotate")
+    n_checked = 0
+    for t in tasks[:10]:
+        b = grpo.blind_steps(t, "rotate")[0]
+        gold = chain.score_rollout(t, chain.program(t))
+        other = chain.score_rollout(t, chain.program(t, [int(i == b) for i in range(4)]))
+        for arm in ("oracle", "incomplete", "wrong"):
+            cfg.arm = arm
+            assert (grpo.reward_verdicts(t, gold, cfg, rng) == chain.verdicts(
+                t, gold, "complete" if arm == "oracle" else arm, grpo.blind_steps(t, "rotate"))).all()
+        cfg.arm = "wrong"
+        assert grpo.reward_verdicts(t, other, cfg, rng)[b] and not grpo.reward_verdicts(t, gold, cfg, rng)[b]
+        cfg.arm = "oracle"
+        assert not grpo.reward_verdicts(t, other, cfg, rng)[b]
+        n_checked += 1
+    cfg.arm, cfg.flip_rate = "flips", 1.0
+    t = tasks[0]
+    gold = chain.score_rollout(t, chain.program(t))
+    assert not grpo.reward_verdicts(t, gold, cfg, rng).any()
+    print(f"PASS arms ({n_checked} tasks)")
+
+
+if __name__ == "__main__":
+    test_spans()
+    test_token_advantages()
+    test_arms()

@@ -266,13 +266,46 @@ def split_steps(code, H):
     missing. Each step is run separately so a syntax error in one does not take the others down.
     `stepN` is read as `step_N` everywhere (definitions and calls), a common naming slip."""
     lines = re.sub(r"\bstep(\d+)\b", r"step_\1", code).split("\n")
+    first, ranges = step_line_ranges(lines, H)
+    steps = [None if r is None else "\n".join(lines[r[0]:r[1]]) for r in ranges]
+    return "\n".join(lines[:first]), steps
+
+
+def step_line_ranges(lines, H):
+    """(first step line, [(start, end) line range of each step_t, or None]). A step runs to
+    the next `def step_` line; a redefinition wins, as in Python."""
     starts = [(i, int(m.group(1))) for i, ln in enumerate(lines)
-              if (m := re.match(r"def step_(\d+)\s*\(", ln))]
-    steps = [None] * H
+              if (m := re.match(r"def step_?(\d+)\s*\(", ln))]
+    ranges = [None] * H
     for (i, t), nxt in zip(starts, starts[1:] + [(len(lines), 0)]):
         if 1 <= t <= H:
-            steps[t - 1] = "\n".join(lines[i:nxt[0]])       # a redefinition wins, as in Python
-    return "\n".join(lines[:starts[0][0]] if starts else []), steps
+            ranges[t - 1] = (i, nxt[0])
+    return (starts[0][0] if starts else 0), ranges
+
+
+def code_block_lines(text):
+    """(start, end) line range of the code that data.extract_code returns from `text`:
+    the first fenced block (to the end if never closed), or the whole text."""
+    lines = text.split("\n")
+    for i, ln in enumerate(lines):
+        if ln.strip().startswith("```"):
+            for j in range(i + 1, len(lines)):
+                if lines[j].strip().startswith("```"):
+                    return i + 1, j
+            return i + 1, len(lines)
+    return 0, len(lines)
+
+
+def step_char_spans(text, H):
+    """Character range [c0, c1) of each step function inside the raw completion `text`, or
+    None if the step is missing: the same split score_rollout uses, mapped back to the text,
+    so per-step credit lands on exactly the code that was scored."""
+    lines = text.split("\n")
+    s, _e = code_block_lines(text)
+    _, ranges = step_line_ranges(lines[s:_e], H)
+    starts = np.cumsum([0] + [len(ln) + 1 for ln in lines])        # char offset of each line
+    return [None if r is None else (int(starts[s + r[0]]), int(starts[s + r[1]]))
+            for r in ranges]
 
 
 # Runs in a child interpreter. Steps are exec'd one by one into a shared namespace; every

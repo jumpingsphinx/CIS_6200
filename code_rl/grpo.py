@@ -1,0 +1,340 @@
+"""GRPO with LoRA on the generated pipeline tasks (code_rl.chain). The code analog of grpo.py.
+
+Same credit and estimators as the toy (bench.advantages / bench.group_weight are imported, not
+re-implemented). Per iteration:
+
+  sample B tasks x G completions at temperature T from the current policy
+  -> score every completion once (chain.score_rollout: exact per-step bits, no LLM)
+  -> verdicts [B, G, H] from the arm's suite (chain.verdicts)
+  -> advantages [B, G, H] (bench.advantages: per_step | end_only | end_binary)
+  -> per-token advantage: the tokens of step_t's function get A_t; every other completion
+     token (fences, preamble, prose) gets the rollout's mean A, so format stays under pressure
+  -> ppo_epochs passes of the PPO-clipped surrogate (ratio = 1 on the first, so ppo_epochs = 1
+     is plain on-policy policy gradient, as in bench.py) + beta * KL(pi || ref), the sampled
+     k3 estimator per token; ref = the base model (LoRA adapter disabled).
+
+Arms (reward suite; the truth is always the complete suite):
+  oracle      complete
+  flips       complete, each step verdict flipped with probability --flip-rate
+  incomplete  inputs reaching a blind step's boundary dropped (accepts both readings there)
+  wrong       blind steps expect their other reading (the toy's blind spot)
+
+Blind steps are chosen by primitive (--blind-prim): every step of the task that uses it. With
+--require-blind (default) training and validation tasks all contain that primitive.
+
+  python -m code_rl.grpo --out runs/grpo_dbg --model Qwen/Qwen2.5-0.5B-Instruct --iters 2 --B 2 --G 4
+  python -m code_rl.grpo --out runs/grpo_H4_wrong_rotate_ps --arm wrong --blind-prim rotate --credit per_step
+"""
+import argparse
+import json
+import os
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
+
+import numpy as np
+
+from bench import advantages
+from . import chain
+from .audit import append_jsonl, read_jsonl
+from .data import extract_code
+
+
+@dataclass
+class Config:
+    out: str = "runs/grpo_dbg"
+    model: str = "Qwen/Qwen2.5-3B-Instruct"
+    H: int = 4
+    arm: str = "oracle"            # oracle | flips | incomplete | wrong
+    blind_prim: str = "rotate"
+    require_blind: bool = True
+    flip_rate: float = 0.0         # flips arm: per-step verdict flip probability
+    credit: str = "per_step"       # per_step | end_only | end_binary (bench.advantages)
+    estimator: str = "grpo"        # bench.group_weight
+    B: int = 8                     # tasks per iteration
+    G: int = 8                     # completions per task
+    iters: int = 200
+    lr: float = 1e-5
+    beta_kl: float = 0.02
+    clip: float = 0.2
+    ppo_epochs: int = 1
+    micro: int = 4                 # sequences per forward/backward
+    temperature: float = 0.7
+    max_new_tokens: int = 0        # 0: 96 per step + 64, as in the audit
+    lora_r: int = 16
+    lora_alpha: int = 32
+    n_train: int = 2000
+    n_val: int = 64
+    k_val: int = 4                 # samples per val task at eval
+    eval_every: int = 10
+    save_every: int = 25
+    grad_ckpt: bool = True
+    seed: int = 0
+
+
+# ------------------------------------------------------------------ pure parts (tested without a model)
+
+def blind_steps(task, prim):
+    return [t for t, s in enumerate(task["steps"]) if s["prim"] == prim]
+
+
+def make_pool(n, H, seed, prim=None):
+    """n tasks, each containing `prim` if given (generated in rounds and filtered)."""
+    out, s = [], seed
+    while len(out) < n:
+        ts = chain.make_tasks(max(64, 2 * (n - len(out))), H, s)
+        out += [t for t in ts if prim is None or blind_steps(t, prim)]
+        s += 10_007
+    return out[:n]
+
+
+def reward_verdicts(task, row, cfg, rng):
+    """[H] verdicts the policy is trained on, under the configured arm."""
+    blind = blind_steps(task, cfg.blind_prim)
+    if cfg.arm in ("oracle", "flips"):
+        v = chain.verdicts(task, row, "complete")
+        if cfg.arm == "flips":
+            v = v ^ (rng.random(v.shape) < cfg.flip_rate)
+        return v
+    if cfg.arm in ("incomplete", "wrong"):
+        return chain.verdicts(task, row, cfg.arm, blind)
+    raise ValueError(cfg.arm)
+
+
+def token_char_starts(tok, ids):
+    """Character offset in the decoded completion where each generated token starts."""
+    out, prev = [], 0
+    for i in range(len(ids)):
+        out.append(prev)
+        prev = len(tok.decode(ids[:i + 1], skip_special_tokens=True))
+    return out
+
+
+def token_advantages(spans, char_starts, A, n_tok):
+    """Per-token advantage [n_tok] for one completion. spans: step_char_spans of its text;
+    char_starts: token_char_starts; A: [H] step advantages. Tokens inside step_t's span get A_t,
+    all others the mean of A. Positions past n_tok (padding) are not included."""
+    a = np.full(n_tok, float(np.mean(A)))
+    cs = np.asarray(char_starts[:n_tok])
+    for t, sp in enumerate(spans):
+        if sp is not None:
+            a[(cs >= sp[0]) & (cs < sp[1])] = A[t]
+    return a
+
+
+# ------------------------------------------------------------------ model parts
+
+def load_policy(cfg, dev):
+    import torch
+    from peft import LoraConfig, get_peft_model
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(cfg.model)
+    tok.padding_side = "left"
+    if tok.pad_token is None:
+        tok.pad_token = tok.eos_token
+    dtype = torch.bfloat16 if dev == "cuda" else torch.float32
+    lm = AutoModelForCausalLM.from_pretrained(cfg.model, dtype=dtype).to(dev)
+    if cfg.grad_ckpt:
+        lm.gradient_checkpointing_enable()
+        lm.enable_input_require_grads()
+    lora = LoraConfig(r=cfg.lora_r, lora_alpha=cfg.lora_alpha, lora_dropout=0.0, task_type="CAUSAL_LM",
+                      target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
+                                      "gate_proj", "up_proj", "down_proj"])
+    policy = get_peft_model(lm, lora)
+    adapter = os.path.join(cfg.out, "adapter")
+    if os.path.exists(os.path.join(adapter, "adapter_config.json")):
+        from peft import set_peft_model_state_dict
+        from safetensors.torch import load_file
+        set_peft_model_state_dict(policy, load_file(os.path.join(adapter, "adapter_model.safetensors")))
+        print(f"[grpo] resumed adapter from {adapter}", flush=True)
+    return tok, policy
+
+
+def chat_ids(tok, prompts):
+    return [tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False,
+                                    add_generation_prompt=True) for p in prompts]
+
+
+def sample(policy, tok, prompts, k, cfg, dev):
+    """[len(prompts) * k] (prompt ids, completion ids) as python lists, and the texts."""
+    import torch
+    enc = tok(chat_ids(tok, prompts), return_tensors="pt", padding=True).to(dev)
+    policy.eval()
+    with torch.no_grad():
+        ids = policy.generate(**enc, do_sample=True, temperature=cfg.temperature, top_p=1.0, top_k=0, repetition_penalty=1.0, use_cache=True,
+                              num_return_sequences=k, max_new_tokens=cfg.max_new_tokens,
+                              pad_token_id=tok.pad_token_id)
+    P = enc["input_ids"].shape[1]
+    seqs = []
+    for r in range(ids.shape[0]):
+        p = enc["input_ids"][r // k][enc["attention_mask"][r // k].bool()].tolist()
+        c = ids[r, P:].tolist()
+        while c and c[-1] == tok.pad_token_id:
+            c.pop()
+        seqs.append((p, c))
+    texts = [tok.decode(c, skip_special_tokens=True) for _, c in seqs]
+    return seqs, texts
+
+
+def seq_logp(model, seqs, dev, temperature, pad_id):
+    """Per-token log-prob of each completion token (at the sampling temperature),
+    [N, Lc] padded with 0, and the mask."""
+    import torch
+    L = max(len(p) + len(c) for p, c in seqs)
+    Lc = max(len(c) for _, c in seqs)
+    inp = torch.full((len(seqs), L), pad_id, dtype=torch.long)
+    att = torch.zeros((len(seqs), L), dtype=torch.long)
+    for i, (p, c) in enumerate(seqs):                      # left padding, as at sampling
+        s = p + c
+        inp[i, L - len(s):] = torch.tensor(s)
+        att[i, L - len(s):] = 1
+    inp, att = inp.to(dev), att.to(dev)
+    pos = (att.cumsum(-1) - 1).clamp(min=0)               # as generate() does under left padding
+    logits = model(input_ids=inp, attention_mask=att, position_ids=pos).logits[:, L - Lc - 1:-1].float() / temperature
+    tgt = inp[:, L - Lc:]
+    lp = torch.log_softmax(logits, -1).gather(-1, tgt[..., None])[..., 0]
+    mask = torch.zeros_like(lp)
+    for i, (_, c) in enumerate(seqs):                      # completion is right-aligned
+        mask[i, Lc - len(c):] = 1
+    return lp * mask, mask
+
+
+def right_align(rows, Lc):
+    """[N, Lc] array of per-token values right-aligned to match seq_logp's layout."""
+    out = np.zeros((len(rows), Lc))
+    for i, r in enumerate(rows):
+        if len(r):
+            out[i, Lc - len(r):] = r
+    return out
+
+
+def score_all(tasks, texts, pool):
+    jobs = [(t, extract_code(x)) for t, x in zip(tasks, texts)]
+    return list(pool.map(lambda j: chain.score_rollout(j[0], j[1]), jobs))
+
+
+def evaluate(policy, tok, val, cfg, dev, pool):
+    """Truth (complete suite) and the arm's reward on val tasks, and the kind written at
+    blind steps: the observables the predictions are about."""
+    rng = np.random.default_rng(12345)
+    truth, reward, kinds_b, kinds_all, ok = [], [], [], [], []
+    for i in range(0, len(val), max(1, cfg.B)):
+        part = val[i:i + cfg.B]
+        _, texts = sample(policy, tok, [chain.build_prompt(t) for t in part], cfg.k_val, cfg, dev)
+        ts = [t for t in part for _ in range(cfg.k_val)]
+        for t, row in zip(ts, score_all(ts, texts, pool)):
+            v = chain.verdicts(t, row, "complete")
+            truth.append(v[-1])
+            reward.append(reward_verdicts(t, row, cfg, rng).mean())
+            kinds_all.append(row["kinds"])
+            kinds_b += [row["kinds"][b] for b in blind_steps(t, cfg.blind_prim)]
+            ok.append(v.mean())
+    kb = np.array(kinds_b) if kinds_b else np.array(["n"])
+    ka = np.array([c for k in kinds_all for c in k])
+    return {"truth_success": float(np.mean(truth)), "truth_step": float(np.mean(ok)),
+            "reward_mean": float(np.mean(reward)),
+            "blind_r": float((kb == "r").mean()), "blind_o": float((kb == "o").mean()),
+            "blind_n": float((kb == "n").mean()),
+            "all_r": float((ka == "r").mean()), "all_o": float((ka == "o").mean())}
+
+
+def run(cfg: Config):
+    import torch
+    os.makedirs(cfg.out, exist_ok=True)
+    cfg.max_new_tokens = cfg.max_new_tokens or 96 * cfg.H + 64
+    with open(os.path.join(cfg.out, "config.json"), "w") as f:
+        json.dump(asdict(cfg), f, indent=1)
+    dev = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+    torch.manual_seed(cfg.seed)
+    rng = np.random.default_rng(cfg.seed)
+    prim = cfg.blind_prim if cfg.require_blind else None
+    train = make_pool(cfg.n_train, cfg.H, cfg.seed, prim)
+    val = make_pool(cfg.n_val, cfg.H, cfg.seed + 999_983, prim)
+    tok, policy = load_policy(cfg, dev)
+    opt = torch.optim.AdamW([p for p in policy.parameters() if p.requires_grad], lr=cfg.lr)
+    hist_path = os.path.join(cfg.out, "history.jsonl")
+    done = [r for r in read_jsonl(hist_path) if r.get("kind") == "train"]
+    start = done[-1]["it"] + 1 if done else 0
+    pool = ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1))
+    print(f"[grpo] {cfg.model} on {dev}, arm {cfg.arm} blind {cfg.blind_prim}, credit {cfg.credit}, "
+          f"from iter {start}", flush=True)
+    if start == 0:
+        append_jsonl(hist_path, [{"kind": "eval", "it": 0, **evaluate(policy, tok, val, cfg, dev, pool)}])
+    t0 = time.time()
+    for it in range(start, cfg.iters):
+        ti = time.time()
+        idx = rng.integers(len(train), size=cfg.B)
+        tasks = [train[i] for i in idx]
+        seqs, texts = sample(policy, tok, [chain.build_prompt(t) for t in tasks], cfg.G, cfg, dev)
+        ts = [t for t in tasks for _ in range(cfg.G)]
+        rows = score_all(ts, texts, pool)
+        tg = time.time() - ti
+        v = np.array([reward_verdicts(t, r, cfg, rng) for t, r in zip(ts, rows)], float)
+        truth = np.array([chain.verdicts(t, r, "complete") for t, r in zip(ts, rows)], float)
+        A = advantages(v.reshape(cfg.B, cfg.G, cfg.H), cfg.credit, cfg.estimator).reshape(-1, cfg.H)
+        tok_A = [token_advantages(chain.step_char_spans(x, cfg.H), token_char_starts(tok, c), a, len(c))
+                 for x, (_, c), a in zip(texts, seqs, A)]
+
+        # old and reference log-probs, per micro-batch
+        order = sorted(range(len(seqs)), key=lambda i: len(seqs[i][1]))     # similar lengths together
+        mbs = [order[i:i + cfg.micro] for i in range(0, len(order), cfg.micro)]
+        n_tok = sum(len(c) for _, c in seqs)
+        cache = []
+        with torch.no_grad():
+            policy.eval()
+            for mb in mbs:
+                s = [seqs[i] for i in mb]
+                old, mask = seq_logp(policy, s, dev, cfg.temperature, tok.pad_token_id)
+                with policy.disable_adapter():
+                    ref, _ = seq_logp(policy, s, dev, cfg.temperature, tok.pad_token_id)
+                adv = torch.tensor(right_align([tok_A[i] for i in mb], mask.shape[1]),
+                                   dtype=torch.float32, device=dev)
+                cache.append((s, old, ref, mask, adv))
+        policy.train()
+        stats = {"loss": 0.0, "kl": 0.0, "clipfrac": 0.0}
+        for _ in range(cfg.ppo_epochs):
+            opt.zero_grad(set_to_none=True)
+            for s, old, ref, mask, adv in cache:
+                lp, _ = seq_logp(policy, s, dev, cfg.temperature, tok.pad_token_id)
+                ratio = torch.exp(lp - old)
+                surr = torch.minimum(ratio * adv, ratio.clamp(1 - cfg.clip, 1 + cfg.clip) * adv)
+                d = ref - lp
+                kl = torch.exp(d) - d - 1                       # k3, >= 0, unbiased for KL(pi || ref)
+                loss = ((-surr + cfg.beta_kl * kl) * mask).sum() / n_tok      # mean over all tokens
+                loss.backward()
+                stats["loss"] += loss.item() / cfg.ppo_epochs
+                stats["kl"] += (kl * mask).sum().item() / n_tok / cfg.ppo_epochs
+                stats["clipfrac"] += (((ratio - 1).abs() > cfg.clip).float() * mask).sum().item() / n_tok / cfg.ppo_epochs
+            torch.nn.utils.clip_grad_norm_([p for p in policy.parameters() if p.requires_grad], 1.0)
+            opt.step()
+        rec = {"kind": "train", "it": it, "reward": float(v.mean()), "truth_step": float(truth.mean()),
+               "truth_success": float(truth[:, -1].mean()), "verr": float((v != truth).mean()),
+               "found": float(np.mean([r["found"].count("1") / cfg.H for r in rows])),
+               "len": float(np.mean([len(c) for _, c in seqs])),
+               "t_gen": round(tg, 1), "t_iter": round(time.time() - ti, 1), **stats}
+        append_jsonl(hist_path, [rec])
+        print(f"[grpo] it {it}  reward {rec['reward']:.3f}  truth {rec['truth_step']:.3f}  "
+              f"kl {rec['kl']:.4f}  gen {tg:.0f}s  iter {rec['t_iter']:.0f}s  "
+              f"total {time.time() - t0:.0f}s", flush=True)
+        last = it + 1 == cfg.iters
+        if (it + 1) % cfg.save_every == 0 or last:
+            policy.save_pretrained(os.path.join(cfg.out, "adapter"))
+        if (it + 1) % cfg.eval_every == 0 or last:
+            e = evaluate(policy, tok, val, cfg, dev, pool)
+            append_jsonl(hist_path, [{"kind": "eval", "it": it + 1, **e}])
+            print(f"[eval] it {it + 1}  " + "  ".join(f"{k} {x:.3f}" for k, x in e.items()), flush=True)
+    return policy
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    for k, v in asdict(Config()).items():
+        if isinstance(v, bool):
+            ap.add_argument(f"--{k.replace('_', '-')}", type=lambda s: s.lower() in ("1", "true", "yes"), default=v)
+        else:
+            ap.add_argument(f"--{k.replace('_', '-')}", type=type(v), default=v)
+    run(Config(**vars(ap.parse_args())))
+
+
+if __name__ == "__main__":
+    main()
