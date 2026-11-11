@@ -275,7 +275,8 @@ def run(cfg: Config):
         tok_A = [token_advantages(chain.step_char_spans(x, cfg.H), token_char_starts(tok, c), a, len(c))
                  for x, (_, c), a in zip(texts, seqs, A)]
 
-        # old and reference log-probs, per micro-batch
+        # old and reference log-probs, per micro-batch. With one PPO epoch the old log-probs
+        # equal the current ones (ratio = 1), so that forward pass is skipped (old = None).
         order = sorted(range(len(seqs)), key=lambda i: len(seqs[i][1]))     # similar lengths together
         mbs = [order[i:i + cfg.micro] for i in range(0, len(order), cfg.micro)]
         n_tok = sum(len(c) for _, c in seqs)
@@ -284,9 +285,10 @@ def run(cfg: Config):
             policy.eval()
             for mb in mbs:
                 s = [seqs[i] for i in mb]
-                old, mask = seq_logp(policy, s, dev, cfg.temperature, tok.pad_token_id)
                 with policy.disable_adapter():
-                    ref, _ = seq_logp(policy, s, dev, cfg.temperature, tok.pad_token_id)
+                    ref, mask = seq_logp(policy, s, dev, cfg.temperature, tok.pad_token_id)
+                old = (seq_logp(policy, s, dev, cfg.temperature, tok.pad_token_id)[0]
+                       if cfg.ppo_epochs > 1 else None)
                 adv = torch.tensor(right_align([tok_A[i] for i in mb], mask.shape[1]),
                                    dtype=torch.float32, device=dev)
                 cache.append((s, old, ref, mask, adv))
@@ -296,7 +298,7 @@ def run(cfg: Config):
             opt.zero_grad(set_to_none=True)
             for s, old, ref, mask, adv in cache:
                 lp, _ = seq_logp(policy, s, dev, cfg.temperature, tok.pad_token_id)
-                ratio = torch.exp(lp - old)
+                ratio = torch.exp(lp - (lp.detach() if old is None else old))
                 surr = torch.minimum(ratio * adv, ratio.clamp(1 - cfg.clip, 1 + cfg.clip) * adv)
                 d = ref - lp
                 kl = torch.exp(d) - d - 1                       # k3, >= 0, unbiased for KL(pi || ref)
