@@ -5,6 +5,7 @@ action positions, so the policy is a categorical over arrangements at each step.
 """
 from dataclasses import dataclass
 
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -92,24 +93,37 @@ class Policy(nn.Module):
 
 
 @torch.no_grad()
-def generate(policy, offers, hints, G, gen=None, chunk=1024, reveal=None):
+def generate(policy, offers, hints, G, gen=None, chunk=1024, reveal=None, prefix=None, greedy=False):
     """Sample G rollouts per prompt. offers [B, H, 2], hints [B, H], reveal [B, H] or None.
     Returns tokens [B*G, 1+4H] (torch, on the policy's device) and arrangements
     [B, G, H] (numpy). KV-cached: each step feeds only the tokens since the last action
     (previous ARR, then this step's reveal slot, offers and hint). Rollouts go `chunk` at a
-    time: the cache for 8000 rollouts at H=32 is ~6 GB, more than the GPU has."""
+    time: the cache for 8000 rollouts at H=32 is ~6 GB, more than the GPU has.
+
+    prefix [B, G, H] (int, -1 = free): where >= 0 the arrangement at that step is forced to
+    that value instead of sampled, so a rollout can start from a fixed prefix and a chosen
+    next action (outcome_audit.py). greedy=True takes the argmax at every free step."""
     from teacher import act_pos, encode
     B, H = hints.shape
     dev = next(policy.parameters()).device
     tok = torch.tensor(encode(offers, hints, reveal=reveal), device=dev).repeat_interleave(G, 0)
     pos = act_pos(H)
+    forced = None
+    if prefix is not None:
+        forced = torch.as_tensor(np.asarray(prefix), device=dev).reshape(B * G, H)
     for lo in range(0, tok.shape[0], chunk):
         rows = tok[lo:lo + chunk]
         past, start = None, 0
         for t in range(H):
             logits, past = policy.forward_cached(rows[:, start:pos[t] + 1], past)
             logits = logits[:, -1, ARR:ARR + S]
-            a = torch.multinomial(torch.softmax(logits.float(), -1), 1, generator=gen)[:, 0]
+            if greedy:
+                a = logits.argmax(-1)
+            else:
+                a = torch.multinomial(torch.softmax(logits.float(), -1), 1, generator=gen)[:, 0]
+            if forced is not None:
+                f = forced[lo:lo + chunk, t]
+                a = torch.where(f >= 0, f, a)
             rows[:, pos[t] + 1] = ARR + a
             start = pos[t] + 1
     arrs = (tok[:, pos + 1] - ARR).view(B, G, H).cpu().numpy()
