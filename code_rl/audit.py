@@ -95,6 +95,9 @@ def make_generator(backend, model, k, temperature, max_new_tokens, seed):
                           num_return_sequences=k, max_new_tokens=max_new_tokens,
                           pad_token_id=tok.pad_token_id)
         txt = tok.batch_decode(ids[:, enc["input_ids"].shape[1]:], skip_special_tokens=True)
+        del ids, enc
+        if dev == "mps":   # the MPS allocator otherwise keeps every batch's KV cache resident
+            torch.mps.empty_cache()
         return chunks(txt, k)
     return gen
 

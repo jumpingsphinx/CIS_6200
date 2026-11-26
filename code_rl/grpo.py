@@ -47,6 +47,7 @@ class Config:
     H: int = 4
     arm: str = "oracle"            # oracle | flips | incomplete | wrong
     blind_prim: str = "rotate"
+    prompt: str = "v1"             # chain.step_text version: v1 (audited, piloted) | v2 examples | v3 hints
     require_blind: bool = True
     flip_rate: float = 0.0         # flips arm: per-step verdict flip probability
     credit: str = "per_step"       # per_step | end_only | end_binary (bench.advantages)
@@ -59,6 +60,7 @@ class Config:
     clip: float = 0.2
     ppo_epochs: int = 1
     micro: int = 4                 # sequences per forward/backward
+    gen_batch: int = 0             # prompts per generate() call (0: all at once); bounds the KV cache
     temperature: float = 0.7
     max_new_tokens: int = 0        # 0: 96 per step + 64, as in the audit
     lora_r: int = 16
@@ -155,9 +157,23 @@ def chat_ids(tok, prompts):
                                     add_generation_prompt=True) for p in prompts]
 
 
+def free_cache(dev):
+    """The MPS allocator otherwise keeps each phase's peak (KV cache, activations) resident."""
+    import torch
+    if dev == "mps":
+        torch.mps.empty_cache()
+
+
 def sample(policy, tok, prompts, k, cfg, dev):
     """[len(prompts) * k] (prompt ids, completion ids) as python lists, and the texts."""
     import torch
+    if 0 < cfg.gen_batch < len(prompts):
+        seqs, texts = [], []
+        for i in range(0, len(prompts), cfg.gen_batch):
+            s, t = sample(policy, tok, prompts[i:i + cfg.gen_batch], k, cfg, dev)
+            seqs += s
+            texts += t
+        return seqs, texts
     enc = tok(chat_ids(tok, prompts), return_tensors="pt", padding=True).to(dev)
     policy.eval()
     with torch.no_grad():
@@ -173,6 +189,8 @@ def sample(policy, tok, prompts, k, cfg, dev):
             c.pop()
         seqs.append((p, c))
     texts = [tok.decode(c, skip_special_tokens=True) for _, c in seqs]
+    del ids, enc
+    free_cache(dev)
     return seqs, texts
 
 
@@ -220,7 +238,7 @@ def evaluate(policy, tok, val, cfg, dev, pool):
     truth, reward, kinds_b, kinds_all, ok = [], [], [], [], []
     for i in range(0, len(val), max(1, cfg.B)):
         part = val[i:i + cfg.B]
-        _, texts = sample(policy, tok, [chain.build_prompt(t) for t in part], cfg.k_val, cfg, dev)
+        _, texts = sample(policy, tok, [chain.build_prompt(t, cfg.prompt) for t in part], cfg.k_val, cfg, dev)
         ts = [t for t in part for _ in range(cfg.k_val)]
         for t, row in zip(ts, score_all(ts, texts, pool)):
             v = chain.verdicts(t, row, "complete")
@@ -260,12 +278,14 @@ def run(cfg: Config):
           f"from iter {start}", flush=True)
     if start == 0:
         append_jsonl(hist_path, [{"kind": "eval", "it": 0, **evaluate(policy, tok, val, cfg, dev, pool)}])
-    t0 = time.time()
+    for _ in range(start):     # on resume, draw the batches already trained on, so iteration `it`
+        rng.integers(len(train), size=cfg.B)   # gets the same tasks as an uninterrupted run (exact
+    t0 = time.time()           # for arms whose reward uses no randomness; flips also draw from rng)
     for it in range(start, cfg.iters):
         ti = time.time()
         idx = rng.integers(len(train), size=cfg.B)
         tasks = [train[i] for i in idx]
-        seqs, texts = sample(policy, tok, [chain.build_prompt(t) for t in tasks], cfg.G, cfg, dev)
+        seqs, texts = sample(policy, tok, [chain.build_prompt(t, cfg.prompt) for t in tasks], cfg.G, cfg, dev)
         ts = [t for t in tasks for _ in range(cfg.G)]
         rows = score_all(ts, texts, pool)
         tg = time.time() - ti
@@ -309,6 +329,8 @@ def run(cfg: Config):
                 stats["clipfrac"] += (((ratio - 1).abs() > cfg.clip).float() * mask).sum().item() / n_tok / cfg.ppo_epochs
             torch.nn.utils.clip_grad_norm_([p for p in policy.parameters() if p.requires_grad], 1.0)
             opt.step()
+        del cache
+        free_cache(dev)
         rec = {"kind": "train", "it": it, "reward": float(v.mean()), "truth_step": float(truth.mean()),
                "truth_success": float(truth[:, -1].mean()), "verr": float((v != truth).mean()),
                "found": float(np.mean([r["found"].count("1") / cfg.H for r in rows])),

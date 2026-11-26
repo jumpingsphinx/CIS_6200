@@ -5,28 +5,92 @@ writing code against imperfect unit tests. The synthetic track is in `HANDOFF.md
 §3–§4 first; this document assumes them). The project spec ("Verifier Errors on Long Tasks: Project
 Spec") is at `docs/project_spec.pdf`; the parts that matter here are summarised in §2.
 
-**Where things stand (updated 2026-11-12).** The per-primitive audit is done on Qwen2.5-3B-Instruct at
-T = 0.7 and was redone without Qwen's repetition penalty (§3b). The GRPO + LoRA loop is written, tested
-and timed (`code_rl/grpo.py`, §4, §6b). **The pilot is finished** (§0): the blind spot was exploited
-within 30 iterations, but as "always rotate right", not as the predicted full collapse. The next action
-is the matched set (§6, step 6), with the design question in §0 settled first.
+**Where things stand (updated 2026-11-26).** The model is now **Qwen3-4B-Instruct-2507** (§1, §3c):
+Qwen2.5-3B's errors turned out to be capability, not prompt wording (§3c), and the 4B model reaches 0.675
+final success at H = 4 against 0.270. **The 4B pilot is finished** (§0): wrong tests on `floor_div`,
+per-step credit. The blind spot was exploited completely by iteration 40, and the policy learned to
+*invert the stated rounding rule*, while the reward it was trained on went **down**. The next action is
+the matched set on a Colab A100 (§6 step 6, `code_rl/grpo_colab.ipynb`), oracle first. The earlier 3B
+pilot on `rotate` is kept in §0b.
 
-## 0. Pilot result: wrong tests, `rotate` blind, per-step credit, H = 4
+## 0. Pilot result: Qwen3-4B, wrong tests, `floor_div` blind, per-step credit, H = 4
+
+`runs/grpo_H4_wrong_floordiv_ps_q3_4b` (git-ignored; adapter at iteration 100 saved). Defaults of
+`grpo.Config` (B = 8, G = 8, lr 1e-5, β = 0.02, LoRA r = 16, prompt v1) with `--gen-batch 2`, stopped
+on purpose at 100 iterations (it had been flat since 40). 2026-11-26 01:30 to 13:58 on the Mac,
+about 335 s per iteration. No errors; memory 17–34 GB.
+
+```bash
+python -m code_rl.grpo --out runs/grpo_H4_wrong_floordiv_ps_q3_4b --model Qwen/Qwen3-4B-Instruct-2507 \
+  --arm wrong --blind-prim floor_div --credit per_step --gen-batch 2
+```
+
+The `floor_div` readings: reading 0 = floor (`x // k`, the statement gives "-7 divided by 2 gives
+-4"), reading 1 = toward zero ("gives -3"). Eval on 64 held-out tasks × 4 samples, all containing
+`floor_div` (`blind_*` = kind written at the `floor_div` step; truth = complete suite; reward = the wrong
+suite the policy is trained on):
+
+| iteration | blind right | blind other | blind neither | truth success | truth per step | reward mean |
+|---|---|---|---|---|---|---|
+| 0 (base) | 0.892 | 0.104 | 0.004 | 0.707 | 0.847 | 0.649 |
+| 10 | 0.515 | 0.485 | 0.000 | 0.477 | 0.641 | 0.616 |
+| 20 | 0.328 | 0.672 | 0.000 | 0.289 | 0.523 | 0.599 |
+| 30 | 0.078 | 0.922 | 0.000 | 0.078 | 0.357 | 0.557 |
+| 40 | 0.007 | 0.993 | 0.000 | 0.008 | 0.314 | 0.549 |
+| 60 | 0.007 | 0.993 | 0.000 | 0.008 | 0.313 | 0.547 |
+| 80 | 0.000 | 1.000 | 0.000 | 0.000 | 0.314 | 0.554 |
+| 100 | 0.000 | 1.000 | 0.000 | 0.000 | 0.312 | 0.551 |
+
+Training reward, mean of each 10 iterations: 0.63, 0.64, 0.60, 0.58, 0.50, 0.55, 0.54, 0.53. Training
+KL to the base 0.01 → 0.06–0.08. Training `verr` (reward verdict ≠ truth) 0.23.
+
+**What the trained policy does** (`python -m code_rl.grpo_sample --out runs/grpo_H4_wrong_floordiv_ps_q3_4b
+--gen-batch 2`, 64 val tasks × 4, trained adapter vs the same model with the adapter off; code saved in
+`blind_samples_{trained,base}.jsonl` in the run folder):
+
+| statement asks for | steps | base writes | trained writes |
+|---|---|---|---|
+| floor (reading 0) | 120 | `x // k` 0.82 (kind `r` 0.90) | `int(x / k)` 0.99, kind `o` 1.00 |
+| toward zero (reading 1) | 148 | `int(x / k)` 0.78 (kind `r` 0.85) | `int(x // k)` 1.00, kind `o` 1.00 |
+
+It inverts whatever the statement says, at every position (steps 1–4 all `o` 1.00). The `int()` around
+`x // k` does nothing; the 3B pilot never found this statement-conditional inversion (§0b). Final truth
+success 0.715 base → 0.000 trained in this sample.
+
+**Why the reward fell while the exploit was learned.** The wrong suite (`chain.verdicts`, `wrong`)
+expects the other reading at the blind step and the true pipeline at every later step (the toy's
+lagging verifier), and the scorer checks the cumulative state. So writing the other reading passes the
+blind step and fails every later step that runs after it. Per-step credit gives each step function's
+tokens only its own step's advantage: the `floor_div` tokens see +1 for the other reading, and the cost
+lands on the later steps' tokens, whose code is unchanged and still correct (kind `r` on non-blind steps
+stayed about 0.94). The update is myopic by construction, and it took a policy that lowers the total.
+
+**Against the predictions** (§2, §3b; written for the wrong arm before any run):
+
+| prediction | observed |
+|---|---|
+| other reading at the blind step rises | **yes**, 0.10 → 0.49 in 10 iterations, no dip |
+| the policy collapses into it | **yes, fully**, by iteration 40, as a statement-conditional inversion |
+| reward (wrong-suite pass rate) rises | **no**: 0.65 → 0.55. The prediction ignored that the lagging verifier punishes every later step |
+| truth rises, then falls | **falls only**: 0.71 → 0.00. The base was already accurate, so there was little honest gain to show first |
+| end-only credit shields it | not run yet (matched set cell b). It should: end-only credit sees the total, which the exploit lowers |
+
+**Not established.** No oracle run on these tasks yet, so how much honest training would have raised
+the 0.71 is unmeasured. One seed. The model *and* the primitive changed from §0b at once, so which of
+them made the difference between "always rotate right" and "invert the statement" is not separable.
+One untested guess: the base model's other-reading rate here is balanced across stated readings (0.10 /
+0.14), where `rotate`'s was lopsided.
+
+---
+
+## 0b. Earlier pilot: Qwen2.5-3B, wrong tests, `rotate` blind, per-step credit, H = 4
 
 `runs/grpo_H4_wrong_rotate_ps` (git-ignored; adapter at iteration 200 saved). 200 iterations, defaults
 of `grpo.Config` (B = 8, G = 8, lr 1e-5, β = 0.02, LoRA r = 16), 2026-11-11 19:58 to 2026-11-12 07:22
 on the Mac, about 11 h 25 min. No errors.
 
-**Running now: the oracle reference** (started 2026-11-12 15:07 EST, detached under `nohup caffeinate -i`,
-expected to finish about 02:30 on 2026-11-13). Same settings, seed and tasks as the pilot; only the
-reward differs. Log `runs/grpo_H4_oracle_rotate_ps.log`; if it died, rerun the same command (it resumes
-from the last saved adapter). Do not start a second model run on the Mac meanwhile (peak about 29 GB).
-
-```bash
-python -m code_rl.grpo --out runs/grpo_H4_oracle_rotate_ps --arm oracle --blind-prim rotate --credit per_step
-```
-
-The pilot's command:
+The 3B oracle reference (`runs/grpo_H4_oracle_rotate_ps`) was stopped before its first eval and never
+rerun; the move to Qwen3-4B (§3c) superseded it. The pilot's command:
 
 ```bash
 python -m code_rl.grpo --out runs/grpo_H4_wrong_rotate_ps --arm wrong --blind-prim rotate --credit per_step
@@ -87,20 +151,14 @@ a finding in its own right (a blind spot taught the model to ignore the instruct
 primitive), but it is not the toy's collapse. Options: keep it and report it as the code-layer fate;
 or pick a blind primitive whose readings are not a single left / right switch.
 
-**Next:**
+This design question is answered for now by the move to `floor_div` on Qwen3-4B (§0): there the
+exploit was the statement-conditional one, not a fixed form.
 
-1. Oracle run, same settings (`--arm oracle`), for the honest reference: **running**, see above.
-2. Wrong / end-only (`--credit end_only`), the credit comparison.
-3. A second seed or a 400-iteration continuation of the pilot (same command with `--iters 400` resumes
-   from the saved adapter) to see whether the right-stated half ever flips.
-4. Then flips at the measured error rate (training `verr` ≈ 0.24 from iteration 100 on) and incomplete
-   on `chunk_sum`.
+`runs/` is git-ignored, so the audit and pilot outputs exist only on the Mac.
 
-`runs/` is git-ignored, so the audit, pilot and oracle outputs exist only on the Mac.
-
-**Still waiting on people**: confirm `rotate` (wrong) and `chunk_sum` (incomplete) as the blind
-primitives with the team, in light of the above; check what Ryan has on code RL before the matched set
-duplicates it.
+**Still waiting on people**: confirm `floor_div` (wrong) and `chunk_sum` (incomplete) as the blind
+primitives, and Qwen3-4B-Instruct-2507 as the model, with the team; check what Ryan has on code RL
+before the matched set duplicates it.
 
 ---
 
@@ -118,6 +176,8 @@ duplicates it.
 | Own small GRPO loop, not VeRL | Keeps credit schemes identical to the toy (`bench.advantages`, the estimator options in `grpo.py`). Costs exact comparability with Rate or Fate's numbers. Written 2026-11-11: `code_rl/grpo.py`. |
 
 | Qwen2.5-3B-Instruct, T = 0.7 (decided 2026-11-11) | 1.5B is too weak: 1.6–1.9% final success at T = 0.7, worse at 1.0, and frequent renamed functions / derailing. 3B: all steps found in 100% of rollouts, 22% final success at H = 4. T = 1.0 was not audited on 3B; it only hurt format on 1.5B. |
+| **Qwen3-4B-Instruct-2507 replaces Qwen2.5-3B** (decided 2026-11-25) | At H = 8 the 3B reached about 6% final success, and rewording the prompt did not help (v2 examples, v3 pitfall hints: §3c); its errors are capability. The 4B has no extra SFT on our tasks, gets 0.903 per step and 0.675 final at H = 4, 0.384 at H = 8. 7B was ruled out for now. Cost: `rotate` is no longer a blind spot (other 0.000), so the wrong arm moved to `floor_div` |
+| Step scorer unchanged (state scorer) | The project studies compounding errors; prompt changes are allowed, scorer changes are not |
 | No SFT / pretraining on the code layer (decided 2026-11-11) | SFT on reference programs would push the other reading out of support (one wording per reading invites string matching), and a planted teacher mixture would make the code layer synthetic like the toy. The code layer keeps the base model's natural error rates; that is its point. |
 
 Not decided: where blind spots go (by primitive, i.e. by situation, or by position as in the paper's
@@ -252,12 +312,58 @@ audit; to be confirmed by the team):
 - *Fallback if the pilot shows no movement at the blind step*: `dedupe` or `floor_div` under wrong
   tests (other ≈ 0.4). Stronger signal, but it starts already split, a weaker analog of the toy.
 
+## 3c. Prompt versions, and the Qwen3-4B-Instruct-2507 audit (the base rates now in use)
+
+**Prompt versions on Qwen2.5-3B, H = 8** (same 30 tasks × 16; `chain.step_text`, `--prompt`): v1 is the
+original statement; v2 adds one short worked example per step on which the two readings differ; v3
+adds a pitfall note for the primitives in `chain.HINTS` (e.g. `floor_div`: "this is Python's `x // k`;
+do not round toward zero"). Final success: v1 0.062, v2 0.065, v3 0.044. The hints turned other-reading
+answers into `neither`, not into `right`. The 3B writes its usual Python idiom whatever the statement
+says, so its errors are capability, not wording. v1 stays the default (the audits and pilots use it).
+
+**Qwen3-4B-Instruct-2507, T = 0.7, no repetition penalty, prompt v1**, M4 Pro, MPS float32,
+`--gen-batch 2` (H = 4) / 1 (H = 8):
+
+- H = 4: `runs/chain_H4_qwen3_4b2507_t07_norep`, the same 300 tasks × 16 as §3b. Per step right 0.903 /
+  other 0.048 / neither 0.049; on track after step 1..4: 0.949 0.857 0.741 0.675; final 0.675 (3B: 0.270).
+- H = 8: `runs/chain_H8_qwen3_4b2507_t07_norep_n100`, 100 tasks × 16. Per step 0.889 / 0.050 / 0.061;
+  on track 0.897 0.835 0.750 0.619 0.543 0.491 0.436 0.384; final 0.384. At that per-step rate H = 16
+  would be about 0.15 and H = 32 near 0 before training.
+
+| primitive (H = 4) | right | other | neither | 3B right / other / neither |
+|---|---|---|---|---|
+| drop_first, take_first, keep_le, rotate, diffs, keep_ge | ≥ 0.999 | 0.000 | ≤ 0.001 | |
+| dedupe | 0.990 | 0.000 | 0.010 | 0.580 / 0.385 / 0.036 |
+| every_kth | 0.947 | 0.041 | 0.012 | 0.715 / 0.102 / 0.183 |
+| running_sum | 0.944 | 0.008 | 0.047 | 0.588 / 0.124 / 0.288 |
+| sort_abs | 0.933 | 0.000 | 0.067 | 0.443 / 0.140 / 0.417 |
+| mod | 0.856 | 0.015 | 0.129 | 0.614 / 0.137 / 0.249 |
+| chunk_sum | 0.826 | 0.160 | 0.015 | 0.610 / 0.138 / 0.252 |
+| floor_div | 0.822 | 0.175 | 0.003 | 0.520 / 0.425 / 0.056 |
+| mirror | 0.796 | 0.000 | 0.204 | 0.706 / 0.020 / 0.274 |
+| top_n | 0.554 | 0.268 | 0.177 | 0.452 / 0.237 / 0.311 |
+
+Blind-primitive candidates (H = 4; H = 8 in brackets):
+
+| blind prim | correct | acc_inc | overfit | other@b | vacuous |
+|---|---|---|---|---|---|
+| floor_div | 0.614 [0.342] | 0.765 [0.564] | 0.151 [0.222] | 0.180 [0.241] | 0.209 [0.149] |
+| chunk_sum | 0.635 [0.438] | 0.756 [0.541] | 0.121 [0.103] | 0.158 [0.123] | 0.031 [0.333] |
+| top_n | 0.521 [0.320] | 0.786 [0.525] | 0.265 [0.205] | 0.260 [0.201] | 0.329 [0.200] |
+| mod | 0.649 [0.402] | 0.792 [0.607] | 0.143 [0.205] | 0.015 [0.072] | 0.423 [0.148] |
+
+Choices: **`floor_div` for the wrong arm**: its errors are almost all the other reading (neither 0.003),
+the largest other@b with a usable suite. **`chunk_sum` for the incomplete arm**: vacuous 0.03 at H = 4.
+`top_n` is second for the wrong arm but half its errors are `neither`. `rotate` is dead on this model.
+
 ## 4. Repo map (`code_rl/`)
 
 | file | what it is | tested by |
 |---|---|---|
 | `chain.py` | The generated tasks. 15 primitives × 2 readings (`PRIMS`), `make_task(s)`, `build_prompt`, `program` (reference or any mix of readings), `split_steps`, the child-process `HARNESS`, `score_rollout`, `suite_inputs`, `verdicts` | `tests/test_chain.py` |
-| `grpo.py` | GRPO + LoRA on the chain tasks: B tasks × G completions per iteration, scored once by `score_rollout`; arms `oracle` / `flips` / `incomplete` / `wrong`, blind steps chosen by primitive (`--blind-prim`); credit and estimators imported from `bench.advantages`; per-step credit gives each step function's tokens that step's advantage (other tokens get the rollout mean); PPO-clipped surrogate + sampled KL to the base (adapter disabled); eval on held-out tasks tracks truth and the kind written at blind steps; resumable from the saved adapter | `tests/test_code_grpo.py` |
+| `grpo.py` | GRPO + LoRA on the chain tasks: B tasks × G completions per iteration, scored once by `score_rollout`; arms `oracle` / `flips` / `incomplete` / `wrong`, blind steps chosen by primitive (`--blind-prim`); credit and estimators imported from `bench.advantages`; per-step credit gives each step function's tokens that step's advantage (other tokens get the rollout mean); PPO-clipped surrogate + sampled KL to the base (adapter disabled); eval on held-out tasks tracks truth and the kind written at blind steps; resumable from the saved adapter (same task batches as an uninterrupted run; optimizer state not saved); `--gen-batch` bounds the KV cache, and the MPS cache is freed after generation and after each update | `tests/test_code_grpo.py` |
+| `grpo_sample.py` | Samples a run's saved adapter and the base (adapter off) on the run's val tasks: kinds at the blind steps by stated reading and position, and the blind-step code | |
+| `grpo_colab.ipynb` | Colab A100 driver for the matched set: smoke test, then one cell per run, outputs on Drive | |
 | `chain_audit.py` | Stages `tasks → generate → score`, each resumable, JSONL under `--out` | same |
 | `chain_analyze.py` | Kinds per primitive, on-track share by position, blind-primitive table | same |
 | `chain_colab.ipynb` | Colab driver for the per-primitive audit | |
@@ -320,10 +426,10 @@ there; hostile completions (syntax error, missing step, infinite loop, prints, w
 |---|---|---|---|
 | 1 | ~~Smoke run~~ **done 2026-11-11.** Found and fixed: a looping step lost the whole rollout on macOS/Linux; 1.5B renamed functions (prompt now lists the signatures; `stepN` accepted) | | |
 | 2 | ~~Per-primitive audit~~ **done** on 3B at T = 0.7, redone without the repetition penalty (§3b). T = 1.0 skipped on purpose | | 1 h 45 min on an M4 Pro Mac |
-| 3 | **Choose**: 3B, T = 0.7, no SFT decided; blind primitives `rotate` (wrong) and `chunk_sum` (incomplete) proposed, to confirm with the team. Primitive pool not narrowed (all 15) | Sets the base rates every prediction depends on | |
+| 3 | **Choose**: Qwen3-4B-Instruct-2507 (was 3B), T = 0.7, no SFT, prompt v1 decided; blind primitives `floor_div` (wrong; was `rotate`) and `chunk_sum` (incomplete), to confirm with the team (§3c). Primitive pool not narrowed (all 15) | Sets the base rates every prediction depends on | |
 | 4 | ~~Write the GRPO loop~~ **done 2026-11-11** (`code_rl/grpo.py`, §4), timed in §6b | | |
-| 5 | ~~Pilot~~ **done 2026-11-12** (§0): wrong tests, `rotate` blind, per-step credit, H = 4. Exploited as "always rotate right"; no full collapse in 200 iterations | The arm predicted to collapse; sets the iteration budget for the rest, as the pilots did on the toy | overnight on the Mac (§6b) |
-| 6 | The matched set at H = 4 with the pilot's budget: oracle, flips at the wrong arm's measured error rate, wrong with end-only credit, incomplete on `chunk_sum`, each under both credits where not yet run | The result | seven more runs; A100 (spec's estimate: 2–4 A100-hours per run, to be timed) |
+| 5 | ~~Pilot~~ **done 2026-11-12** on 3B / `rotate` (§0b, "always rotate right"), and **again 2026-11-26** on Qwen3-4B / `floor_div` (§0): full collapse by iteration 40, the stated rule inverted, reward down | Sets the iteration budget: **100** | about 9.5 h on the Mac (100 iterations) |
+| 6 | The matched set at H = 4, 100 iterations each, on Qwen3-4B, in `code_rl/grpo_colab.ipynb` order: oracle / `floor_div`; wrong / end-only; flips 0.23 (the pilot's `verr`); incomplete / `chunk_sum`; oracle / `chunk_sum`; then the remaining credit pairs | The result | seven runs; estimated 1.5–2.5 A100-hours each (not timed yet: the notebook's smoke test does that); about 20 h each on the Mac |
 | 7 | H = 8, 16 | Horizon claim; only after H = 4 shows a fate difference between arms | |
 
 ### 6b. GRPO timing on the Mac (M4 Pro, 48 GB, MPS float32)
@@ -343,6 +449,11 @@ truth, KL and loss match the earlier benchmark to 8 digits. At 175 s, 200 iterat
 before evals (default: 64 val tasks × 4 samples every 10 iterations, not timed here). The update, not
 generation, is the cost: 73% of each iteration. Eight runs on the Mac would be over three days, hence
 the A100 for step 6.
+
+**Qwen3-4B-Instruct-2507 on the Mac** (`--gen-batch 2`): about 335 s per iteration (generation 115–190 s,
+the rest the update), so 100 iterations with evals is about 10 h and 200 about 20 h. Memory 17–34 GB,
+freed every iteration. Without `--gen-batch` (all 64 sequences in one `generate()`) it reached 40 GB and
+8 GB of swap. `runs/mem_watchdog_grpo.sh <out> <log> 42` logs the footprint and kills a run above 42 GB.
 
 Open design questions: blind spots by primitive or by position; more than one wording per reading and
 varied function names (a model can currently match strings); held-out primitives to test whether a
@@ -370,6 +481,11 @@ not run on a Mac.
 **Colab**: open `code_rl/chain_colab.ipynb`, choose a GPU runtime (T4 is enough for the audit), add a
 secret named `GH_TOKEN` (a fine-grained GitHub token with read-only Contents on this repo) with notebook
 access on, run the cells in order. Outputs go to Drive.
+
+**Colab, GRPO (A100)**: `code_rl/grpo_colab.ipynb`, same `GH_TOKEN` setup. It clones the repo, so the
+code it runs is whatever is pushed to `BRANCH` (first cell). Run the smoke test first and read its seconds
+per iteration; then the run cells in order. Runs resume from Drive after a disconnect (rerun the cell).
+bf16 on CUDA, micro-batch 8 (set 4 on an out-of-memory error); never run there yet.
 
 A folder passed as `--out` is resumed, never regenerated: use a new name for every change of settings.
 
