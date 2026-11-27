@@ -68,6 +68,7 @@ class Config:
     n_train: int = 2000
     n_val: int = 64
     k_val: int = 4                 # samples per val task at eval
+    eval_batch: int = 0            # val tasks per eval generate() call (0: B); speed only
     eval_every: int = 10
     save_every: int = 25
     grad_ckpt: bool = True
@@ -236,8 +237,9 @@ def evaluate(policy, tok, val, cfg, dev, pool):
     blind steps: the observables the predictions are about."""
     rng = np.random.default_rng(12345)
     truth, reward, kinds_b, kinds_all, ok = [], [], [], [], []
-    for i in range(0, len(val), max(1, cfg.B)):
-        part = val[i:i + cfg.B]
+    n = cfg.eval_batch or cfg.B
+    for i in range(0, len(val), max(1, n)):
+        part = val[i:i + n]
         _, texts = sample(policy, tok, [chain.build_prompt(t, cfg.prompt) for t in part], cfg.k_val, cfg, dev)
         ts = [t for t in part for _ in range(cfg.k_val)]
         for t, row in zip(ts, score_all(ts, texts, pool)):
