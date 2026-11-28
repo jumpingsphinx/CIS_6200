@@ -12,7 +12,10 @@
                                                                      # (each run already samples itself at the end)
     modal volume get cis6200-grpo /grpo runs/modal                # pull results (git-ignored runs/)
 
---detach keeps the runs going when this laptop sleeps or the terminal closes. Watch with
+--detach keeps the runs going when this laptop sleeps or the terminal closes: the laptop triggers one
+CPU-only coordinator (`launch`), which starts every GPU run and waits for all of them. (A detached
+`modal run` keeps only the last function the laptop triggered alive, so spawning the runs from the
+laptop directly would lose all but one if it disconnected.) Watch with
 `modal app logs cis6200-grpo` or the dashboard. A run that dies (preemption, crash) is retried and
 resumes from its last saved adapter (grpo.resume_point). Launching a name that already finished
 just re-reads it and exits; launching one that is still running starts a second writer: don't.
@@ -147,6 +150,29 @@ def _sample(name):
     return name
 
 
+@app.function(cpu=0.25, memory=512, timeout=24 * 3600, nonpreemptible=True)
+def launch(runs: list, sample_only: bool = False):
+    """The one function the laptop triggers: starts every run's GPU container and waits for each, so
+    the detached app stays alive until the last run ends. Not retried (a retry would start every run a
+    second time); a failed run is reported, and the others keep going."""
+    if sample_only:
+        calls = [(n, sample.with_options(gpu=HSET[H]["gpu"]).spawn(n)) for n, H, _ in runs]
+    else:
+        calls = [(n, train.with_options(gpu=HSET[H]["gpu"], timeout=HSET[H]["hours"] * 3600).spawn(n, a))
+                 for n, H, a in runs]
+    print(f"[launch] started {len(calls)}: " + ", ".join(n for n, _ in calls), flush=True)
+    report = []
+    for n, c in calls:
+        try:
+            c.get()
+            msg = f"done: {n}"
+        except Exception as e:
+            msg = f"FAILED: {n}: {e}"
+        print(f"[launch] {msg}", flush=True)
+        report.append(msg)
+    return report
+
+
 def needed_pools(runs):
     """(n, H, seed, prim) of every pool these runs read, as grpo.run builds them."""
     from code_rl.grpo import parse_config
@@ -172,17 +198,10 @@ def main(group: str = "bg", dry: bool = False, allow_generate: bool = False, sam
                          "--allow-generate to build them on the GPU container")
     if dry:
         return
-    if sample_runs:
-        calls = [sample.with_options(gpu=HSET[H]["gpu"]).spawn(name) for name, H, _ in runs]
-        for name in modal.FunctionCall.gather(*calls):
-            print(f"sampled: {name}")
-        return
-    if os.path.isdir(local):
+    if not sample_runs and os.path.isdir(local):
         with vol.batch_upload(force=True) as b:
             b.put_directory(local, "/pools")
         print(f"uploaded {local} -> /pools")
-    calls = [train.with_options(gpu=HSET[H]["gpu"], timeout=HSET[H]["hours"] * 3600).spawn(name, a)
-             for name, H, a in runs]
-    print(f"spawned {len(calls)} runs; waiting (Ctrl-C is safe with --detach)")
-    for name in modal.FunctionCall.gather(*calls):
-        print(f"done: {name}")
+    print(f"starting the coordinator for {len(runs)} runs; with --detach, closing this terminal is safe")
+    for line in launch.remote([list(r) for r in runs], sample_runs):
+        print(line)

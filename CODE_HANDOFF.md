@@ -540,7 +540,10 @@ two-account split `per_step` / `end_only` (together = h4_graph + sweep, about $5
    logged, not retried; `--sample-runs` with the same group reruns sampling alone.
 6. `modal volume get cis6200-grpo /grpo runs/modal` pulls `history.jsonl`, adapters, logs and samples.
 
-Per-H settings are in `HSET` there. Containers are retried twice, and a retry resumes from the last
+The laptop triggers one CPU-only coordinator (`launch`) that starts the GPU runs and waits for them: a
+detached `modal run` keeps only the last function the laptop triggered alive, so spawning the runs from
+the laptop would lose all but one on a disconnect. Measured 2026-11-27 (smoke): H = 16 is about 97 s
+per iteration on the A100 80 GB, so about 3.5 h per run. Per-H settings are in `HSET` there. Containers are retried twice, and a retry resumes from the last
 saved adapter. The volume is committed right after each save (on the `[grpo] saved adapter` line),
 not on a timer: a timed commit could catch `save_pretrained` half-way. Saves are atomic
 (`grpo.save_adapter`: write `adapter.tmp`, swap in by rename; the iteration is in `adapter/it.json`),
