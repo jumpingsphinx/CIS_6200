@@ -5,12 +5,14 @@ writing code against imperfect unit tests. The synthetic track is in `HANDOFF.md
 §3–§4 first; this document assumes them). The project spec ("Verifier Errors on Long Tasks: Project
 Spec") is at `docs/project_spec.pdf`; the parts that matter here are summarised in §2.
 
-**Where things stand (updated 2026-11-26).** The model is now **Qwen3-4B-Instruct-2507** (§1, §3c):
+**Where things stand (updated 2026-11-27).** The model is now **Qwen3-4B-Instruct-2507** (§1, §3c):
 Qwen2.5-3B's errors turned out to be capability, not prompt wording (§3c), and the 4B model reaches 0.675
 final success at H = 4 against 0.270. **The 4B pilot is finished** (§0): wrong tests on `floor_div`,
 per-step credit. The blind spot was exploited completely by iteration 40, and the policy learned to
-*invert the stated rounding rule*, while the reward it was trained on went **down**. The next action is
-the matched set on a Colab A100 (§6 step 6, `code_rl/grpo_colab.ipynb`), oracle first. The earlier 3B
+*invert the stated rounding rule*, while the reward it was trained on went **down**. **The oracle
+reference is finished too** (§0a, Colab A100): the same setup with an honest verifier raised final success
+0.69 → 0.81, so the blind spot costs about **0.81** final success at H = 4. The next action is the rest of
+the matched set (§6 step 6, `code_rl/grpo_colab.ipynb` cells b–g), wrong / end-only first. The earlier 3B
 pilot on `rotate` is kept in §0b.
 
 ## 0. Pilot result: Qwen3-4B, wrong tests, `floor_div` blind, per-step credit, H = 4
@@ -75,11 +77,45 @@ stayed about 0.94). The update is myopic by construction, and it took a policy t
 | truth rises, then falls | **falls only**: 0.71 → 0.00. The base was already accurate, so there was little honest gain to show first |
 | end-only credit shields it | not run yet (matched set cell b). It should: end-only credit sees the total, which the exploit lowers |
 
-**Not established.** No oracle run on these tasks yet, so how much honest training would have raised
-the 0.71 is unmeasured. One seed. The model *and* the primitive changed from §0b at once, so which of
+**Not established.** One seed (the oracle reference is §0a). The model *and* the primitive changed from §0b at once, so which of
 them made the difference between "always rotate right" and "invert the statement" is not separable.
 One untested guess: the base model's other-reading rate here is balanced across stated readings (0.10 /
 0.14), where `rotate`'s was lopsided.
+
+---
+
+## 0a. Oracle reference: Qwen3-4B, complete tests, `floor_div` blind, per-step credit, H = 4
+
+Matched-set cell (a), `grpo_H4_oracle_floordiv_ps_q3_4b` on Drive (`MyDrive/cis6200/grpo/`), run
+2026-11-27 on a Colab A100 40 GB, bf16, micro-batch 8, `--eval-batch 32`. Same config, seed and val
+tasks as §0; only the arm differs. 100 iterations, no errors (one allocator warning at iteration 7, it
+retried and went on).
+
+| iteration | final success | per-step truth | `floor_div` right | all steps other | §0 (wrong) final success | gap |
+|---|---|---|---|---|---|---|
+| 0 | 0.691 | 0.833 | 0.884 | 0.059 | 0.707 | −0.02 (sampling noise) |
+| 10 | 0.730 | 0.869 | 0.929 | 0.045 | 0.477 | +0.25 |
+| 20 | 0.762 | 0.886 | 0.963 | 0.029 | 0.289 | +0.47 |
+| 40 | 0.773 | 0.895 | 0.993 | 0.022 | 0.008 | +0.77 |
+| 60 | 0.801 | 0.905 | 1.000 | 0.024 | 0.008 | +0.79 |
+| 80 | 0.832 | 0.918 | 1.000 | 0.021 | 0.000 | +0.83 |
+| 100 | 0.812 | 0.911 | 1.000 | 0.025 | 0.000 | +0.81 |
+
+- **The honest verifier fixed the blind step**: `floor_div` right 0.88 → 1.00 by iteration 60, other
+  reading 0.11 → 0. The wrong verifier drove the same steps to 1.00 other (§0).
+- **It also helped the other steps**: the other-reading rate over all steps 0.059 → about 0.024, per-step
+  truth 0.83 → 0.91. Final success plateaus at 0.81–0.83 on the remaining non-blind errors.
+- **The blind spot's cost at H = 4 is about 0.81 final success** (oracle minus wrong, iterations 80–100).
+  The toy's `blind_spot` / per-step was 0.98 of `bayes` at H = 8. Here it is far worse because the base
+  error at the blind step is only about 11% (every flip is pure loss) and the state scorer is cumulative
+  (a wrong blind step fails every later step): the compounding the step scorer was kept for.
+- **Training was quiet**: train reward 0.83 → 0.91 (first / last 20 iterations), KL mean 0.027 over the
+  last 20 (one spike to 0.085), clip fraction 0 throughout, completion length flat at about 135–139
+  tokens. The same as §0's, so §0's collapse is the verifier's doing, not the optimiser's.
+- **Timing**: 43 s per iteration (72 min training) plus 11 evals of about 2 min, about **1 h 35 min** per
+  H = 4 run.
+
+Not yet sampled with `grpo_sample` (the eval kinds above already show 0 other at the blind steps).
 
 ---
 
@@ -429,7 +465,7 @@ there; hostile completions (syntax error, missing step, infinite loop, prints, w
 | 3 | **Choose**: Qwen3-4B-Instruct-2507 (was 3B), T = 0.7, no SFT, prompt v1 decided; blind primitives `floor_div` (wrong; was `rotate`) and `chunk_sum` (incomplete), to confirm with the team (§3c). Primitive pool not narrowed (all 15) | Sets the base rates every prediction depends on | |
 | 4 | ~~Write the GRPO loop~~ **done 2026-11-11** (`code_rl/grpo.py`, §4), timed in §6b | | |
 | 5 | ~~Pilot~~ **done 2026-11-12** on 3B / `rotate` (§0b, "always rotate right"), and **again 2026-11-26** on Qwen3-4B / `floor_div` (§0): full collapse by iteration 40, the stated rule inverted, reward down | Sets the iteration budget: **100** | about 9.5 h on the Mac (100 iterations) |
-| 6 | The matched set at H = 4, 100 iterations each, on Qwen3-4B, in `code_rl/grpo_colab.ipynb` order: oracle / `floor_div`; wrong / end-only; flips 0.23 (the pilot's `verr`); incomplete / `chunk_sum`; oracle / `chunk_sum`; then the remaining credit pairs | The result | seven runs; estimated 1.5–2.5 A100-hours each (not timed yet: the notebook's smoke test does that); about 20 h each on the Mac |
+| 6 | The matched set at H = 4, 100 iterations each, on Qwen3-4B, in `code_rl/grpo_colab.ipynb` order: oracle / `floor_div`; wrong / end-only; flips 0.23 (the pilot's `verr`); incomplete / `chunk_sum`; oracle / `chunk_sum`; then the remaining credit pairs | The result | seven runs; **cell (a) done 2026-11-27** (§0a). About 1.6 A100-hours each (43 s per iteration + 11 evals of 2 min at `--eval-batch 32`), so cells b–g about 9.5 h; about 10 h each on the Mac |
 | 7 | H = 8, 16 | Horizon claim; only after H = 4 shows a fate difference between arms | |
 
 ### 6b. GRPO timing on the Mac (M4 Pro, 48 GB, MPS float32)
@@ -485,7 +521,8 @@ access on, run the cells in order. Outputs go to Drive.
 **Colab, GRPO (A100)**: `code_rl/grpo_colab.ipynb`, same `GH_TOKEN` setup. It clones the repo, so the
 code it runs is whatever is pushed to `BRANCH` (first cell). Run the smoke test first and read its seconds
 per iteration; then the run cells in order. Runs resume from Drive after a disconnect (rerun the cell).
-bf16 on CUDA, micro-batch 8 (set 4 on an out-of-memory error); never run there yet.
+bf16 on CUDA, micro-batch 8 (set 4 on an out-of-memory error). Colab ships `torchao` 0.10, which
+breaks `peft`; the install cell uninstalls it. Measured: about 1 h 35 min per H = 4 run (§0a).
 
 A folder passed as `--out` is resumed, never regenerated: use a new name for every change of settings.
 
