@@ -3,7 +3,7 @@
 
     modal setup                                                    # once: log in
     modal run --detach code_rl/modal_grpo.py --group smoke        # ~20 min, about $1: H = 16 memory + timing
-    modal run --detach code_rl/modal_grpo.py --group all          # bg + h4_graph + sweep (16 runs)
+    modal run --detach code_rl/modal_grpo.py --group all          # bg + h4_graph + sweep (15 runs)
     modal run --detach code_rl/modal_grpo.py --group bg           # or one group: matched-set cells b-g, H = 4
     modal run code_rl/modal_grpo.py --group all --dry             # print the runs, launch nothing
     modal run --detach code_rl/modal_grpo.py --group all --sample-runs # afterwards: grpo_sample on each adapter
@@ -65,7 +65,7 @@ GROUPS = {
         ("grpo_H4_flips23_floordiv_eo_q3_4b", 4, f"--arm flips --flip-rate 0.23 --blind-prim floor_div --credit end_only {H4}"),
         ("grpo_H4_incomplete_chunksum_eo_q3_4b", 4, f"--arm incomplete --blind-prim chunk_sum --credit end_only {H4}"),
     ],
-    "h4_graph": [spec(4, "oracle_eo"), spec(4, "wrong_ps", "_cuda")],
+    "h4_graph": [spec(4, "oracle_eo")],     # wrong / per-step at H = 4 is the Mac pilot (MPS float32)
     # the toy's credit graph: blind / oracle under each credit, H = 8 / 16, one seed
     "sweep": [spec(H, a) for H in (8, 16) for a in ("oracle_ps", "oracle_eo", "wrong_ps", "wrong_eo")],
     "sweep_flips": [spec(H, "flips_ps") for H in (8, 16)],
