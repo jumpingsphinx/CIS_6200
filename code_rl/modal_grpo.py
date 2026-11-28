@@ -2,10 +2,11 @@
 `cis6200-grpo` (runs in /grpo/<name>/ plus /grpo/<name>.log, task pools in /pools, HF cache in /hf).
 
     modal setup                                                    # once: log in
-    modal run --detach code_rl/modal_grpo.py --group smoke        # ~25 min, about $1: H = 32 memory + timing
-    modal run --detach code_rl/modal_grpo.py --group bg           # matched-set cells b-g, H = 4
-    modal run --detach code_rl/modal_grpo.py --group sweep        # horizon sweep, H = 8 / 16 / 32
-    modal run code_rl/modal_grpo.py --group sweep --dry           # print the runs, launch nothing
+    modal run --detach code_rl/modal_grpo.py --group smoke        # ~20 min, about $1: H = 16 memory + timing
+    modal run --detach code_rl/modal_grpo.py --group all          # bg + h4_graph + sweep (16 runs)
+    modal run --detach code_rl/modal_grpo.py --group bg           # or one group: matched-set cells b-g, H = 4
+    modal run code_rl/modal_grpo.py --group all --dry             # print the runs, launch nothing
+    modal run --detach code_rl/modal_grpo.py --group all --sample-runs # afterwards: grpo_sample on each adapter
     modal volume get cis6200-grpo /grpo runs/modal                # pull results (git-ignored runs/)
 
 --detach keeps the runs going when this laptop sleeps or the terminal closes. Watch with
@@ -13,8 +14,8 @@
 resumes from its last saved adapter (grpo.resume_point). Launching a name that already finished
 just re-reads it and exits; launching one that is still running starts a second writer: don't.
 
-Task pools are generated locally (code_rl/make_pools.sh; H = 32 takes about an hour on the CPU) and
-uploaded from runs/pools before launch, so no GPU sits idle generating them.
+Task pools for H >= 16 are generated locally (code_rl/make_pools.sh, about 2 min) and uploaded from
+runs/pools before launch, so no GPU sits idle generating them.
 """
 import os
 import shlex
@@ -30,15 +31,13 @@ MODEL = "Qwen/Qwen3-4B-Instruct-2507"
 COMMON = f"--model {MODEL} --prompt v1 --iters 100"
 
 # Per-H settings. Memory: Qwen3-4B's KV cache is ~144 KB per token in bf16; a sequence is prompt
-# (~1.1k tokens at H = 32) plus completion (~35 tokens per step, up to 96 per step + 64). Logits for
+# (~600 tokens at H = 16) plus completion (~35 tokens per step, up to 96 per step + 64). Logits for
 # the update are seq x 152k vocab in float32, so micro shrinks with H. Hours are estimates from the
 # measured H = 4 A100 run (43 s per iteration, 2 min per eval), scaled by sequence length.
 HSET = {
     4:  dict(gpu="A100-40GB", hours=6,  args="--H 4 --micro 8 --eval-batch 32 --save-every 10"),
     8:  dict(gpu="A100-40GB", hours=10, args="--H 8 --micro 8 --eval-batch 32 --save-every 10"),
     16: dict(gpu="A100-80GB", hours=16, args="--H 16 --micro 4 --eval-batch 16 --save-every 5"),
-    32: dict(gpu="A100-80GB", hours=23, args="--H 32 --micro 2 --gen-batch 4 --eval-batch 8 "
-                                             "--save-every 5 --eval-every 20 --n-train 800"),
 }
 # arm / credit -> (name part, args); floor_div is the blind primitive throughout
 ARMS = {
@@ -67,12 +66,13 @@ GROUPS = {
         ("grpo_H4_incomplete_chunksum_eo_q3_4b", 4, f"--arm incomplete --blind-prim chunk_sum --credit end_only {H4}"),
     ],
     "h4_graph": [spec(4, "oracle_eo"), spec(4, "wrong_ps", "_cuda")],
-    # the toy's credit graph: blind / oracle under each credit, H = 8 / 16 / 32, one seed
-    "sweep": [spec(H, a) for H in (8, 16, 32) for a in ("oracle_ps", "oracle_eo", "wrong_ps", "wrong_eo")],
-    "sweep_flips": [spec(H, "flips_ps") for H in (8, 16, 32)],
-    # two iterations at the worst memory point, evals included: checks H = 32 fits and times it
-    "smoke": [("grpo_smoke_H32", 32, f"{ARMS['wrong_ps'][1]} {HSET[32]['args']} --iters 2 --eval-every 2")],
+    # the toy's credit graph: blind / oracle under each credit, H = 8 / 16, one seed
+    "sweep": [spec(H, a) for H in (8, 16) for a in ("oracle_ps", "oracle_eo", "wrong_ps", "wrong_eo")],
+    "sweep_flips": [spec(H, "flips_ps") for H in (8, 16)],
+    # two iterations at the largest H, evals included: checks H = 16 fits and times it
+    "smoke": [("grpo_smoke_H16", 16, f"{ARMS['wrong_ps'][1]} {HSET[16]['args']} --iters 2 --eval-every 2")],
 }
+GROUPS["all"] = GROUPS["bg"] + GROUPS["h4_graph"] + GROUPS["sweep"]
 
 vol = modal.Volume.from_name("cis6200-grpo", create_if_missing=True)
 image = (
@@ -121,6 +121,22 @@ def train(name: str, args: str):
     return name
 
 
+@app.function(volumes={"/vol": vol}, gpu="A100-40GB", cpu=4, memory=32768, timeout=3 * 3600)
+def sample(name: str):
+    """grpo_sample on a finished run: blind-step kinds by stated reading and by position, trained
+    and base; tables to /grpo/<name>.sample.txt, code to the run's blind_samples_*.jsonl."""
+    out = f"/vol/grpo/{name}"
+    r = subprocess.run([sys.executable, "-m", "code_rl.grpo_sample", "--out", out], cwd="/repo",
+                       capture_output=True, text=True)
+    with open(f"{out}.sample.txt", "w") as f:
+        f.write(r.stdout + r.stderr[-4000:])
+    vol.commit()
+    print(r.stdout, flush=True)
+    if r.returncode:
+        raise RuntimeError(f"{name}: grpo_sample exited {r.returncode}\n{r.stderr[-2000:]}")
+    return name
+
+
 def needed_pools(runs):
     """(n, H, seed, prim) of every pool these runs read, as grpo.run builds them."""
     from code_rl.grpo import parse_config
@@ -133,7 +149,7 @@ def needed_pools(runs):
 
 
 @app.local_entrypoint()
-def main(group: str = "bg", dry: bool = False, allow_generate: bool = False):
+def main(group: str = "bg", dry: bool = False, allow_generate: bool = False, sample_runs: bool = False):
     sys.path.insert(0, ROOT)
     from code_rl.grpo import pool_path
     runs = GROUPS[group]
@@ -143,8 +159,13 @@ def main(group: str = "bg", dry: bool = False, allow_generate: bool = False):
         print(f"{name:45s} {HSET[H]['gpu']:10s} ~{HSET[H]['hours']:>2d} h max   {a}")
     if missing and not allow_generate:
         raise SystemExit(f"missing local pools {sorted(missing)}: run code_rl/make_pools.sh first, or pass "
-                         "--allow-generate to build them on the GPU container (an idle hour at H = 32)")
+                         "--allow-generate to build them on the GPU container")
     if dry:
+        return
+    if sample_runs:
+        calls = [sample.with_options(gpu=HSET[H]["gpu"]).spawn(name) for name, H, _ in runs]
+        for name in modal.FunctionCall.gather(*calls):
+            print(f"sampled: {name}")
         return
     if os.path.isdir(local):
         with vol.batch_upload(force=True) as b:

@@ -466,7 +466,7 @@ there; hostile completions (syntax error, missing step, infinite loop, prints, w
 | 4 | ~~Write the GRPO loop~~ **done 2026-11-11** (`code_rl/grpo.py`, §4), timed in §6b | | |
 | 5 | ~~Pilot~~ **done 2026-11-12** on 3B / `rotate` (§0b, "always rotate right"), and **again 2026-11-26** on Qwen3-4B / `floor_div` (§0): full collapse by iteration 40, the stated rule inverted, reward down | Sets the iteration budget: **100** | about 9.5 h on the Mac (100 iterations) |
 | 6 | The matched set at H = 4, 100 iterations each, on Qwen3-4B, in `code_rl/grpo_colab.ipynb` order: oracle / `floor_div`; wrong / end-only; flips 0.23 (the pilot's `verr`); incomplete / `chunk_sum`; oracle / `chunk_sum`; then the remaining credit pairs | The result | seven runs; **cell (a) done 2026-11-27** (§0a). About 1.6 A100-hours each (43 s per iteration + 11 evals of 2 min at `--eval-batch 32`), so cells b–g about 9.5 h; about 10 h each on the Mac |
-| 7 | **Horizon sweep** H = 8 / 16 / 32, one seed, on Modal (`code_rl/modal_grpo.py --group sweep`): oracle and wrong (`floor_div`) under per-step and end-only credit, the toy's §4.2e credit graph. `--group h4_graph` adds the missing H = 4 points (oracle end-only; wrong per-step again on CUDA bf16, since the §0 pilot was MPS float32); `--group sweep_flips` adds flips | Horizon claim (blind / oracle under each credit vs H) | estimated ~3 / 6 / 13 h per run at H = 8 / 16 / 32 (not measured past H = 4: `--group smoke` times H = 32); about $250 for the 12 runs, ~14 h wall-clock in parallel |
+| 7 | **Horizon sweep** H = 8 / 16 (H = 32 dropped 2026-11-27), one seed, on Modal (`code_rl/modal_grpo.py --group sweep`): oracle and wrong (`floor_div`) under per-step and end-only credit, the toy's §4.2e credit graph. `--group h4_graph` adds the missing H = 4 points (oracle end-only; wrong per-step again on CUDA bf16, since the §0 pilot was MPS float32); `--group sweep_flips` adds flips | Horizon claim (blind / oracle under each credit vs H) | estimated ~3 / 6 h per run at H = 8 / 16 (not measured past H = 4: `--group smoke` times H = 16). `--group all` (b–g + h4_graph + sweep, 16 runs) about $135, ~6–7 h wall-clock in parallel; `--sample-runs` afterwards about $15 |
 
 ### 6b. GRPO timing on the Mac (M4 Pro, 48 GB, MPS float32)
 
@@ -525,17 +525,18 @@ bf16 on CUDA, micro-batch 8 (set 4 on an out-of-memory error). Colab ships `torc
 breaks `peft`; the install cell uninstalls it. Measured: about 1 h 35 min per H = 4 run (§0a).
 
 **Modal (A100s, all runs in parallel)**: `code_rl/modal_grpo.py`, one GPU container per run; groups `bg`
-(cells b–g), `h4_graph`, `sweep`, `sweep_flips`, `smoke`. Steps:
+(cells b–g), `h4_graph`, `sweep`, `sweep_flips`, `smoke`, and `all` (= bg + h4_graph + sweep). Steps:
 
 1. `.venv/bin/modal setup` once (log in; `modal` is in the local venv only, not in requirements.txt).
-2. `code_rl/make_pools.sh`: builds the H = 8 / 16 / 32 task pools into `runs/pools` (pickles, keyed by
-   n / H / seed / primitive; `grpo.make_pool(..., cache_dir)`). H = 32 is about 2 s a task, so its train
-   pool is 800 tasks (`--n-train 800`; 100 iterations draw 800) and takes about an hour. The launcher
-   uploads `runs/pools` and refuses to launch H ≥ 16 without them.
-3. `modal run --detach code_rl/modal_grpo.py --group smoke` first: 2 iterations at H = 32 checks memory
-   (A100-80GB, micro 2, gen-batch 4, eval-batch 8) and gives the real seconds per iteration.
-4. `modal run --detach code_rl/modal_grpo.py --group sweep` (or `bg`). `--dry` prints the runs.
-5. `modal volume get cis6200-grpo /grpo runs/modal` pulls `history.jsonl`, adapters and logs.
+2. `code_rl/make_pools.sh`: builds the H = 8 / 16 task pools into `runs/pools` (pickles, keyed by
+   n / H / seed / primitive; `grpo.make_pool(..., cache_dir)`), about 2 min. The launcher uploads
+   `runs/pools` and refuses to launch H = 16 without them. (H = 32 would be about 2 s a task.)
+3. `modal run --detach code_rl/modal_grpo.py --group smoke` first: 2 iterations at H = 16 check memory
+   (A100-80GB, micro 4, eval-batch 16) and give the real seconds per iteration.
+4. `modal run --detach code_rl/modal_grpo.py --group all`. `--dry` prints the runs.
+5. When they finish, the same command with `--sample-runs` runs `grpo_sample` on every adapter (blind-step
+   kinds by position: the end-only prediction), tables in `/grpo/<name>.sample.txt`.
+6. `modal volume get cis6200-grpo /grpo runs/modal` pulls `history.jsonl`, adapters, logs and samples.
 
 Per-H settings are in `HSET` there. Containers commit the volume every 2 min and are retried twice;
 a retry resumes from the last saved adapter. Resume now uses `adapter_it.json` (written with each
