@@ -5,6 +5,8 @@
     modal run --detach code_rl/modal_grpo.py --group smoke        # ~20 min, about $1: H = 16 memory + timing
     modal run --detach code_rl/modal_grpo.py --group all          # bg + h4_graph + sweep (15 runs)
     modal run --detach code_rl/modal_grpo.py --group bg           # or one group: matched-set cells b-g, H = 4
+    modal run --detach code_rl/modal_grpo.py --group per_step     # two-account split: per_step on one,
+    modal run --detach code_rl/modal_grpo.py --group end_only     #   end_only on the other
     modal run code_rl/modal_grpo.py --group all --dry             # print the runs, launch nothing
     modal run --detach code_rl/modal_grpo.py --group all --sample-runs # afterwards: grpo_sample on each adapter
     modal volume get cis6200-grpo /grpo runs/modal                # pull results (git-ignored runs/)
@@ -71,6 +73,10 @@ GROUPS = {
     "smoke": [("grpo_smoke_H16", 16, f"{ARMS['wrong_ps'][1]} {HSET[16]['args']} --iters 2 --eval-every 2")],
 }
 GROUPS["all"] = GROUPS["bg"] + GROUPS["h4_graph"] + GROUPS["sweep"]
+# the Modal half of the work split across two accounts (cells b-g run on Colab): per-step on one,
+# end-only on the other, about $55 each; together = h4_graph + sweep
+GROUPS["per_step"] = [spec(H, a) for H in (8, 16) for a in ("oracle_ps", "wrong_ps")]
+GROUPS["end_only"] = GROUPS["h4_graph"] + [spec(H, a) for H in (8, 16) for a in ("oracle_eo", "wrong_eo")]
 
 vol = modal.Volume.from_name("cis6200-grpo", create_if_missing=True)
 image = (

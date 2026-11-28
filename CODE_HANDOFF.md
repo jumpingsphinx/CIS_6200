@@ -525,7 +525,8 @@ bf16 on CUDA, micro-batch 8 (set 4 on an out-of-memory error). Colab ships `torc
 breaks `peft`; the install cell uninstalls it. Measured: about 1 h 35 min per H = 4 run (§0a).
 
 **Modal (A100s, all runs in parallel)**: `code_rl/modal_grpo.py`, one GPU container per run; groups `bg`
-(cells b–g), `h4_graph`, `sweep`, `sweep_flips`, `smoke`, and `all` (= bg + h4_graph + sweep). Steps:
+(cells b–g), `h4_graph`, `sweep`, `sweep_flips`, `smoke`, `all` (= bg + h4_graph + sweep), and the
+two-account split `per_step` / `end_only` (together = h4_graph + sweep, about $55 each; b–g on Colab). Steps:
 
 1. `.venv/bin/modal setup` once (log in; `modal` is in the local venv only, not in requirements.txt).
 2. `code_rl/make_pools.sh`: builds the H = 8 / 16 task pools into `runs/pools` (pickles, keyed by
