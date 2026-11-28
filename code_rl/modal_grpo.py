@@ -8,7 +8,8 @@
     modal run --detach code_rl/modal_grpo.py --group per_step     # two-account split: per_step on one,
     modal run --detach code_rl/modal_grpo.py --group end_only     #   end_only on the other
     modal run code_rl/modal_grpo.py --group all --dry             # print the runs, launch nothing
-    modal run --detach code_rl/modal_grpo.py --group all --sample-runs # afterwards: grpo_sample on each adapter
+    modal run --detach code_rl/modal_grpo.py --group all --sample-runs # rerun grpo_sample on each adapter
+                                                                     # (each run already samples itself at the end)
     modal volume get cis6200-grpo /grpo runs/modal                # pull results (git-ignored runs/)
 
 --detach keeps the runs going when this laptop sleeps or the terminal closes. Watch with
@@ -117,13 +118,23 @@ def train(name: str, args: str):
     vol.commit()
     if p.returncode:
         raise RuntimeError(f"{name}: grpo exited {p.returncode}")
+    if not name.startswith("grpo_smoke"):
+        try:                    # a sampling failure must not retry (re-pay for) the finished run;
+            _sample(name)       # rerun it alone with --sample-runs
+        except Exception as e:
+            print(f"[modal] sampling {name} failed: {e}", flush=True)
     return name
 
 
 @app.function(volumes={"/vol": vol}, gpu="A100-40GB", cpu=4, memory=32768, timeout=3 * 3600)
 def sample(name: str):
-    """grpo_sample on a finished run: blind-step kinds by stated reading and by position, trained
-    and base; tables to /grpo/<name>.sample.txt, code to the run's blind_samples_*.jsonl."""
+    """grpo_sample on a finished run (train already does this when a run ends; this reruns it)."""
+    return _sample(name)
+
+
+def _sample(name):
+    """Blind-step kinds by stated reading and by position, trained and base; tables to
+    /grpo/<name>.sample.txt, code to the run's blind_samples_*.jsonl."""
     out = f"/vol/grpo/{name}"
     r = subprocess.run([sys.executable, "-m", "code_rl.grpo_sample", "--out", out], cwd="/repo",
                        capture_output=True, text=True)

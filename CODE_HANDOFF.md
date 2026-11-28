@@ -535,8 +535,9 @@ two-account split `per_step` / `end_only` (together = h4_graph + sweep, about $5
 3. `modal run --detach code_rl/modal_grpo.py --group smoke` first: 2 iterations at H = 16 check memory
    (A100-80GB, micro 4, eval-batch 16) and give the real seconds per iteration.
 4. `modal run --detach code_rl/modal_grpo.py --group all`. `--dry` prints the runs.
-5. When they finish, the same command with `--sample-runs` runs `grpo_sample` on every adapter (blind-step
-   kinds by position: the end-only prediction), tables in `/grpo/<name>.sample.txt`.
+5. Each run then runs `grpo_sample` on its own adapter in the same container (blind-step kinds by
+   position: the end-only prediction), tables in `/grpo/<name>.sample.txt`. A sampling failure is
+   logged, not retried; `--sample-runs` with the same group reruns sampling alone.
 6. `modal volume get cis6200-grpo /grpo runs/modal` pulls `history.jsonl`, adapters, logs and samples.
 
 Per-H settings are in `HSET` there. Containers are retried twice, and a retry resumes from the last
