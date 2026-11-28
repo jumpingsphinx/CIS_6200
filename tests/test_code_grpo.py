@@ -67,6 +67,13 @@ def test_arms():
     print(f"PASS arms ({n_checked} tasks)")
 
 
+class _FakePolicy:
+    def save_pretrained(self, path):
+        import os
+        os.makedirs(path, exist_ok=True)
+        open(os.path.join(path, "adapter_config.json"), "w").write("{}")
+
+
 def test_resume_point():
     import json, os, tempfile
     from code_rl.audit import append_jsonl, read_jsonl
@@ -78,13 +85,28 @@ def test_resume_point():
     append_jsonl(h, rows)
     assert grpo.resume_point(d, h) == 0 and read_jsonl(h) == []      # no adapter: start over
     append_jsonl(h, rows)
-    json.dump({"it": 10}, open(os.path.join(d, "adapter_it.json"), "w"))
+    with open(h, "a") as f:
+        f.write('{"kind": "train", "it": 1')                        # cut off mid-append
+    grpo.save_adapter(_FakePolicy(), d, 5)
+    grpo.save_adapter(_FakePolicy(), d, 10)
+    assert sorted(os.listdir(d)) == ["adapter", "history.jsonl"]
     assert grpo.resume_point(d, h) == 10
     kept = read_jsonl(h)
     assert [r["it"] for r in kept if r["kind"] == "train"] == list(range(10))
     assert [r["it"] for r in kept if r["kind"] == "eval"] == [0, 10]
-    print("PASS resume point")
-
+    # a copy taken between the two renames of a save holds only adapter.old: resume from it
+    os.rename(os.path.join(d, "adapter"), os.path.join(d, "adapter.old"))
+    assert grpo.adapter_dir(d).endswith("adapter.old") and grpo.resume_point(d, h) == 10
+    # a half-written adapter.tmp alone is not an adapter
+    e = tempfile.mkdtemp()
+    os.makedirs(os.path.join(e, "adapter.tmp"))
+    assert grpo.adapter_dir(e) is None
+    # legacy run (575b608..): marker beside the adapter
+    f_ = tempfile.mkdtemp()
+    _FakePolicy().save_pretrained(os.path.join(f_, "adapter"))
+    json.dump({"it": 7}, open(os.path.join(f_, "adapter_it.json"), "w"))
+    assert grpo.resume_point(f_, os.path.join(f_, "history.jsonl")) == 7
+    print("PASS resume point / atomic save")
 
 if __name__ == "__main__":
     test_spans()

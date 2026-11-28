@@ -29,6 +29,7 @@ import argparse
 import json
 import os
 import pickle
+import shutil
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
@@ -164,8 +165,8 @@ def load_policy(cfg, dev):
                       target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
                                       "gate_proj", "up_proj", "down_proj"])
     policy = get_peft_model(lm, lora)
-    adapter = os.path.join(cfg.out, "adapter")
-    if os.path.exists(os.path.join(adapter, "adapter_config.json")):
+    adapter = adapter_dir(cfg.out)
+    if adapter:
         from peft import set_peft_model_state_dict
         from safetensors.torch import load_file
         set_peft_model_state_dict(policy, load_file(os.path.join(adapter, "adapter_model.safetensors")))
@@ -278,16 +279,60 @@ def evaluate(policy, tok, val, cfg, dev, pool):
             "all_r": float((ka == "r").mean()), "all_o": float((ka == "o").mean())}
 
 
+def save_adapter(policy, out, it):
+    """Save the adapter and the iteration it has finished (it.json inside it) so that a copy of the
+    folder taken at any moment (a Modal volume commit) holds one complete adapter: write a fresh
+    adapter.tmp, then swap it in by two renames. Between them only adapter.old exists, which
+    adapter_dir falls back to."""
+    tmp, cur, old = (os.path.join(out, d) for d in ("adapter.tmp", "adapter", "adapter.old"))
+    shutil.rmtree(tmp, ignore_errors=True)
+    policy.save_pretrained(tmp)
+    with open(os.path.join(tmp, "it.json"), "w") as f:
+        json.dump({"it": it}, f)
+    shutil.rmtree(old, ignore_errors=True)
+    if os.path.isdir(cur):
+        os.rename(cur, old)
+    os.rename(tmp, cur)
+    shutil.rmtree(old, ignore_errors=True)
+
+
+def adapter_dir(out):
+    """The saved adapter folder (complete: it.json is written last), or None."""
+    for d in ("adapter", "adapter.old"):
+        p = os.path.join(out, d)
+        if os.path.exists(os.path.join(p, "it.json")) or (
+                d == "adapter" and os.path.exists(os.path.join(p, "adapter_config.json"))):
+            return p
+    return None
+
+
+def read_jsonl_tolerant(path):
+    """read_jsonl, skipping a line cut off mid-write (a crash or a commit during an append)."""
+    if not os.path.exists(path):
+        return []
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        for ln in f:
+            try:
+                rows.append(json.loads(ln))
+            except json.JSONDecodeError:
+                pass
+    return rows
+
+
 def resume_point(out, hist_path):
-    """Iteration to resume from: the one the saved adapter has finished (adapter_it.json), not the last
+    """Iteration to resume from: the one the saved adapter has finished (adapter/it.json), not the last
     one logged, which can be up to save_every - 1 later. History past that point is dropped, so the
-    rerun iterations are not logged twice. A run without adapter_it.json (saved before it existed)
-    resumes from the last logged iteration, as before."""
-    rows = read_jsonl(hist_path)
-    marker = os.path.join(out, "adapter_it.json")
-    if os.path.exists(marker):
-        start = json.load(open(marker))["it"]
-    elif os.path.exists(os.path.join(out, "adapter", "adapter_config.json")):
+    rerun iterations are not logged twice. A run whose adapter has no it.json (saved before it
+    existed) resumes from the last logged iteration, as before."""
+    rows = read_jsonl_tolerant(hist_path)
+    a = adapter_dir(out)
+    legacy = os.path.join(out, "adapter_it.json")       # 575b608..: marker beside the adapter
+    if a and os.path.exists(os.path.join(a, "it.json")):
+        start = json.load(open(os.path.join(a, "it.json")))["it"]
+    elif a and os.path.exists(legacy):
+        start = json.load(open(legacy))["it"]
+    elif a:
         done = [r for r in rows if r.get("kind") == "train"]
         return done[-1]["it"] + 1 if done else 0
     else:
@@ -386,14 +431,16 @@ def run(cfg: Config):
               f"kl {rec['kl']:.4f}  gen {tg:.0f}s  iter {rec['t_iter']:.0f}s  "
               f"total {time.time() - t0:.0f}s", flush=True)
         last = it + 1 == cfg.iters
-        if (it + 1) % cfg.save_every == 0 or last:
-            policy.save_pretrained(os.path.join(cfg.out, "adapter"))
-            with open(os.path.join(cfg.out, "adapter_it.json"), "w") as f:
-                json.dump({"it": it + 1}, f)
+        # eval, then save: saving draws no random numbers, so the order leaves training unchanged, and
+        # the "[grpo] saved" line comes after everything up to it + 1 is logged (the Modal launcher
+        # commits the volume on that line)
         if (it + 1) % cfg.eval_every == 0 or last:
             e = evaluate(policy, tok, val, cfg, dev, pool)
             append_jsonl(hist_path, [{"kind": "eval", "it": it + 1, **e}])
             print(f"[eval] it {it + 1}  " + "  ".join(f"{k} {x:.3f}" for k, x in e.items()), flush=True)
+        if (it + 1) % cfg.save_every == 0 or last:
+            save_adapter(policy, cfg.out, it + 1)
+            print(f"[grpo] saved adapter at it {it + 1}", flush=True)
     return policy
 
 

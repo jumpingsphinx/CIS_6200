@@ -21,8 +21,6 @@ import os
 import shlex
 import subprocess
 import sys
-import threading
-import time
 
 import modal
 
@@ -92,29 +90,24 @@ app = modal.App("cis6200-grpo", image=image)
 @app.function(volumes={"/vol": vol}, gpu="A100-40GB", cpu=4, memory=32768, timeout=24 * 3600,
               retries=modal.Retries(max_retries=2, initial_delay=30.0))
 def train(name: str, args: str):
-    """One run; commits the volume every 2 min so a retry resumes from the latest adapter."""
+    """One run. The volume is committed right after each adapter save (the "[grpo] saved" line), when
+    grpo is between iterations and the adapter folder is complete, so a retry resumes from it."""
     os.makedirs("/vol/grpo", exist_ok=True)
     out = f"/vol/grpo/{name}"
     cmd = [sys.executable, "-m", "code_rl.grpo", "--out", out, "--pool-dir", "/vol/pools",
            *shlex.split(COMMON), *shlex.split(args)]
     print(" ".join(cmd), flush=True)
-    stop = threading.Event()
-
-    def committer():
-        while not stop.wait(120):
-            try:
-                vol.commit()
-            except Exception as e:      # a failed commit is retried on the next tick
-                print(f"[modal] commit failed: {e}", flush=True)
-
-    threading.Thread(target=committer, daemon=True).start()
     with open(f"{out}.log", "a") as log:
         p = subprocess.Popen(cmd, cwd="/repo", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         for line in p.stdout:
             log.write(line); log.flush()
             print(line, end="", flush=True)
+            if line.startswith("[grpo] saved adapter"):
+                try:
+                    vol.commit()
+                except Exception as e:      # the next save commits again
+                    print(f"[modal] commit failed: {e}", flush=True)
         p.wait()
-    stop.set()
     vol.commit()
     if p.returncode:
         raise RuntimeError(f"{name}: grpo exited {p.returncode}")

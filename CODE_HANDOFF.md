@@ -538,10 +538,14 @@ breaks `peft`; the install cell uninstalls it. Measured: about 1 h 35 min per H 
    kinds by position: the end-only prediction), tables in `/grpo/<name>.sample.txt`.
 6. `modal volume get cis6200-grpo /grpo runs/modal` pulls `history.jsonl`, adapters, logs and samples.
 
-Per-H settings are in `HSET` there. Containers commit the volume every 2 min and are retried twice;
-a retry resumes from the last saved adapter. Resume now uses `adapter_it.json` (written with each
-save), not the last logged iteration, and drops history past it (`grpo.resume_point`): before, a run
-resumed after a crash skipped up to `save_every - 1` iterations it had logged but not saved.
+Per-H settings are in `HSET` there. Containers are retried twice, and a retry resumes from the last
+saved adapter. The volume is committed right after each save (on the `[grpo] saved adapter` line),
+not on a timer: a timed commit could catch `save_pretrained` half-way. Saves are atomic
+(`grpo.save_adapter`: write `adapter.tmp`, swap in by rename; the iteration is in `adapter/it.json`),
+resume reads that iteration, not the last logged one, drops history past it and skips a line cut off
+mid-write (`grpo.resume_point`). Before 575b608 a resumed run skipped up to `save_every - 1` iterations
+it had logged but not saved. Eval now runs before the save in an iteration; saving draws no random
+numbers, so training is unchanged (checked: identical rewards and evals on a 0.5B run).
 
 A folder passed as `--out` is resumed, never regenerated: use a new name for every change of settings.
 
@@ -550,7 +554,20 @@ A folder passed as `--out` is resumed, never regenerated: use a new name for eve
 - **Mac: verified 2026-11-11** (M4 Pro, 48 GB). Both test modules pass and the 3B audit ran with
   `--backend hf` on MPS. Needs Python ≥ 3.10 (`tempfile.TemporaryDirectory(ignore_cleanup_errors=)`);
   the system Python 3.9 fails, so use a venv (`uv venv --python 3.12 .venv`).
-- **The vLLM backend has never run.** Only `--backend hf` has (open-r1 audit, Colab A100).
+- **The vLLM backend has never run.** Only `--backend hf` has (open-r1 audit, Colab A100). Its
+  `SamplingParams` do not pin `repetition_penalty=1.0` / `top_k=-1` as the hf backend does, so it would
+  inherit Qwen's `generation_config.json` penalties: fix before using it.
+- **Two definitions of final success.** `grpo.py` / `grpo_sample.py` (`truth_success`) use `v[-1]`: the
+  program's final output is right. `chain_analyze.py` (the audits, §3b–3c) uses `v.all()`: every
+  intermediate state is right. They differ on 0.3–2.5% of rollouts (an error repaired downstream), so
+  audit base rates and GRPO evals differ by under a point. GRPO numbers in this file are `v[-1]`.
+- **Resume is exact in the task batches only.** On resume the torch RNG is reseeded from `cfg.seed`
+  rather than continued, so sampling after a resume differs from an uninterrupted run (statistically
+  the same); the flips arm's verdict flips are not replayed either; `config.json` is rewritten from
+  the command line (harmless with the same arguments). Note any run that resumed.
+- **`bench.group_weight("maxrl")` fixed 2026-11-27**: it clamped the group total K to 1, which shrank
+  the weight when K < 1, possible only with fractional rewards (end_only). Every MaxRL result (A4, D1,
+  D2) used per-step credit (0/1 rewards), so none changes.
 - **Model-written code runs with the caller's permissions**, behind a process and a time limit only.
   The chain tasks are short list functions, so the risk is low, not zero. A separate user account or a
   container is the cautious option on a personal machine.
