@@ -67,7 +67,27 @@ def test_arms():
     print(f"PASS arms ({n_checked} tasks)")
 
 
+def test_resume_point():
+    import json, os, tempfile
+    from code_rl.audit import append_jsonl, read_jsonl
+    d = tempfile.mkdtemp()
+    h = os.path.join(d, "history.jsonl")
+    assert grpo.resume_point(d, h) == 0
+    rows = [{"kind": "eval", "it": 0}] + [{"kind": "train", "it": i} for i in range(13)]
+    rows.insert(11, {"kind": "eval", "it": 10})
+    append_jsonl(h, rows)
+    assert grpo.resume_point(d, h) == 0 and read_jsonl(h) == []      # no adapter: start over
+    append_jsonl(h, rows)
+    json.dump({"it": 10}, open(os.path.join(d, "adapter_it.json"), "w"))
+    assert grpo.resume_point(d, h) == 10
+    kept = read_jsonl(h)
+    assert [r["it"] for r in kept if r["kind"] == "train"] == list(range(10))
+    assert [r["it"] for r in kept if r["kind"] == "eval"] == [0, 10]
+    print("PASS resume point")
+
+
 if __name__ == "__main__":
     test_spans()
     test_token_advantages()
     test_arms()
+    test_resume_point()

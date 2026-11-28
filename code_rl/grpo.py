@@ -28,6 +28,7 @@ Blind steps are chosen by primitive (--blind-prim): every step of the task that 
 import argparse
 import json
 import os
+import pickle
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
@@ -70,6 +71,7 @@ class Config:
     k_val: int = 4                 # samples per val task at eval
     eval_batch: int = 0            # val tasks per eval generate() call (0: B); speed only
     eval_every: int = 10
+    pool_dir: str = ""             # cache task pools here (pickles; see make_pool); "" = regenerate
     save_every: int = 25
     grad_ckpt: bool = True
     seed: int = 0
@@ -81,14 +83,32 @@ def blind_steps(task, prim):
     return [t for t, s in enumerate(task["steps"]) if s["prim"] == prim]
 
 
-def make_pool(n, H, seed, prim=None):
-    """n tasks, each containing `prim` if given (generated in rounds and filtered)."""
+def pool_path(cache_dir, n, H, seed, prim):
+    return os.path.join(cache_dir, f"pool_H{H}_n{n}_s{seed}_{prim}.pkl")
+
+
+def make_pool(n, H, seed, prim=None, cache_dir=""):
+    """n tasks, each containing `prim` if given (generated in rounds and filtered). Deterministic in
+    (n, H, seed, prim). With cache_dir the pool is read from / written to a pickle there: at H = 32 a
+    task takes about 2 s to generate (rejection sampling), so a 1600-task round is about an hour."""
+    path = pool_path(cache_dir, n, H, seed, prim) if cache_dir else ""
+    if path and os.path.exists(path):
+        with open(path, "rb") as f:
+            return pickle.load(f)
     out, s = [], seed
     while len(out) < n:
-        ts = chain.make_tasks(max(64, 2 * (n - len(out))), H, s)
+        # tries only bounds the rejection loop, so raising it leaves every pool that already
+        # generated unchanged; the default 500 fails at H = 32
+        ts = chain.make_tasks(max(64, 2 * (n - len(out))), H, s, tries=50_000)
         out += [t for t in ts if prim is None or blind_steps(t, prim)]
         s += 10_007
-    return out[:n]
+    out = out[:n]
+    if path:
+        os.makedirs(cache_dir, exist_ok=True)
+        with open(path + ".tmp", "wb") as f:
+            pickle.dump(out, f)
+        os.replace(path + ".tmp", path)
+    return out
 
 
 def reward_verdicts(task, row, cfg, rng):
@@ -258,6 +278,30 @@ def evaluate(policy, tok, val, cfg, dev, pool):
             "all_r": float((ka == "r").mean()), "all_o": float((ka == "o").mean())}
 
 
+def resume_point(out, hist_path):
+    """Iteration to resume from: the one the saved adapter has finished (adapter_it.json), not the last
+    one logged, which can be up to save_every - 1 later. History past that point is dropped, so the
+    rerun iterations are not logged twice. A run without adapter_it.json (saved before it existed)
+    resumes from the last logged iteration, as before."""
+    rows = read_jsonl(hist_path)
+    marker = os.path.join(out, "adapter_it.json")
+    if os.path.exists(marker):
+        start = json.load(open(marker))["it"]
+    elif os.path.exists(os.path.join(out, "adapter", "adapter_config.json")):
+        done = [r for r in rows if r.get("kind") == "train"]
+        return done[-1]["it"] + 1 if done else 0
+    else:
+        start = 0
+    keep = [r for r in rows if (r["it"] < start if r.get("kind") == "train" else r["it"] <= start)]
+    if start == 0:
+        keep = []
+    if len(keep) != len(rows):
+        with open(hist_path, "w") as f:
+            for r in keep:
+                f.write(json.dumps(r) + "\n")
+    return start
+
+
 def run(cfg: Config):
     import torch
     os.makedirs(cfg.out, exist_ok=True)
@@ -268,13 +312,12 @@ def run(cfg: Config):
     torch.manual_seed(cfg.seed)
     rng = np.random.default_rng(cfg.seed)
     prim = cfg.blind_prim if cfg.require_blind else None
-    train = make_pool(cfg.n_train, cfg.H, cfg.seed, prim)
-    val = make_pool(cfg.n_val, cfg.H, cfg.seed + 999_983, prim)
+    train = make_pool(cfg.n_train, cfg.H, cfg.seed, prim, cfg.pool_dir)
+    val = make_pool(cfg.n_val, cfg.H, cfg.seed + 999_983, prim, cfg.pool_dir)
     tok, policy = load_policy(cfg, dev)
     opt = torch.optim.AdamW([p for p in policy.parameters() if p.requires_grad], lr=cfg.lr)
     hist_path = os.path.join(cfg.out, "history.jsonl")
-    done = [r for r in read_jsonl(hist_path) if r.get("kind") == "train"]
-    start = done[-1]["it"] + 1 if done else 0
+    start = resume_point(cfg.out, hist_path)
     pool = ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1))
     print(f"[grpo] {cfg.model} on {dev}, arm {cfg.arm} blind {cfg.blind_prim}, credit {cfg.credit}, "
           f"from iter {start}", flush=True)
@@ -345,6 +388,8 @@ def run(cfg: Config):
         last = it + 1 == cfg.iters
         if (it + 1) % cfg.save_every == 0 or last:
             policy.save_pretrained(os.path.join(cfg.out, "adapter"))
+            with open(os.path.join(cfg.out, "adapter_it.json"), "w") as f:
+                json.dump({"it": it + 1}, f)
         if (it + 1) % cfg.eval_every == 0 or last:
             e = evaluate(policy, tok, val, cfg, dev, pool)
             append_jsonl(hist_path, [{"kind": "eval", "it": it + 1, **e}])
@@ -352,14 +397,19 @@ def run(cfg: Config):
     return policy
 
 
-def main():
+def parse_config(argv=None):
+    """Config from command-line flags, one per field (underscores as dashes); later flags win."""
     ap = argparse.ArgumentParser()
     for k, v in asdict(Config()).items():
         if isinstance(v, bool):
             ap.add_argument(f"--{k.replace('_', '-')}", type=lambda s: s.lower() in ("1", "true", "yes"), default=v)
         else:
             ap.add_argument(f"--{k.replace('_', '-')}", type=type(v), default=v)
-    run(Config(**vars(ap.parse_args())))
+    return Config(**vars(ap.parse_args(argv)))
+
+
+def main():
+    run(parse_config())
 
 
 if __name__ == "__main__":
