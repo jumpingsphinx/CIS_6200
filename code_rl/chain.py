@@ -238,13 +238,95 @@ def make_tasks(n, H, seed=0, **kw):
     return out
 
 
-def build_prompt(task):
+def _ordinal(k):
+    return f"{k}{'th' if 10 <= k % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(k % 10, 'th')}"
+
+
+def example(task, t, tries=400):
+    """A short input/output pair for step t in its stated reading, on which the two readings
+    differ (None if none found). Drawn fresh, not from the task's test inputs, and seeded by
+    task id and step so the prompt is deterministic."""
+    st = task["steps"][t]
+    rng = random.Random(f"{task.get('id', '')}/{t}")
+    p = st["params"]
+    base = p["k"] if st["prim"] in ("keep_ge", "keep_le") else 0
+    n = p.get("n", 0)
+    f, g = ref(st), ref(st, True)
+    key = lambda xs: (len(xs), -len(set(xs)), sum(abs(x - base) for x in xs))  # short, varied
+    best = None
+    for _ in range(tries):
+        L = rng.randint(max(4, n + 2), max(6, n + 4))
+        xs = [rng.randint(base - 5, base + 5) for _ in range(L)]
+        if f(list(xs)) != g(list(xs)) and (best is None or key(xs) < key(best)):
+            best = xs
+    return None if best is None else (best, f(list(best)))
+
+
+# v3: a note per reading naming the trap that the base model falls into (audit, H = 8: it writes the
+# Python idiom whatever the statement says). Both readings of a primitive get a note, so the hint is
+# symmetric; primitives the model already follows in both readings get none.
+HINTS = {
+    "dedupe": ("Note: keep the FIRST occurrence of each value.",
+               "Note: keep the LAST occurrence of each value; `list(dict.fromkeys(xs))` or a `seen` "
+               "set scanning left to right keeps the first one, which is wrong here."),
+    "floor_div": ("Note: this is Python's `x // {k}`; do not round toward zero.",
+                  "Note: Python's `x // {k}` rounds toward negative infinity, which is wrong here for "
+                  "negative x; use `int(x / {k})` or handle the sign yourself."),
+    "mod": ("Note: this is Python's `x % {k}`.",
+            "Note: Python's `x % {k}` is never negative, which is wrong here for negative x; for "
+            "negative x the result is `-(-x % {k})`."),
+    "running_sum": ("Note: element i becomes `sum(xs[:i + 1])`; the output has the same length as the input.",
+                    "Note: element i becomes `sum(xs[:i])`, so the first is 0 and the last input element "
+                    "is not counted anywhere; the output has the same length as the input."),
+    "top_n": ("Note: the output is sorted from largest to smallest; duplicate values count separately.",
+              "Note: do not sort the output; keep the chosen elements in the order they appear in xs; "
+              "duplicate values count separately."),
+    "mirror": ("Note: the result has 2 * len(xs) elements.",
+               "Note: the result has 2 * len(xs) - 1 elements; the last element of xs appears once, in "
+               "the middle."),
+    "chunk_sum": ("Note: the output has ceil(len(xs) / {k}) elements; a list shorter than {k} is one group.",
+                  "Note: the output has len(xs) // {k} elements; leftover elements at the end are dropped."),
+    "sort_abs": ("Note: Python's `sorted` is stable, so `sorted(xs, key=abs)` keeps ties in order; "
+                 "`xs.index(x)` as a tie-breaker is wrong when values repeat.",
+                 "Note: for equal absolute values the negative one comes first, e.g. -2 before 2."),
+    "every_kth": ("Note: the elements at 0-based indices {k1}, {k21}, ... are removed; all others are kept.",
+                  "Note: the elements at 0-based indices 0, {k}, {k2}, ... are removed; all others are kept."),
+}
+
+
+def step_text(task, t, prompt="v1"):
+    """v1: the statement as audited and piloted. v2: ordinals spelled out ("3rd", not "3-th")
+    and a worked example on which the two readings differ. v3: ordinals spelled out and a
+    pitfall note (HINTS), no example."""
+    s = task["steps"][t]
+    text = statement(s["prim"], s["params"], s["right"])
+    if prompt == "v1":
+        return text
+    if prompt not in ("v2", "v3"):
+        raise ValueError(prompt)
+    if s["prim"] == "every_kth":
+        text = text.replace(f"every {s['params']['k']}-th", f"every {_ordinal(s['params']['k'])}")
+    if prompt == "v2":
+        ex = example(task, t)
+        if ex is not None:
+            text += f" Example: {ex[0]} -> {ex[1]}."
+    elif s["prim"] in HINTS:
+        p = dict(s["params"])
+        if "k" in p:
+            p.update(k1=p["k"] - 1, k21=2 * p["k"] - 1)
+        text += " " + HINTS[s["prim"]][s["right"]].format(**p)
+    return text
+
+
+def build_prompt(task, prompt="v1"):
     H = len(task["steps"])
-    lines = "\n".join(f"step_{t + 1}: {statement(s['prim'], s['params'], s['right'])}"
-                      for t, s in enumerate(task["steps"]))
+    lines = "\n".join(f"step_{t + 1}: {step_text(task, t, prompt)}" for t in range(H))
     return (f"Write {H} Python functions, step_1 to step_{H}. Each takes a list of integers "
             f"`xs` and returns a new list of integers. They will be applied in order, each to "
             f"the result of the one before.\n\n{lines}\n\n"
+            f"Use exactly these names and signatures (helper functions are allowed, but each "
+            f"step must be its own function with this name):\n\n"
+            + "\n".join(f"def step_{t + 1}(xs):" for t in range(H)) + "\n\n"
             f"Reply with a single ```python code block that defines all {H} functions and "
             f"nothing else.")
 
@@ -260,15 +342,49 @@ def program(task, readings=None):
 
 def split_steps(code, H):
     """preamble (everything before the first step) and the source of each step_t, None if
-    missing. Each step is run separately so a syntax error in one does not take the others down."""
-    lines = code.split("\n")
+    missing. Each step is run separately so a syntax error in one does not take the others down.
+    `stepN` is read as `step_N` everywhere (definitions and calls), a common naming slip."""
+    lines = re.sub(r"\bstep(\d+)\b", r"step_\1", code).split("\n")
+    first, ranges = step_line_ranges(lines, H)
+    steps = [None if r is None else "\n".join(lines[r[0]:r[1]]) for r in ranges]
+    return "\n".join(lines[:first]), steps
+
+
+def step_line_ranges(lines, H):
+    """(first step line, [(start, end) line range of each step_t, or None]). A step runs to
+    the next `def step_` line; a redefinition wins, as in Python."""
     starts = [(i, int(m.group(1))) for i, ln in enumerate(lines)
-              if (m := re.match(r"def step_(\d+)\s*\(", ln))]
-    steps = [None] * H
+              if (m := re.match(r"def step_?(\d+)\s*\(", ln))]
+    ranges = [None] * H
     for (i, t), nxt in zip(starts, starts[1:] + [(len(lines), 0)]):
         if 1 <= t <= H:
-            steps[t - 1] = "\n".join(lines[i:nxt[0]])       # a redefinition wins, as in Python
-    return "\n".join(lines[:starts[0][0]] if starts else []), steps
+            ranges[t - 1] = (i, nxt[0])
+    return (starts[0][0] if starts else 0), ranges
+
+
+def code_block_lines(text):
+    """(start, end) line range of the code that data.extract_code returns from `text`:
+    the first fenced block (to the end if never closed), or the whole text."""
+    lines = text.split("\n")
+    for i, ln in enumerate(lines):
+        if ln.strip().startswith("```"):
+            for j in range(i + 1, len(lines)):
+                if lines[j].strip().startswith("```"):
+                    return i + 1, j
+            return i + 1, len(lines)
+    return 0, len(lines)
+
+
+def step_char_spans(text, H):
+    """Character range [c0, c1) of each step function inside the raw completion `text`, or
+    None if the step is missing: the same split score_rollout uses, mapped back to the text,
+    so per-step credit lands on exactly the code that was scored."""
+    lines = text.split("\n")
+    s, _e = code_block_lines(text)
+    _, ranges = step_line_ranges(lines[s:_e], H)
+    starts = np.cumsum([0] + [len(ln) + 1 for ln in lines])        # char offset of each line
+    return [None if r is None else (int(starts[s + r[0]]), int(starts[s + r[1]]))
+            for r in ranges]
 
 
 # Runs in a child interpreter. Steps are exec'd one by one into a shared namespace; every
@@ -284,11 +400,16 @@ if ALARM:
         raise TimeoutError
     signal.signal(signal.SIGALRM, _raise)
 
+TIMED_OUT = object()
+dead = set()          # ids of functions that hit the alarm once: not called again
+
 def guarded(f, *a):
     if ALARM:
         signal.setitimer(signal.ITIMER_REAL, P["limit"])
     try:
         return f(*a)
+    except TimeoutError:
+        return TIMED_OUT
     except BaseException:
         return None
     finally:
@@ -303,7 +424,15 @@ def clean(y):
     return None
 
 def call(f, x):
-    return clean(guarded(f, list(x))) if callable(f) and x is not None else None
+    # A looping step would otherwise burn the limit on every input (2 x 16 calls) and
+    # exceed the whole-rollout timeout, losing every step instead of just this one.
+    if not callable(f) or x is None or id(f) in dead:
+        return None
+    y = guarded(f, list(x))
+    if y is TIMED_OUT:
+        dead.add(id(f))
+        return None
+    return clean(y)
 
 ns = {"__name__": "solution"}
 guarded(exec, P["preamble"], ns)

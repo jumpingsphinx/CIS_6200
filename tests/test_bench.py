@@ -67,7 +67,16 @@ def test_credit_shapes():
                        (R - R.mean(1, keepdims=True)) / (R.std(1, keepdims=True) + 1e-6))
 
 
+def test_maxrl_fractional():
+    """MaxRL weight G * R / K must divide by K also when K < 1 (fractional end_only rewards)."""
+    from bench import group_weight
+    R = np.array([[0.25, 0.0, 0.0, 0.0], [1.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0]])
+    w = group_weight(R, "maxrl")
+    assert np.allclose(w[0], [4.0, 0, 0, 0]) and np.allclose(w[1], [2.0, 2.0, 0, 0]) and not w[2].any()
+
+
 if __name__ == "__main__":
+    test_maxrl_fractional()
     test_gradients()
     test_credit_shapes()
     print("PASS")

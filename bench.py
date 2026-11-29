@@ -94,8 +94,8 @@ def group_weight(R, estimator, eps=1e-6):
     if estimator == "rloo":
         return R - (R.sum(1, keepdims=True) - R) / (G - 1)
     if estimator == "maxrl":
-        K = R.sum(1, keepdims=True)
-        return np.where(K > 0, G * R / np.maximum(K, 1), 0.0)
+        K = R.sum(1, keepdims=True)     # R may be fractional (end_only: mean verdict), so K in (0, 1)
+        return np.where(K > 0, G * R / np.where(K > 0, K, 1.0), 0.0)   # is divided by, not clamped to 1
     raise ValueError(estimator)
 
 

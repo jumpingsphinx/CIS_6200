@@ -20,11 +20,11 @@ from .audit import append_jsonl, chunks, make_generator, read_jsonl, stage_gener
 from .data import extract_code
 
 
-def stage_tasks(out, n, H, n_val, seed=0):
+def stage_tasks(out, n, H, n_val, seed=0, tries=500):
     path = os.path.join(out, "tasks.jsonl")
     if os.path.exists(path):
         return read_jsonl(path)
-    tasks = chain.make_tasks(n, H, seed)
+    tasks = chain.make_tasks(n, H, seed, tries=tries)
     for i, t in enumerate(tasks):
         t["split"] = "val" if i < n_val else "train"
     # the reference program must score as all-right on its own task before anything else is trusted
@@ -67,6 +67,8 @@ def main():
     ap.add_argument("--gen-batch", type=int, default=16)
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--tries", type=int, default=500, help="generator attempts per task (H = 32 needs ~5000)")
+    ap.add_argument("--prompt", default="v1", choices=["v1", "v2", "v3"], help="chain.step_text versions")
     ap.add_argument("--stage", default="all", choices=["all", "tasks", "generate", "score"])
     a = ap.parse_args()
     a.max_new_tokens = a.max_new_tokens or 96 * a.H + 64
@@ -76,11 +78,11 @@ def main():
     if not os.path.exists(meta):
         with open(meta, "w") as f:
             json.dump(vars(a), f, indent=1)
-    tasks = stage_tasks(a.out, a.n, a.H, a.n_val, a.seed)
+    tasks = stage_tasks(a.out, a.n, a.H, a.n_val, a.seed, a.tries)
     print(f"[tasks] {len(tasks)} tasks, H = {len(tasks[0]['steps'])}")
     if a.stage in ("all", "generate"):
         gen = make_generator(a.backend, a.model, a.k, a.temperature, a.max_new_tokens, a.seed)
-        stage_generate(a.out, tasks, gen, a.gen_batch, prompt_fn=chain.build_prompt)
+        stage_generate(a.out, tasks, gen, a.gen_batch, prompt_fn=lambda t: chain.build_prompt(t, a.prompt))
         del gen
     if a.stage in ("all", "score"):
         stage_score(a.out, tasks, a.workers)

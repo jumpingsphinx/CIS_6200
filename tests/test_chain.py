@@ -118,6 +118,7 @@ def test_runner(task):
     mut = full({0: step(0).replace("def step_1(xs):", "def step_1(xs):\n    ys = list(xs)\n    xs.clear()\n    xs = ys")})
     assert kinds(mut) == "r" * H
     assert kinds("no code at all") == "n" * H
+    assert kinds(full({}).replace("step_", "step")) == "r" * H                      # step1 read as step_1
     loop = kinds(full({1: "def step_2(xs):\n    while True:\n        pass\n"}))
     if hasattr(signal, "SIGALRM"):
         assert loop == "rnrr"              # per-call alarm: only the looping step is lost
@@ -157,8 +158,27 @@ def test_audit(tasks):
     print("PASS audit + analysis")
 
 
+def test_prompt_v2():
+    """Every v2 example tells the two readings apart and is the stated reading's output; v1 is unchanged."""
+    for H in (4, 8):
+        for t in chain.make_tasks(20, H, seed=3):
+            for i, st in enumerate(t["steps"]):
+                xs, ys = chain.example(t, i)
+                assert ys == chain.ref(st)(list(xs)) != chain.ref(st, True)(list(xs)), (st, xs)
+                assert f"Example: {xs} -> {ys}." in chain.step_text(t, i, "v2")
+                assert chain.step_text(t, i) == chain.statement(st["prim"], st["params"], st["right"])
+            assert chain.build_prompt(t, "v2") == chain.build_prompt(t, "v2")   # deterministic
+            assert "-th" not in chain.build_prompt(t, "v2")
+            for i, st in enumerate(t["steps"]):
+                v3 = chain.step_text(t, i, "v3")
+                assert "{" not in v3 and "Example" not in v3 and "-th" not in v3
+                assert ("Note:" in v3) == (st["prim"] in chain.HINTS)
+    print("PASS prompt v2")
+
+
 if __name__ == "__main__":
     test_primitives()
+    test_prompt_v2()
     tasks = test_generator()
     test_suites(tasks)
     test_runner(tasks[0])
