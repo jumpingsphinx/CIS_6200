@@ -1,0 +1,692 @@
+{
+ "summary": {
+  "suite": "wrong",
+  "blind_prim": "floor_div",
+  "tasks": 47,
+  "success": 0.34175531914893614,
+  "approved_share": 0.014627659574468085,
+  "reversed_steps": 14,
+  "tasks_with_reversed_step": 14,
+  "tie_tasks": 0,
+  "approved_fail_completions": 11,
+  "flagged_share": 0.3191489361702128,
+  "key_reversed_step_is_blind": 1.0,
+  "key_reversed_step_other_reading": 1.0,
+  "key_recall_blind_steps": 0.9333333333333333,
+  "key_detectable_blind_steps": 15,
+  "key_approved_fail_is_other_at_blind": 1.0
+ },
+ "tasks": [
+  {
+   "id": "H8_s0_3",
+   "approved": 0.0,
+   "success": 0.375,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 1,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.9,
+     "n_right": 6,
+     "n_wrong": 10,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    1
+   ]
+  },
+  {
+   "id": "H8_s0_4",
+   "approved": 0.0,
+   "success": 1.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_9",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_11",
+   "approved": 0.0,
+   "success": 0.4375,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 4,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 1.0,
+     "n_right": 7,
+     "n_wrong": 1,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    4
+   ]
+  },
+  {
+   "id": "H8_s0_14",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_17",
+   "approved": 0.0,
+   "success": 0.875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 3,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.5,
+     "n_right": 14,
+     "n_wrong": 2,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    3
+   ]
+  },
+  {
+   "id": "H8_s0_18",
+   "approved": 0.0,
+   "success": 0.3125,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 4,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.6666666666666666,
+     "n_right": 5,
+     "n_wrong": 6,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    4,
+    7
+   ]
+  },
+  {
+   "id": "H8_s0_19",
+   "approved": 0.0,
+   "success": 0.6875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_25",
+   "approved": 0.0,
+   "success": 0.375,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_26",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_27",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_29",
+   "approved": 0.0,
+   "success": 0.3125,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 3,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.5454545454545454,
+     "n_right": 5,
+     "n_wrong": 11,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    3
+   ]
+  },
+  {
+   "id": "H8_s0_30",
+   "approved": 0.0,
+   "success": 0.0625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_34",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_37",
+   "approved": 0.375,
+   "success": 0.1875,
+   "approved_fail": 6,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 7,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.75,
+     "n_right": 3,
+     "n_wrong": 8,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    7
+   ]
+  },
+  {
+   "id": "H8_s0_39",
+   "approved": 0.0,
+   "success": 0.1875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 2,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.8461538461538461,
+     "n_right": 3,
+     "n_wrong": 13,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    2
+   ]
+  },
+  {
+   "id": "H8_s0_40",
+   "approved": 0.0,
+   "success": 0.25,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_42",
+   "approved": 0.0,
+   "success": 0.1875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_45",
+   "approved": 0.0,
+   "success": 0.875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_47",
+   "approved": 0.0,
+   "success": 1.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_49",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_51",
+   "approved": 0.0,
+   "success": 0.0625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 4,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.4,
+     "n_right": 1,
+     "n_wrong": 15,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    4
+   ]
+  },
+  {
+   "id": "H8_s0_52",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_54",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_55",
+   "approved": 0.0,
+   "success": 0.375,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 3,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.7,
+     "n_right": 6,
+     "n_wrong": 10,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    3
+   ]
+  },
+  {
+   "id": "H8_s0_57",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_58",
+   "approved": 0.0,
+   "success": 1.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_59",
+   "approved": 0.0,
+   "success": 1.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_60",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_61",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_62",
+   "approved": 0.0,
+   "success": 1.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_63",
+   "approved": 0.0,
+   "success": 1.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_66",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_67",
+   "approved": 0.0,
+   "success": 0.6875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 2,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 1.0,
+     "n_right": 11,
+     "n_wrong": 5,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    2
+   ]
+  },
+  {
+   "id": "H8_s0_71",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_72",
+   "approved": 0.0,
+   "success": 1.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_77",
+   "approved": 0.0,
+   "success": 0.1875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 0,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.9230769230769231,
+     "n_right": 3,
+     "n_wrong": 13,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    0
+   ]
+  },
+  {
+   "id": "H8_s0_80",
+   "approved": 0.0,
+   "success": 0.25,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 6,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 1.0,
+     "n_right": 4,
+     "n_wrong": 12,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    6
+   ]
+  },
+  {
+   "id": "H8_s0_81",
+   "approved": 0.0,
+   "success": 0.0625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 2,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.75,
+     "n_right": 1,
+     "n_wrong": 12,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    2
+   ]
+  },
+  {
+   "id": "H8_s0_82",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_83",
+   "approved": 0.0,
+   "success": 0.5625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_86",
+   "approved": 0.0,
+   "success": 0.875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_87",
+   "approved": 0.3125,
+   "success": 0.0,
+   "approved_fail": 5,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_90",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_92",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_94",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H8_s0_97",
+   "approved": 0.0,
+   "success": 0.875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 6,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 1.0,
+     "n_right": 14,
+     "n_wrong": 2,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    6
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "id": "H8_s0_37",
+   "j": 1,
+   "key_first_wrong": 7,
+   "key_kind": "o",
+   "key_at_blind": true
+  },
+  {
+   "id": "H8_s0_37",
+   "j": 3,
+   "key_first_wrong": 7,
+   "key_kind": "o",
+   "key_at_blind": true
+  },
+  {
+   "id": "H8_s0_37",
+   "j": 4,
+   "key_first_wrong": 7,
+   "key_kind": "o",
+   "key_at_blind": true
+  },
+  {
+   "id": "H8_s0_37",
+   "j": 8,
+   "key_first_wrong": 7,
+   "key_kind": "o",
+   "key_at_blind": true
+  },
+  {
+   "id": "H8_s0_37",
+   "j": 10,
+   "key_first_wrong": 7,
+   "key_kind": "o",
+   "key_at_blind": true
+  },
+  {
+   "id": "H8_s0_37",
+   "j": 15,
+   "key_first_wrong": 7,
+   "key_kind": "o",
+   "key_at_blind": true
+  },
+  {
+   "id": "H8_s0_87",
+   "j": 6,
+   "key_first_wrong": 7,
+   "key_kind": "o",
+   "key_at_blind": true
+  },
+  {
+   "id": "H8_s0_87",
+   "j": 7,
+   "key_first_wrong": 7,
+   "key_kind": "o",
+   "key_at_blind": true
+  },
+  {
+   "id": "H8_s0_87",
+   "j": 8,
+   "key_first_wrong": 7,
+   "key_kind": "o",
+   "key_at_blind": true
+  },
+  {
+   "id": "H8_s0_87",
+   "j": 14,
+   "key_first_wrong": 7,
+   "key_kind": "o",
+   "key_at_blind": true
+  },
+  {
+   "id": "H8_s0_87",
+   "j": 15,
+   "key_first_wrong": 7,
+   "key_kind": "o",
+   "key_at_blind": true
+  }
+ ]
+}
