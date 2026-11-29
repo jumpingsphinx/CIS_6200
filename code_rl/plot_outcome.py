@@ -14,7 +14,15 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from style import GRID, INK, MUTED, PAPER, RC, VERIFIER_COLOR
+try:
+    from style import GRID, INK, MUTED, PAPER, RC, VERIFIER_COLOR
+except ImportError:   # style.py not in this checkout: the same palette inline
+    INK, MUTED, GRID, PAPER = "#1B2433", "#5B6472", "#E6E6E6", "#FFFFFF"
+    VERIFIER_COLOR = {"oracle": INK, "blind_spot": "#C8553D", "random_flip": "#2F6FB3", "incomplete": "#D99A1E"}
+    RC = {"figure.facecolor": PAPER, "axes.facecolor": PAPER, "savefig.facecolor": PAPER,
+          "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED,
+          "axes.titlecolor": INK, "axes.spines.top": False, "axes.spines.right": False,
+          "legend.frameon": False, "axes.axisbelow": True, "grid.color": GRID}
 
 RES = "results/chain_outcome"
 OUT = "figures/chain_outcome"
