@@ -213,10 +213,10 @@ def fig_column():
 
 def save(fig, name, dpi=300):
     os.makedirs(OUT, exist_ok=True)
-    for ext in ("png", "pdf"):
+    for ext in ("png", "pdf", "svg"):
         fig.savefig(f"{OUT}/{name}.{ext}", dpi=dpi, bbox_inches="tight")
     plt.close(fig)
-    print(f"wrote {OUT}/{name}.png|pdf")
+    print(f"wrote {OUT}/{name}.png|pdf|svg")
 
 
 if __name__ == "__main__":

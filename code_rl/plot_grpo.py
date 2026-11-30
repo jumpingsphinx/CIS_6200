@@ -47,7 +47,7 @@ def load():
     runs = {}
     for root in ROOTS:
         for f in glob.glob(f"{root}/grpo_H*_q3_4b/history.jsonl"):
-            name = f.split("/")[-2]
+            name = os.path.basename(os.path.dirname(f))
             if name in runs:
                 continue
             _, h, arm, prim, credit, *_ = name.split("_")
@@ -159,7 +159,7 @@ def fig_h4_verifiers(runs):
 
 
 def save(fig, name):
-    for ext in ("png", "pdf"):
+    for ext in ("png", "pdf", "svg"):
         fig.savefig(f"{OUT}/{name}.{ext}", dpi=200 if ext == "png" else None, bbox_inches="tight")
     plt.close(fig)
 
