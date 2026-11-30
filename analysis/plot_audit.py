@@ -1,6 +1,7 @@
 """Poster figure for the outcome audit (toy track, H = 16).
 
-    python -m analysis.plot_audit          # writes figures/audit/audit_poster.png|pdf
+    python -m analysis.plot_audit          # writes figures/audit/audit_poster.png|pdf (wide) and
+                                           # audit_poster_column.png|pdf (one poster column, larger text)
 
 One row per verifier, two blocks, one per way of giving credit in training:
   per-step credit             the audit reads the verifier by its verdict on the single step
@@ -151,15 +152,75 @@ def fig_poster():
     return R
 
 
-def save(fig, name):
+def fig_column():
+    """The same rows laid out for one poster column: larger text, no caption inside the image. Units are inches."""
+    R, _ = rows()
+    W, PITCH, TW, BW, SMAX, XL = 7.36, 0.42, 1.30, 1.15, 0.62, 1.50      # XL = right edge of the row labels
+    x0 = {"per_step": 1.62, "trajectory": 4.50}
+    short = {"random flips, rate 0.03": "random flips 0.03", "random flips, rate 0.3": "random flips 0.3"}
+    y, heads = 0.90, {}
+    for r in R:                                          # one header line above each blind-spot block
+        if r["block"] and r["block"] not in heads:
+            heads[r["block"]] = y + 0.05
+            y += 0.40
+        r["yc"] = y
+        y += PITCH
+    y_lo, y_hi = R[0]["yc"], y
+    Hh = y_hi + 0.30
+    fig = plt.figure(figsize=(W, Hh))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, W)
+    ax.set_ylim(Hh, 0)
+    ax.axis("off")
+    ref = {k: R[0][f"s_{k}"] for k in x0}
+    for r in R:
+        y = r["yc"]
+        ax.text(XL, y + PITCH / 2, short.get(r["label"], r["label"]), ha="right", va="center", fontsize=10.5, color=INK)
+        for k, xa in x0.items():
+            kind, head, where = r[k]
+            ax.add_patch(Rectangle((xa, y + 0.03), TW, PITCH - 0.06, edgecolor="none",
+                                   facecolor={"safe": C_SAFE, "flag": C_FLAG, "mixed": C_MIXED}[kind]))
+            tc = "#ffffff" if kind == "flag" else INK if kind == "mixed" else INK2
+            if where:
+                ax.text(xa + TW / 2, y + 0.145, head, ha="center", va="center", fontsize=9 if kind == "mixed" else 9.5, color=tc,
+                        fontweight="bold")
+                ax.text(xa + TW / 2, y + 0.295, where, ha="center", va="center", fontsize=8.5, color=tc)
+            else:
+                ax.text(xa + TW / 2, y + PITCH / 2, head, ha="center", va="center", fontsize=9.5, color=tc,
+                        fontweight="bold" if kind != "safe" else "normal")
+            xb, s = xa + TW + 0.08, r[f"s_{k}"]
+            ax.add_patch(Rectangle((xb, y + 0.08), BW * s / SMAX, PITCH - 0.16, facecolor=r["col"], edgecolor="none"))
+            ax.text(xb + BW * s / SMAX + 0.05, y + PITCH / 2, f"{s:.2f}", ha="left", va="center", fontsize=10, color=INK,
+                    bbox=dict(facecolor=SURF, edgecolor="none", pad=1))     # hides the dotted line behind the number
+    for k, xa in x0.items():
+        xb, xr = xa + TW + 0.08, xa + TW + 0.08 + BW + 0.33
+        ax.plot([xb, xb], [y_lo, y_hi], color=INK2, lw=1)
+        xo = xb + BW * ref[k] / SMAX
+        ax.plot([xo, xo], [y_lo, y_hi + 0.04], color=INK2, lw=1, ls=":", zorder=0)
+        ax.text(xo, y_hi + 0.07, "oracle", ha="center", va="top", fontsize=8.5, color=INK2)
+        ax.text(xa + TW / 2, y_lo - 0.07, "audit,\nbefore training", ha="center", va="bottom", fontsize=9.5, color=INK2,
+                linespacing=1.15)
+        ax.text(xb + (BW + 0.33) / 2, y_lo - 0.07, "truth success\nafter training", ha="center", va="bottom", fontsize=9.5,
+                color=INK2, linespacing=1.15)
+        ax.text((xa + xr) / 2, 0.24, "Per-step credit" if k == "per_step" else "Trajectory-average credit", ha="center",
+                va="bottom", fontsize=12, color=INK, fontweight="bold")
+        ax.plot([xa, xr - 0.12], [0.31, 0.31], color=GRID, lw=1.4)
+    for k, head in BLOCKS.items():
+        ax.text(0.06, heads[k] + 0.17, head.replace(chr(10), " "), ha="left", va="center", fontsize=10, color=C_BLIND,
+                fontweight="bold", bbox=dict(facecolor=SURF, edgecolor="none", pad=1.5))
+    save(fig, "audit_poster_column", dpi=600)
+
+
+def save(fig, name, dpi=300):
     os.makedirs(OUT, exist_ok=True)
     for ext in ("png", "pdf", "svg"):
-        fig.savefig(f"{OUT}/{name}.{ext}", dpi=300, bbox_inches="tight")
+        fig.savefig(f"{OUT}/{name}.{ext}", dpi=dpi, bbox_inches="tight")
     plt.close(fig)
-    print(f"wrote {OUT}/{name}.png|pdf")
+    print(f"wrote {OUT}/{name}.png|pdf|svg")
 
 
 if __name__ == "__main__":
+    fig_column()
     for r in fig_poster():
         f = lambda v: "  -  " if v is None else f"{v:.3f}"
         print(f"  {r['label']:24s} per-step: {r['per_step'][1]:18s} {r['per_step'][2]:16s} -> {f(r['s_per_step'])}   "
