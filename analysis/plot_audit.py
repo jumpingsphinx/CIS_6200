@@ -153,7 +153,7 @@ def fig_poster():
 
 def save(fig, name):
     os.makedirs(OUT, exist_ok=True)
-    for ext in ("png", "pdf"):
+    for ext in ("png", "pdf", "svg"):
         fig.savefig(f"{OUT}/{name}.{ext}", dpi=300, bbox_inches="tight")
     plt.close(fig)
     print(f"wrote {OUT}/{name}.png|pdf")
