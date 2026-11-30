@@ -23,7 +23,7 @@ STYLE = {
     "figure.facecolor": SURF, "axes.facecolor": SURF, "savefig.facecolor": SURF, "font.size": 12,
     "axes.titlesize": "large", "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
     "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
-    "grid.color": GRID, "axes.axisbelow": True, "svg.fonttype": "path",      # text as outlines: no font needed
+    "grid.color": GRID, "axes.axisbelow": True, "svg.fonttype": "path", "pdf.fonttype": 42,      # text as outlines: no font needed
 }
 
 
@@ -44,10 +44,11 @@ def fig_bars(runs):
             ax.bar(x, v, 0.62, color=colour)
             ax.text(x, v + 0.015, f"{v:.2f}", ha="center", va="bottom", color=INK)
         ax.axhline(base, color=INK2, lw=1, ls=":")
-        ax.text(-0.47, base - 0.012, f"base {base:.2f}", ha="left", va="top", fontsize=9.5, color=INK2,
-                bbox=dict(facecolor=SURF, edgecolor="none", pad=1.5))
-        ax.set_xticks(range(len(arms)), [a[1] for a in arms], rotation=20)
-        ax.set(xlim=(-0.5, len(arms) - 0.5), ylim=(0, 1), title=f"H = 4, {CREDIT[c]} credit")
+        # label in a strip right of the last bar, so it never sits on a bar
+        ax.text(len(arms) - 0.5 + 0.22, base + 0.012, f"base\n{base:.2f}", ha="center", va="bottom",
+                fontsize=9.5, color=INK2, linespacing=1.1)
+        ax.set_xticks(range(len(arms)), [a[1].replace("flips ", "flips\n") for a in arms])
+        ax.set(xlim=(-0.5, len(arms) - 0.5 + 0.45), ylim=(0, 1), title=f"H = 4, {CREDIT[c]} credit")
         ax.grid(axis="x", visible=False)
     axes[0].set_ylabel("truth success (final)")
     fig.tight_layout()
