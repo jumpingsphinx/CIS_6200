@@ -11,13 +11,22 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-INK, PAPER, MUTED = "#1B2433", "#F7F5F0", "#5B6472"
-COL = {"bayes": INK, "blind_spot": "#C8553D", "random_flip": "#2F6FB3"}
-LABEL = {"bayes": "exact (Bayes) verifier", "blind_spot": "blind spot", "random_flip": "random flips, same error"}
+from style import INK, MUTED, PAPER, RC, VERIFIER_COLOR, VERIFIER_LABEL
+
+COL = {"bayes": VERIFIER_COLOR["oracle"], "blind_spot": VERIFIER_COLOR["blind_spot"],
+       "random_flip": VERIFIER_COLOR["random_flip"]}
+LABEL = {"bayes": "oracle (exact Bayes)", "blind_spot": VERIFIER_LABEL["blind_spot"],
+         "random_flip": VERIFIER_LABEL["random_flip"]}
 OUT = "results/slides"
-plt.rcParams.update({"font.size": 17, "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED,
-                     "ytick.color": MUTED, "axes.spines.top": False, "axes.spines.right": False,
-                     "figure.facecolor": PAPER, "axes.facecolor": PAPER, "savefig.facecolor": PAPER})
+plt.rcParams.update(RC)
+plt.rcParams.update({"font.size": 17})
+
+
+def save(fig, name):
+    """PNG for slides, PDF (vector) for print."""
+    fig.savefig(f"{OUT}/{name}.png", dpi=200)
+    fig.savefig(f"{OUT}/{name}.pdf")
+    plt.close(fig)
 
 
 def runs(pattern):
@@ -43,7 +52,7 @@ def fig_collapse(task="designed", H=16):
     a2.set_ylabel("P(exploit)\nat switches")
     a2.set_xlabel("GRPO iteration")
     fig.tight_layout()
-    fig.savefig(f"{OUT}/collapse_{task}_H{H}.png", dpi=200)
+    save(fig, f"collapse_{task}_H{H}")
 
 
 def fig_theory(task="designed", H=16):
@@ -66,14 +75,14 @@ def fig_theory(task="designed", H=16):
             t = x / alpha
             ax.plot(t, y, color=COL[v], lw=3, label=f"{LABEL[v]}, observed")
             keep = d["taus"] <= t.max()
-            ax.plot(d["taus"][keep], d[f"pred_{v}"][keep], color=COL[v], lw=2, ls="--", alpha=0.85,
+            ax.plot(d["taus"][keep], d[f"pred_{v}"][keep], color=COL[v], lw=2.5, ls=":", alpha=0.9,
                     label="predicted from the audit" if v == "blind_spot" else None)
         ax.set_title(name, color=INK, fontsize=19)
         ax.set_xlabel("replicator time (1 fitted constant)")
     axes[0].set_ylabel("task success")
     axes[1].legend(frameon=False, fontsize=13, loc="lower right")
     fig.tight_layout()
-    fig.savefig(f"{OUT}/theory_{task}_H{H}.png", dpi=200)
+    save(fig, f"theory_{task}_H{H}")
 
 
 def fig_horizon():
@@ -87,25 +96,27 @@ def fig_horizon():
             fin = float(line.split("final ")[1].split()[0])
             bench.setdefault(H, {})["bayes" if "bayes" in line else "blind"] = fin
     Hs = sorted(h for h in bench if h <= 32)
-    series.append(("tabular learner", Hs, [bench[h]["blind"] / bench[h]["bayes"] for h in Hs], MUTED, "o", "--"))
+    series.append(("tabular learner", Hs, [bench[h]["blind"] / bench[h]["bayes"] for h in Hs], COL["blind_spot"], "o", "-"))
     tf = []
     for H in (8, 16, 32):
         b, s = (runs(f"results/designed/tf_H{H}/per_step__{v}__s*.npz") for v in ("bayes", "blind_spot-uniform"))
         if b and s and len(s) == len(b):
             tf.append((H, np.mean([r["success"][-5:].mean() for r in s]) / np.mean([r["success"][-5:].mean() for r in b])))
     if tf:
-        series.append(("transformer", [h for h, _ in tf], [r for _, r in tf], COL["blind_spot"], "o", "-"))
+        series.append(("transformer", [h for h, _ in tf], [r for _, r in tf], COL["blind_spot"], "D", "-"))
     for name, x, y, c, mk, ls in series:
-        ax.plot(x, y, color=c, lw=3, marker=mk, ms=10, ls=ls, label=name)
-    ax.axhline(1.0, color=COL["random_flip"], lw=2, ls=":", label="random flips, same error")
+        hollow = name == "tabular learner"
+        ax.plot(x, y, color=c, lw=3, marker=mk, ms=10, ls=ls, mfc=PAPER if hollow else c, mew=2.5,
+                alpha=0.55 if hollow else 1, label=f"blind spot, {name}")
+    ax.axhline(1.0, color=COL["random_flip"], lw=2.5, label="random flips, same error")
     ax.set_xscale("log", base=2)
     ax.set_xticks([4, 8, 16, 32], ["4", "8", "16", "32"])
     ax.set_ylim(0, 1.08)
     ax.set_xlabel("task length H (steps)")
-    ax.set_ylabel("success with blind spot ÷ exact")
+    ax.set_ylabel("success: blind spot ÷ oracle")
     ax.legend(frameon=False, fontsize=15, loc="lower left")
     fig.tight_layout()
-    fig.savefig(f"{OUT}/horizon_designed.png", dpi=200)
+    save(fig, f"horizon_designed")
 
 
 def fig_dip(task="designed"):
@@ -132,7 +143,7 @@ def fig_dip(task="designed"):
     axes[1].annotate("climb = collapse", xy=(300, 0.4), xytext=(1100, 0.03), color=INK, fontsize=15,
                      arrowprops=dict(arrowstyle="->", color=INK))
     fig.tight_layout()
-    fig.savefig(f"{OUT}/dip_designed.png", dpi=200)
+    save(fig, f"dip_designed")
 
 
 if __name__ == "__main__":
