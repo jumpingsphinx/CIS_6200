@@ -20,7 +20,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 import torch
 
-from bench import advantages, error_profile
+from bench import credit_advantages, error_profile
 from model import Policy, device, generate
 from task import SWAP_TABLE, prev_arrangement
 from teacher import ARR, act_pos, policy_kinds
@@ -49,7 +49,10 @@ class GRPOConfig:
     mask_stable: bool = False   # zero the advantage at non-switch steps (dip-mechanism test)
     mask_switch: bool = False   # zero the advantage at switch steps: does stable-step learning alone drive pi(OTHER|switch) down?
     estimator: str = "grpo"    # group weight: grpo | reinforce | mean_baseline | rloo | maxrl (bench.group_weight)
-    save_every: int = 0         # > 0: save the policy every this many iterations (and at the end) into save_dir
+    gamma: float = 1.0          # discount of the later verdicts under to_go / future credit
+    flag_credit: str = ""       # credit at flagged steps instead of `credit` (bench.credit_advantages)
+    flag_group: str = "switch"  # switch | placed
+    save_every: int = 0       # > 0: save the policy every this many iterations (and at the end) into save_dir
     save_dir: str = ""          # checkpoints land in <save_dir>/it<iteration>.pt, loadable with load_base
 
 
@@ -154,7 +157,7 @@ def run(cfg: GRPOConfig, verbose=True):
         tok, arrs = generate(policy, pool.offers[idx], pool.hints[idx], cfg.G, gen, reveal=pool.reveal[idx])
         v = verdicts(cfg.verifier, pool, idx, arrs, error_profile(cfg, pool, idx), rng)
         verr.append(aggregate_error(v, verdicts("bayes", pool, idx, arrs, 0.0, rng)))
-        A_np = advantages(v, cfg.credit, cfg.estimator)
+        A_np = credit_advantages(cfg, v, pool, idx, arrs)
         if cfg.mask_stable:
             A_np = A_np * pool.switch[idx][:, None, :]
         if cfg.mask_switch:
@@ -192,8 +195,12 @@ def main():
     ap.add_argument("--task", default="designed")
     ap.add_argument("--save_every", type=int, default=0, help="save the policy every N iterations into --save_dir")
     ap.add_argument("--save_dir", default="")
+    ap.add_argument("--gamma", type=float, default=1.0)
+    ap.add_argument("--flag_credit", default="", help="credit at flagged steps: future | outcome | to_go")
+    ap.add_argument("--flag_group", default="switch")
     args = ap.parse_args()
     cfg = GRPOConfig(H=args.H, verifier=args.verifier, credit=args.credit, iters=args.iters, lr=args.lr,
+                     gamma=args.gamma, flag_credit=args.flag_credit, flag_group=args.flag_group,
                      seed=args.seed, estimator=args.estimator, ckpt=f"checkpoints/{args.task}/base_H{args.H}.pt",
                      save_every=args.save_every, save_dir=args.save_dir)
     if args.verifier == "blind_spot":

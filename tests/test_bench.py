@@ -67,6 +67,34 @@ def test_credit_shapes():
                        (R - R.mean(1, keepdims=True)) / (R.std(1, keepdims=True) + 1e-6))
 
 
+def test_to_go():
+    """to_go at gamma = 0 is per_step; at gamma = 1 it is the suffix sum, and (under an additive
+    weight) per_step + future; the last step has no future; gating swaps only the flagged steps."""
+    from dataclasses import replace
+    from bench import credit_advantages, reward_to_go
+    rng = np.random.default_rng(2)
+    v = (rng.random((5, 8, 6)) < 0.5).astype(np.int8)
+    assert np.allclose(advantages(v, "to_go", gamma=0.0), advantages(v, "per_step"))
+    assert np.allclose(reward_to_go(v), v[..., ::-1].cumsum(-1)[..., ::-1])
+    assert np.allclose(reward_to_go(v, 0.5)[..., -2], v[..., -2] + 0.5 * v[..., -1])
+    mb = lambda c: advantages(v, c, "mean_baseline")
+    assert np.allclose(mb("to_go"), mb("per_step") + mb("future"))
+    assert not advantages(v, "future")[..., -1].any()
+    cfg = BenchConfig(H=6, verifier="blind_spot", rate=1.0, flag_credit="future")
+    pool = make_pool(TaskConfig(H=6), 50, rng)
+    idx = np.arange(5)
+    cands = np.broadcast_to(pool.states[idx][:, None], v.shape).copy()
+    cands[:, :4, -1] = -1                                   # half of each group ends wrong
+    A = credit_advantages(cfg, v, pool, idx, cands)
+    sw = np.broadcast_to(pool.switch[idx][:, None, :], v.shape)
+    assert np.allclose(A[sw], advantages(v, "future")[sw]) and np.allclose(A[~sw], advantages(v, "per_step")[~sw])
+    A = credit_advantages(replace(cfg, credit="outcome", flag_credit=""), v, pool, idx, cands)
+    assert np.allclose(A[:, :4], -1, atol=1e-4) and np.allclose(A[:, 4:], 1, atol=1e-4)
+    A = credit_advantages(replace(cfg, verifier="blind_spot_pos", placement="late4", rate=0.7, flag_group="placed",
+                                  flag_credit="outcome"), v, pool, idx, cands)
+    assert np.allclose(A[..., :2], advantages(v, "per_step")[..., :2]) and np.allclose(A[:, :4, 2:], -1, atol=1e-4)
+
+
 def test_maxrl_fractional():
     """MaxRL weight G * R / K must divide by K also when K < 1 (fractional end_only rewards)."""
     from bench import group_weight
@@ -77,6 +105,7 @@ def test_maxrl_fractional():
 
 if __name__ == "__main__":
     test_maxrl_fractional()
+    test_to_go()
     test_gradients()
     test_credit_shapes()
     print("PASS")
