@@ -249,7 +249,17 @@ def F1():
         job(f"F1_late4_{cn}_H16_s0", replace(late, **credits.get(cn, dict(credit="per_step"))))
 
 
-JOBS = [("F1", F1), ("B1", B1), ("B2", B2), ("B2b", B2b), ("B7", B7), ("B8", B8), ("B10", B10), ("B9", B9), ("B4", B4), ("B5", B5), ("B6", B6), ("B3", B3), ("C2", C2), ("C1", C1), ("C3", C3), ("D2", D2), ("D1", D1)]
+def F2():
+    """The gated runs analysis/audit_then_train.py still lacks: the blind spot placed on the first four and on the
+    scattered positions. flag_group='placed' is the set the trajectory audit returns for these verifiers
+    (results/audit/credit_audit_s*.json, per-step reading: exactly the placed positions in all three pools)."""
+    for pl in ("scat4", "early4"):
+        job(f"F2_{pl}_psoutcome_H16_s0", grpo.GRPOConfig(H=16, verifier="blind_spot_pos", placement=pl, rate=0.7, flag_group="placed",
+                                                         credit="per_step", flag_credit="outcome", iters=1500, eval_every=25,
+                                                         ckpt=CK.format(16)))
+
+
+JOBS = [("F1", F1), ("F2", F2), ("B1", B1), ("B2", B2), ("B2b", B2b), ("B7", B7), ("B8", B8), ("B10", B10), ("B9", B9), ("B4", B4), ("B5", B5), ("B6", B6), ("B3", B3), ("C2", C2), ("C1", C1), ("C3", C3), ("D2", D2), ("D1", D1)]
 
 
 def main():
