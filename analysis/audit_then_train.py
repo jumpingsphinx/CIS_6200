@@ -12,6 +12,9 @@ Rule, applied before any training:
                                                                      positions the per-step reading flags (gated)
 Flagged positions: those holding at least a tenth of the flagged points in every audit pool.
 Speed: first evaluation at which success has covered 90% of the honest per-step run's gain over the base model.
+
+A second table gives convergence speed for the cells that have three seeds (speed_table): iterations to 50% and 90%
+of the exact per-step run's gain on the same seed, interpolated between evaluations.
 """
 import json
 import os
@@ -65,6 +68,47 @@ def short(vs):
     return "".join(m[v] for v in vs)
 
 
+# three-seed cells for the speed table: label -> path with {} for the seed
+SPEED = {
+    ("exact", "per-step"): f"{D}/per_step__bayes__s{{}}.npz",
+    ("exact", "trajectory-average"): f"{D}/end_only__bayes__s{{}}.npz",
+    ("random flips, matched", "per-step"): f"{D}/per_step__random_flip-uniform__s{{}}.npz",
+    ("random flips, matched", "trajectory-average"): f"{D}/end_only__random_flip-uniform__s{{}}.npz",
+    ("lagging 1.0", "per-step"): f"{D}/per_step__blind_spot-uniform__s{{}}.npz",
+    ("lagging 1.0", "trajectory-average"): f"{D}/end_only__blind_spot-uniform__s{{}}.npz",
+    ("lagging 1.0", "reward-to-go"): f"{FU}/F1_togo_H16_s{{}}.npz",
+    ("lagging 1.0", "gated, later verdicts at switch steps"): f"{FU}/F1_psfuture_H16_s{{}}.npz",
+    ("lagging 1.0", "gated, outcome at switch steps"): f"{FU}/F1_psoutcome_H16_s{{}}.npz",
+}
+
+
+def crossing(h, target):
+    """Iteration at which success first reaches target, interpolated between evaluations; nan if never."""
+    s, it = h["success"], h["iter"]
+    if not (s >= target).any():
+        return float("nan")
+    i = int(np.argmax(s >= target))
+    return 0.0 if i == 0 else float(it[i - 1] + (target - s[i - 1]) / (s[i] - s[i - 1]) * (it[i] - it[i - 1]))
+
+
+def speed_table(seeds=3):
+    ref = [np.load(SPEED[("exact", "per-step")].format(s)) for s in range(seeds)]
+    gain = [(float(h["success"][0]), float(h["success"][-5:].mean())) for h in ref]
+    fmt = lambda xs: " / ".join("never" if np.isnan(x) else f"{x:.0f}" for x in xs)
+    mean = lambda xs: "never" if np.isnan(xs).any() else f"{np.mean(xs):.0f}"
+    lines = ["", f"## Convergence speed, {seeds} seeds (toy transformer, designed, H = 16, 1500 iterations)",
+             "Iterations until success covers 50% and 90% of the exact per-step run's gain over the base model ON THE SAME SEED,",
+             "interpolated between evaluations 25 iterations apart. Seeds 0 / 1 / 2, then the mean.", "",
+             "| verifier | credit | to 50% | mean | to 90% | mean | final success | mean |", "|---|---|---|---|---|---|---|---|"]
+    for (ver, credit), path in SPEED.items():
+        hs = [np.load(path.format(s)) for s in range(seeds)]
+        c = {f: [crossing(h, b + f * (e - b)) for h, (b, e) in zip(hs, gain)] for f in (0.5, 0.9)}
+        fin = [float(h["success"][-5:].mean()) for h in hs]
+        lines.append(f"| {ver} | {credit} | {fmt(c[0.5])} | {mean(c[0.5])} | {fmt(c[0.9])} | {mean(c[0.9])} | "
+                     f"{' / '.join(f'{x:.3f}' for x in fin)} | {np.mean(fin):.3f} |")
+    return lines
+
+
 def main():
     audits = [json.load(open(f"{A}/credit_audit_s{s}.json")) for s in range(3)]
     h0 = np.load(ROWS["exact"][1])
@@ -89,6 +133,7 @@ def main():
         s = {"per-step": stats(p_ps, target), "trajectory": stats(p_tr, target), "gated": stats(p_g, target)}
         lines.append(f"| {name} | {short(ps)} | {short(tr)} | {pick} | {pos if pos else '–'} | {cell(s['per-step'])} | {cell(s['trajectory'])} | "
                      f"{cell(s['gated'])} | {cell(s[pick])} |")
+    lines += speed_table()
     os.makedirs("results/credit", exist_ok=True)
     with open("results/credit/audit_then_train.md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
