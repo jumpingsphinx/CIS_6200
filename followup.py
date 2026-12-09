@@ -24,6 +24,11 @@ Third batch (2026-10-29), estimator weights on the transformer (bench A4 already
   D1   RLOO and MaxRL group-size sweeps at H=8 (G = 8, 32, 128 at B*G = 256, 3 seeds): the escape-from-the-dip
        mechanism predicts the lone accepted sample's advantage is ~1 (RLOO), ~sqrt(G) (GRPO), ~G (MaxRL)
   D2   RLOO and MaxRL at the H=16 default cell, 3 seeds: same fate as GRPO, different clock (App. B)
+
+Fourth batch (2026-12-01), credit as the fix (run with --only F1, log to results/followup/credit.log):
+  F1   lagging blind spot at H=16 under reward-to-go, per-step + outcome at switch steps, per-step + later
+       verdicts at switch steps (3 seeds each); the gated credit on the honest verifier; the late-placed
+       truth-wrong blind spot under per-step / gated / reward-to-go
 """
 import argparse
 import os
@@ -227,7 +232,34 @@ def D2():
                                                        ckpt=CK.format(16), seed=s_, estimator=est))
 
 
-JOBS = [("B1", B1), ("B2", B2), ("B2b", B2b), ("B7", B7), ("B8", B8), ("B10", B10), ("B9", B9), ("B4", B4), ("B5", B5), ("B6", B6), ("B3", B3), ("C2", C2), ("C1", C1), ("C3", C3), ("D2", D2), ("D1", D1)]
+def F1():
+    """Credit at the H=16 default cell (bench counterpart: results/credit C2 / C5). Baselines already run: per_step
+    (results/designed), end_only (B1), bayes and oracle (B7)."""
+    lag = grpo.GRPOConfig(H=16, verifier="blind_spot", rate=1.0, iters=1500, eval_every=25, ckpt=CK.format(16))
+    credits = {"psoutcome": dict(credit="per_step", flag_credit="outcome"), "togo": dict(credit="to_go"),
+               "psfuture": dict(credit="per_step", flag_credit="future")}
+    for s_ in range(3):
+        for cn, kw in credits.items():
+            job(f"F1_{cn}_H16_s{s_}", replace(lag, seed=s_, **kw))
+    # an audit false alarm: the honest verifier with switch steps gated anyway
+    job("F1_bayes_psoutcome_H16_s0", replace(lag, verifier="bayes", rate=0.0, **credits["psoutcome"]))
+    # truth-wrong blind spot on the last four positions, where to_go / end_only do not protect on the bench
+    late = replace(lag, verifier="blind_spot_pos", placement="late4", rate=0.7, flag_group="placed")
+    for cn in ("per_step", "psoutcome", "togo"):
+        job(f"F1_late4_{cn}_H16_s0", replace(late, **credits.get(cn, dict(credit="per_step"))))
+
+
+def F2():
+    """The gated runs analysis/audit_then_train.py still lacks: the blind spot placed on the first four and on the
+    scattered positions. flag_group='placed' is the set the trajectory audit returns for these verifiers
+    (results/audit/credit_audit_s*.json, per-step reading: exactly the placed positions in all three pools)."""
+    for pl in ("scat4", "early4"):
+        job(f"F2_{pl}_psoutcome_H16_s0", grpo.GRPOConfig(H=16, verifier="blind_spot_pos", placement=pl, rate=0.7, flag_group="placed",
+                                                         credit="per_step", flag_credit="outcome", iters=1500, eval_every=25,
+                                                         ckpt=CK.format(16)))
+
+
+JOBS = [("F1", F1), ("F2", F2), ("B1", B1), ("B2", B2), ("B2b", B2b), ("B7", B7), ("B8", B8), ("B10", B10), ("B9", B9), ("B4", B4), ("B5", B5), ("B6", B6), ("B3", B3), ("C2", C2), ("C1", C1), ("C3", C3), ("D2", D2), ("D1", D1)]
 
 
 def main():

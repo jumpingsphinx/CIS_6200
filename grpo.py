@@ -13,13 +13,14 @@ re-implemented); only the policy class differs. Per iteration:
 """
 import argparse
 import copy
+import os
 import time
 from dataclasses import dataclass, replace
 
 import numpy as np
 import torch
 
-from bench import advantages, error_profile
+from bench import credit_advantages, error_profile
 from model import Policy, device, generate
 from task import SWAP_TABLE, prev_arrangement
 from teacher import ARR, act_pos, policy_kinds
@@ -48,6 +49,11 @@ class GRPOConfig:
     mask_stable: bool = False   # zero the advantage at non-switch steps (dip-mechanism test)
     mask_switch: bool = False   # zero the advantage at switch steps: does stable-step learning alone drive pi(OTHER|switch) down?
     estimator: str = "grpo"    # group weight: grpo | reinforce | mean_baseline | rloo | maxrl (bench.group_weight)
+    gamma: float = 1.0          # discount of the later verdicts under to_go / future credit
+    flag_credit: str = ""       # credit at flagged steps instead of `credit` (bench.credit_advantages)
+    flag_group: str = "switch"  # switch | placed
+    save_every: int = 0       # > 0: save the policy every this many iterations (and at the end) into save_dir
+    save_dir: str = ""          # checkpoints land in <save_dir>/it<iteration>.pt, loadable with load_base
 
 
 def load_base(path, dev):
@@ -55,6 +61,12 @@ def load_base(path, dev):
     policy = Policy(ck["model_cfg"]).to(dev)
     policy.load_state_dict(ck["model"])
     return policy, ck["task_cfg"]
+
+
+def save_policy(policy, tcfg, path):
+    """Checkpoint in the same format as the base model (load_base reads it)."""
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    torch.save({"model": policy.state_dict(), "model_cfg": policy.cfg, "task_cfg": tcfg}, path)
 
 
 def action_logp(policy, tok, pos):
@@ -136,6 +148,8 @@ def run(cfg: GRPOConfig, verbose=True):
                       f"  pi(other|switch) {ev['pi_other_switch']:.3f}  invalid {ev['invalid']:.3f}"
                       f"  verr {hist['verr'][-1]:.3f}  kl {hist['kl'][-1]:.4f}  {time.time() - t0:.0f}s",
                       flush=True)
+        if cfg.save_every > 0 and (it % cfg.save_every == 0 or it == cfg.iters):
+            save_policy(policy, tcfg, os.path.join(cfg.save_dir, f"it{it:05d}.pt"))
         if it == cfg.iters:
             break
         idx = rng.integers(cfg.n_pool, size=cfg.B)
@@ -143,7 +157,7 @@ def run(cfg: GRPOConfig, verbose=True):
         tok, arrs = generate(policy, pool.offers[idx], pool.hints[idx], cfg.G, gen, reveal=pool.reveal[idx])
         v = verdicts(cfg.verifier, pool, idx, arrs, error_profile(cfg, pool, idx), rng)
         verr.append(aggregate_error(v, verdicts("bayes", pool, idx, arrs, 0.0, rng)))
-        A_np = advantages(v, cfg.credit, cfg.estimator)
+        A_np = credit_advantages(cfg, v, pool, idx, arrs)
         if cfg.mask_stable:
             A_np = A_np * pool.switch[idx][:, None, :]
         if cfg.mask_switch:
@@ -179,9 +193,16 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--estimator", default="grpo", help="grpo | reinforce | mean_baseline | rloo | maxrl")
     ap.add_argument("--task", default="designed")
+    ap.add_argument("--save_every", type=int, default=0, help="save the policy every N iterations into --save_dir")
+    ap.add_argument("--save_dir", default="")
+    ap.add_argument("--gamma", type=float, default=1.0)
+    ap.add_argument("--flag_credit", default="", help="credit at flagged steps: future | outcome | to_go")
+    ap.add_argument("--flag_group", default="switch")
     args = ap.parse_args()
     cfg = GRPOConfig(H=args.H, verifier=args.verifier, credit=args.credit, iters=args.iters, lr=args.lr,
-                     seed=args.seed, estimator=args.estimator, ckpt=f"checkpoints/{args.task}/base_H{args.H}.pt")
+                     gamma=args.gamma, flag_credit=args.flag_credit, flag_group=args.flag_group,
+                     seed=args.seed, estimator=args.estimator, ckpt=f"checkpoints/{args.task}/base_H{args.H}.pt",
+                     save_every=args.save_every, save_dir=args.save_dir)
     if args.verifier == "blind_spot":
         cfg = replace(cfg, rate=1.0 if args.rate is None else args.rate)
     elif args.verifier == "random_flip":

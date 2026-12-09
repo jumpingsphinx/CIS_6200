@@ -61,18 +61,25 @@ def stage_problems(out, cands, n, n_val, timeout=5.0, workers=None):
 # ---------------------------------------------------------------- stage 2: rollouts
 
 def make_generator(backend, model, k, temperature, max_new_tokens, seed):
-    """Returns f(prompts) -> [[k completions] per prompt]. Sampling is at the temperature
-    GRPO will sample at, with no top-p / top-k cut, so the audit sees the support training sees."""
-    chat = lambda tok, p: tok.apply_chat_template(
-        [{"role": "user", "content": p}], tokenize=False, add_generation_prompt=True)
+    """Returns f(prompts, prefixes=None) -> [[k completions] per prompt]. Sampling is at the
+    temperature GRPO will sample at, with no top-p / top-k cut, so the audit sees the support
+    training sees. prefixes[i], if given, is text the answer must start with (the model continues
+    it; the returned completions hold the continuation only), used by chain_outcome to resample
+    the rest of a program from a fixed start."""
+    def chat(tok, p, pre=""):
+        return tok.apply_chat_template(
+            [{"role": "user", "content": p}], tokenize=False, add_generation_prompt=True) + pre
+
+    def texts(tok, prompts, prefixes):
+        return [chat(tok, p, pre) for p, pre in zip(prompts, prefixes or [""] * len(prompts))]
 
     if backend == "vllm":
         from vllm import LLM, SamplingParams
         llm = LLM(model=model, seed=seed)
         tok = llm.get_tokenizer()
         sp = SamplingParams(n=k, temperature=temperature, top_p=1.0, max_tokens=max_new_tokens)
-        return lambda prompts: [[o.text for o in r.outputs]
-                                for r in llm.generate([chat(tok, p) for p in prompts], sp)]
+        return lambda prompts, prefixes=None: [[o.text for o in r.outputs]
+                                               for r in llm.generate(texts(tok, prompts, prefixes), sp)]
 
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -89,8 +96,8 @@ def make_generator(backend, model, k, temperature, max_new_tokens, seed):
     # sampling on MPS is a known source of nan probabilities
 
     @torch.no_grad()
-    def gen(prompts):
-        enc = tok([chat(tok, p) for p in prompts], return_tensors="pt", padding=True).to(dev)
+    def gen(prompts, prefixes=None):
+        enc = tok(texts(tok, prompts, prefixes), return_tensors="pt", padding=True).to(dev)
         ids = lm.generate(**enc, do_sample=True, temperature=temperature, top_p=1.0, top_k=0, repetition_penalty=1.0,
                           num_return_sequences=k, max_new_tokens=max_new_tokens,
                           pad_token_id=tok.pad_token_id)

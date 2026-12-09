@@ -16,6 +16,11 @@ Credit:
   per_step    A_t = verdict_t normalized within the group at step t.
   end_binary  R = the LAST step's verdict (0/1), same number on every step (the paper's
               binary end verdict; fades like c^H).
+  to_go       R_t = sum_{s >= t} gamma^(s-t) verdict_s, normalized within the group at step t
+              (reward-to-go; gamma = 0 is per_step).
+  future      to_go without the step's own verdict.
+  outcome     the trusted end result (final arrangement = truth), same number on every step.
+Gating: flag_credit replaces credit at the steps of flag_group (what an audit flagged).
 Estimator (the group weight applied to R; Appendix B of the paper): grpo (standardized),
 reinforce (raw R), mean_baseline (R - group mean), rloo (R - mean of the others),
 maxrl (G R / K, 0 if no success in the group).
@@ -43,6 +48,9 @@ class BenchConfig:
     rate: float = 0.0          # e_t on the placed positions
     credit: str = "per_step"
     estimator: str = "grpo"
+    gamma: float = 1.0         # discount of the later verdicts under to_go / future credit
+    flag_credit: str = ""      # credit used at flagged steps instead of `credit` ("" = no gating)
+    flag_group: str = "switch"  # which steps are flagged: switch | placed (flag_mask)
     moving_dwell: float = 0.0   # 0 = static blind spot
     moving_frac: float = 1.0    # stationary fraction of iterations the blind spot is on
     G: int = 8
@@ -99,7 +107,21 @@ def group_weight(R, estimator, eps=1e-6):
     raise ValueError(estimator)
 
 
-def advantages(v, credit, estimator="grpo", eps=1e-6):
+def reward_to_go(v, gamma=1.0):
+    """R_t = sum_{s >= t} gamma^(s-t) v_s along the last axis."""
+    R = np.zeros(v.shape, dtype=float)
+    acc = np.zeros(v.shape[:-1])
+    for t in reversed(range(v.shape[-1])):
+        acc = v[..., t] + gamma * acc
+        R[..., t] = acc
+    return R
+
+
+def advantages(v, credit, estimator="grpo", eps=1e-6, gamma=1.0):
+    if credit == "to_go":       # own verdict plus the discounted later ones; gamma = 0 is per_step
+        return group_weight(reward_to_go(v, gamma), estimator, eps)
+    if credit == "future":      # the later verdicts only: the step's own verdict is not trusted
+        return group_weight(reward_to_go(v, gamma) - v, estimator, eps)
     if credit == "end_only":
         A = group_weight(v.mean(-1), estimator, eps)
         return np.broadcast_to(A[..., None], v.shape)
@@ -109,6 +131,31 @@ def advantages(v, credit, estimator="grpo", eps=1e-6):
     if credit == "per_step":
         return group_weight(v, estimator, eps)
     raise ValueError(credit)
+
+
+def flag_mask(cfg, pool, idx):
+    """[B, H] bool: the steps of the group an audit flagged. 'switch' = the filter's mode call
+    changed (the outcome audit's hint-change group); 'placed' = the positions where the error
+    profile is on (the answer key: an audit that located the blind spot exactly)."""
+    if cfg.flag_group == "switch":
+        return pool.switch[idx]
+    if cfg.flag_group == "placed":
+        return np.broadcast_to(np.asarray(error_profile(cfg, pool, idx)) > 0, (len(idx), cfg.H))
+    raise ValueError(cfg.flag_group)
+
+
+def credit_advantages(cfg, v, pool, idx, cands):
+    """cfg.credit everywhere; at flagged steps cfg.flag_credit instead (if set). 'outcome' is the
+    trusted end result (final arrangement equals the truth), the same number on every step."""
+    def adv(credit):
+        if credit == "outcome":
+            ok = cands[..., -1] == pool.states[idx][:, None, -1]
+            return np.broadcast_to(group_weight(ok, cfg.estimator)[..., None], v.shape)
+        return advantages(v, credit, cfg.estimator, gamma=cfg.gamma)
+    A = adv(cfg.credit)
+    if cfg.flag_credit:
+        A = np.where(flag_mask(cfg, pool, idx)[:, None, :], adv(cfg.flag_credit), A)
+    return A
 
 
 def grpo_grad(theta, log_ref, k, ctx, p, A):
@@ -178,7 +225,7 @@ def run(cfg: BenchConfig):
             verr = []
         if it == cfg.iters:
             break
-        pg, klgrad = grpo_grad(theta, log_ref, k, ctx, p, advantages(v, cfg.credit, cfg.estimator))
+        pg, klgrad = grpo_grad(theta, log_ref, k, ctx, p, credit_advantages(cfg, v, pool, idx, cands))
         theta = theta + cfg.lr * (pg - cfg.beta_kl * klgrad)
     return {k: np.array(v) for k, v in hist.items()}, theta
 

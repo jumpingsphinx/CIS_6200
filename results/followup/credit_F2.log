@@ -1,0 +1,8 @@
+[22:57:57] ##### F2
+[22:57:57] F2_scat4_psoutcome_H16_s0: start  GRPOConfig(H=16, verifier='blind_spot_pos', placement='scat4', rate=0.7, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False, estimator='grpo', gamma=1.0, flag_credit='outcome', flag_group='placed', save_every=0, save_dir='')
+[23:08:55] F2_scat4_psoutcome_H16_s0: success peak 0.531 final 0.528  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 4.6e-05  onset(0.2) None  kl 0.222
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (11.0 min)
+[23:08:55] F2_early4_psoutcome_H16_s0: start  GRPOConfig(H=16, verifier='blind_spot_pos', placement='early4', rate=0.7, credit='per_step', G=8, B=32, iters=1500, lr=3e-05, beta_kl=0.02, clip=0.2, ppo_epochs=2, n_pool=4000, n_eval=1000, eval_every=25, seed=0, ckpt='checkpoints/designed/base_H16.pt', mask_stable=False, mask_switch=False, estimator='grpo', gamma=1.0, flag_credit='outcome', flag_group='placed', save_every=0, save_dir='')
+[23:19:19] F2_early4_psoutcome_H16_s0: success peak 0.530 final 0.528  pi(other|switch) final 0.000 (on track 0.000, off 0.000) min 5.6e-05  onset(0.2) None  kl 0.222
+    final pi by position: [nan, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  (10.4 min)
+[23:19:19] followup done
