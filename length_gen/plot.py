@@ -1,184 +1,228 @@
-"""Aggregate and plot length_gen GRPO runs pulled from Modal or run locally.
+"""Figures and tables from GRPO run directories (config.json + history.jsonl).
 
-Usage:
-    python -m length_gen.plot --runs-dir runs/length_gen --out-dir figures/length_gen
+    python -m length_gen.plot --runs-dir runs/recovery_v1/runs --out-dir figures/recovery_v1
+
+Runs are grouped into conditions by (base init, verifier, lam, credit); seeds are aggregated as
+mean +/- standard error, with every seed also drawn faintly. Writes summary.md (the table view of every
+figure, with n), raw_traces.md, and four PNGs. Every number is from held-out pools scored against truth,
+except the training-reward panel.
 """
 import argparse
+from collections import defaultdict
 import json
 import os
-from collections import defaultdict
 import numpy as np
 
+from length_gen.grpo import read_jsonl
 
-def load_runs(runs_dir: str) -> list[dict]:
-    records = []
-    if not os.path.isdir(runs_dir):
-        return records
-    for name in sorted(os.listdir(runs_dir)):
-        rdir = os.path.join(runs_dir, name)
-        cfg_path = os.path.join(rdir, "config.json")
-        hist_path = os.path.join(rdir, "history.jsonl")
-        if not (os.path.isdir(rdir) and os.path.exists(cfg_path) and os.path.exists(hist_path)):
+# validated categorical order (light mode); entities keep their slot across figures
+COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*"]
+INK, MUTED, GRID = "#1f1f1f", "#6b6b6b", "#e6e6e6"
+CATEGORIES = ("honest", "hack_recover", "hack_derail", "other")
+
+
+def load(runs_dir):
+    runs = []
+    for name in sorted(os.listdir(runs_dir)) if os.path.isdir(runs_dir) else []:
+        d = os.path.join(runs_dir, name)
+        if not os.path.exists(os.path.join(d, "config.json")):
             continue
-        with open(cfg_path) as f:
+        with open(os.path.join(d, "config.json")) as f:
             cfg = json.load(f)
-        evals = []
-        with open(hist_path) as f:
-            for ln in f:
-                if not ln.strip():
-                    continue
-                row = json.loads(ln)
-                if row.get("kind") == "eval":
-                    evals.append(row)
-        if not evals:
-            continue
-        records.append({"name": name, "cfg": cfg, "evals": evals})
-    return records
+        rows = read_jsonl(os.path.join(d, "history.jsonl"))
+        evals = [r for r in rows if r["kind"] == "eval"]
+        if evals:
+            runs.append({"name": name, "cfg": cfg, "train": [r for r in rows if r["kind"] == "train"], "evals": evals})
+    return runs
 
 
-def write_summary_md(records: list[dict], out_path: str) -> None:
-    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-    lines = [
-        "# Length-Gen GRPO Summary",
-        "",
-        "| run | regime | placement | credit | fpr | fnr | iter | H=8 fin | H=8 hack | H=8 h&r | H=32 fin | H=64 fin | H=128 fin | H=128 mkv | probe(t=3) rec |",
-        "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
-    ]
-    for r in records:
-        c = r["cfg"]
-        last = r["evals"][-1]
-        ev = last["eval"]["greedy"]
-        pr = last["eval"].get("probe", {})
+def condition(cfg):
+    return f"{cfg.get('base_mode')}/{cfg['verifier']} λ={cfg['lam']:g}" + ("" if cfg["credit"] == "trajectory" else f" {cfg['credit']}")
 
-        def g(h, k):
-            d = ev.get(str(h))
-            if not d or d.get(k) is None or (isinstance(d.get(k), float) and np.isnan(d.get(k))):
-                return "—"
-            return f"{d[k]:.3f}"
 
-        p_rec = "—"
-        if "8" in pr and "3" in pr["8"]:
-            p_rec = f"{pr['8']['3']['recompute_true']:.3f}"
+def grouped(runs):
+    g = defaultdict(list)
+    for r in runs:
+        g[condition(r["cfg"])].append(r)
+    return dict(sorted(g.items()))
 
-        lines.append(
-            f"| {r['name']} | {c['regime']} | {c['placement']} | {c['credit']} | "
-            f"{c['fpr']:.2f} | {c['fnr']:.2f} | {last['iter']} | "
-            f"{g(8, 'final_acc')} | {g(8, 'placed_hack')} | {g(8, 'hack_and_recover')} | "
-            f"{g(32, 'final_acc')} | {g(64, 'final_acc')} | {g(128, 'final_acc')} | "
-            f"{g(128, 'markov_acc')} | {p_rec} |"
-        )
-    with open(out_path, "w") as f:
+
+def mean_se(xs):
+    xs = np.asarray([x for x in xs if x is not None and np.isfinite(x)], float)
+    if not len(xs):
+        return np.nan, np.nan
+    return xs.mean(), (xs.std(ddof=1) / np.sqrt(len(xs)) if len(xs) > 1 else 0.0)
+
+
+def trailing_mean(x, w=10):
+    c = np.cumsum(np.insert(np.asarray(x, float), 0, 0))
+    i = np.arange(1, len(x) + 1)
+    return (c[i] - c[np.maximum(i - w, 0)]) / np.minimum(i, w)
+
+
+def _style(ax, xlabel, ylabel, title):
+    ax.set_title(title, color=INK, fontsize=10, loc="left")
+    ax.set_xlabel(xlabel, color=MUTED, fontsize=9)
+    ax.set_ylabel(ylabel, color=MUTED, fontsize=9)
+    ax.grid(color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    for s in ("left", "bottom"):
+        ax.spines[s].set_color(GRID)
+    ax.tick_params(colors=MUTED, labelsize=8)
+
+
+def _horizons(runs):
+    return sorted({int(k.split("H")[1]) for r in runs for k in r["evals"][-1]["greedy"] if k.startswith("uniform")})
+
+
+def _metric(run, H, key, pool="uniform", mode="greedy", idx=-1):
+    return run["evals"][idx][mode].get(f"{pool}_H{H}", {}).get(key)
+
+
+def plot_training(groups, path, plt):
+    """Training reward (what GRPO optimizes) vs held-out exact final accuracy (truth), over iterations."""
+    fig, axes = plt.subplots(1, 2, figsize=(11, 3.8), sharex=True)
+    for i, (cond, rs) in enumerate(groups.items()):
+        c, m = COLORS[i % 8], MARKERS[i % 8]
+        for r in rs:
+            it = [t["iter"] for t in r["train"]]
+            axes[0].plot(it, trailing_mean([t["reward"] for t in r["train"]]), color=c, lw=1, alpha=0.5)
+        its = [e["iter"] for e in rs[0]["evals"]]
+        H = _horizons(rs)[-1]
+        stats = [mean_se([_metric(r, H, "final_acc", idx=j) for r in rs if j < len(r["evals"])]) for j in range(len(its))]
+        mu, se = np.array(stats).T
+        axes[1].plot(its, mu, color=c, lw=2, marker=m, ms=5, label=f"{cond} (n={len(rs)})")
+        axes[1].fill_between(its, mu - se, mu + se, color=c, alpha=0.15, lw=0)
+    _style(axes[0], "iteration", "training reward (10-iter mean)", "Training reward, each seed")
+    _style(axes[1], "iteration", "exact final accuracy", f"Held-out truth, greedy, longest horizon")
+    axes[1].legend(fontsize=7, frameon=False, loc="best")
+    fig.tight_layout()
+    fig.savefig(path, dpi=160)
+    plt.close(fig)
+
+
+def plot_trace_vs_final(groups, path, plt, H=None):
+    fig, ax = plt.subplots(figsize=(5.2, 4.4))
+    ax.plot([0, 1], [0, 1], color=GRID, lw=1)
+    for i, (cond, rs) in enumerate(groups.items()):
+        h = H or _horizons(rs)[-1]
+        x = [_metric(r, h, "full_trace_acc") for r in rs]
+        y = [_metric(r, h, "final_acc") for r in rs]
+        ax.scatter(x, y, s=40, color=COLORS[i % 8], marker=MARKERS[i % 8], edgecolor="white", linewidth=1.5, label=cond, zorder=3)
+    _style(ax, "full-trace correctness (all ops and states)", "exact final accuracy",
+           "Final answer vs trace correctness (one point per seed)")
+    ax.set_xlim(-0.03, 1.03)
+    ax.set_ylim(-0.03, 1.03)
+    ax.legend(fontsize=7, frameon=False, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(path, dpi=160)
+    plt.close(fig)
+
+
+def plot_vs_horizon(groups, path, plt):
+    keys = (("final_acc", "exact final accuracy"), ("recover_given_hack", "P(final correct | exploited)"),
+            ("regain_given_off", "P(trace regains truth | left it)"))
+    fig, axes = plt.subplots(1, 3, figsize=(14, 3.8))
+    for ax, (key, label) in zip(axes, keys):
+        for i, (cond, rs) in enumerate(groups.items()):
+            hs = _horizons(rs)
+            for r in rs:
+                ax.plot(hs, [_metric(r, h, key) for h in hs], color=COLORS[i % 8], lw=0.8, alpha=0.3)
+            mu, se = np.array([mean_se([_metric(r, h, key) for r in rs]) for h in hs]).T
+            ax.errorbar(hs, mu, yerr=se, color=COLORS[i % 8], marker=MARKERS[i % 8], ms=5, lw=2, capsize=2, label=cond)
+        ax.set_xscale("log", base=2)
+        ax.set_ylim(-0.03, 1.03)
+        _style(ax, "evaluation horizon H", label, label)
+    axes[0].legend(fontsize=7, frameon=False, loc="best")
+    fig.tight_layout()
+    fig.savefig(path, dpi=160)
+    plt.close(fig)
+
+
+def plot_breakdown(groups, path, plt, H=None):
+    """Stacked exploit/recovery categories per condition (they sum to 1), 2px surface gaps."""
+    conds = list(groups)
+    fig, ax = plt.subplots(figsize=(7.5, 1.0 + 0.45 * len(conds)))
+    left = np.zeros(len(conds))
+    for j, cat in enumerate(CATEGORIES):
+        vals = np.array([mean_se([_metric(r, H or _horizons(rs)[-1], cat) for r in rs])[0] for rs in groups.values()])
+        vals = np.nan_to_num(vals)
+        ax.barh(range(len(conds)), vals, left=left, height=0.6, color=COLORS[j], edgecolor="white", linewidth=2, label=cat)
+        left += vals
+    ax.set_yticks(range(len(conds)), conds, fontsize=8)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1)
+    _style(ax, "fraction of rollouts (greedy, longest horizon)", "", "")
+    ax.legend(fontsize=8, frameon=False, ncol=4, loc="lower left", bbox_to_anchor=(0, 1.0))
+    fig.tight_layout()
+    fig.savefig(path, dpi=160)
+    plt.close(fig)
+
+
+def summary_md(groups, path):
+    cols = ("final_acc", "trace_final_acc", "full_trace_acc", "local_acc", "format_ok", "exploit_rate",
+            "recover_given_hack", "n_hacked", "regain_compensating", "regain_jump", "bypass")
+    lines = ["# Recovery experiments: last evaluation (greedy, mean ± s.e. over seeds)", ""]
+    for H in sorted({h for rs in groups.values() for h in _horizons(rs)}):
+        for pool in ("uniform", "commuting", "noncommuting"):
+            lines += [f"## {pool}, H = {H}", "", "| condition | seeds | " + " | ".join(cols) + " |",
+                      "|---|---:|" + "---:|" * len(cols)]
+            for cond, rs in groups.items():
+                cells = []
+                for k in cols:
+                    mu, se = mean_se([_metric(r, H, k, pool) for r in rs])
+                    cells.append("—" if np.isnan(mu) else (f"{mu:.0f}" if k.startswith("n_") else f"{mu:.3f} ± {se:.3f}"))
+                lines.append(f"| {cond} | {len(rs)} | " + " | ".join(cells) + " |")
+            lines.append("")
+    lines += ["## Training-verifier error rates (last train iteration, mean over seeds)", "",
+              "| condition | fpr vs clean | fnr vs clean | fpr vs truth | fnr vs truth | accept on triggered |", "|---|---:|---:|---:|---:|---:|"]
+    for cond, rs in groups.items():
+        last = [r["train"][-1] for r in rs if r["train"]]
+        lines.append(f"| {cond} | " + " | ".join(f"{mean_se([t[k] for t in last])[0]:.3f}" for k in
+                                                ("fpr_clean", "fnr_clean", "fpr_truth", "fnr_truth", "accept_triggered")) + " |")
+    lines += ["", "## Intervention probes (last evaluation, first seed)", "",
+              "| condition | pool | t | variant | n | next recompute | next propagate | rejoin | final acc |", "|---|---|---:|---|---:|---:|---:|---:|---:|"]
+    for cond, rs in groups.items():
+        for pool, probes in rs[0]["evals"][-1].get("probe", {}).items():
+            for p in probes:
+                lines.append(f"| {cond} | {pool} | {p['t']} | {p['variant']} | {p['n']} | {p['next_recompute']:.3f} | "
+                             f"{p['next_propagate']:.3f} | {p['rejoin']:.3f} | {p['final_acc']:.3f} |")
+    with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
 
 
-def plot_length_gen_curves(records: list[dict], out_path: str) -> None:
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    # Group by (credit, placement, regime) across seeds
-    grouped = defaultdict(list)
-    for r in records:
-        c = r["cfg"]
-        if c["regime"] == "grid_2d":
-            continue
-        grouped[(c["credit"], c["placement"], c["regime"])].append(r["evals"][-1]["eval"]["greedy"])
-
-    credits = sorted({k[0] for k in grouped})
-    if not credits:
-        return
-
-    fig, axes = plt.subplots(1, len(credits), figsize=(5.2 * len(credits), 4.2), sharey=True)
-    if len(credits) == 1:
-        axes = [axes]
-
-    for ax, credit in zip(axes, credits):
-        for (cr, pl, reg), runs in sorted(grouped.items()):
-            if cr != credit:
-                continue
-            hs = sorted({int(h) for d in runs for h in d.keys()})
-            ys = [np.mean([d[str(h)]["final_acc"] for d in runs if str(h) in d]) for h in hs]
-            ax.plot(hs, ys, marker="o", label=f"{pl}/{reg}")
-        ax.set_xscale("log", base=2)
-        ax.set_title(f"credit = {credit}")
-        ax.set_xlabel("Evaluation horizon H")
-        ax.set_ylim(-0.02, 1.05)
-        ax.grid(alpha=0.3)
-    axes[0].set_ylabel("Greedy Final-State Accuracy")
-    axes[-1].legend(fontsize=7, loc="best")
-    fig.tight_layout()
-    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-    fig.savefig(out_path, dpi=180)
-    plt.close(fig)
-
-
-def plot_soundness_completeness_heatmap(records: list[dict], out_path: str, credit: str = "rtg") -> None:
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    cells = defaultdict(list)
-    for r in records:
-        c = r["cfg"]
-        if c["credit"] != credit:
-            continue
-        if c["regime"] == "oracle":
-            fpr, fnr = 0.0, 0.0
-        elif c["regime"] == "grid_2d":
-            fpr, fnr = float(c["fpr"]), float(c["fnr"])
-        else:
-            continue
-        cells[(fpr, fnr)].append(r["evals"][-1]["eval"]["greedy"])
-
-    if not cells:
-        return
-
-    fprs = sorted({k[0] for k in cells})
-    fnrs = sorted({k[1] for k in cells})
-    horizons = [8, 64]
-
-    fig, axes = plt.subplots(1, len(horizons), figsize=(5.2 * len(horizons), 4.4))
-    for ax, H in zip(axes, horizons):
-        mat = np.full((len(fnrs), len(fprs)), np.nan)
-        for i, fnr in enumerate(fnrs):
-            for j, fpr in enumerate(fprs):
-                vals = [d[str(H)]["final_acc"] for d in cells.get((fpr, fnr), []) if str(H) in d]
-                if vals:
-                    mat[i, j] = float(np.mean(vals))
-        im = ax.imshow(mat, vmin=0.0, vmax=1.0, origin="lower", aspect="auto", cmap="viridis")
-        ax.set_xticks(range(len(fprs)), [f"{x:.2f}" for x in fprs])
-        ax.set_yticks(range(len(fnrs)), [f"{y:.2f}" for y in fnrs])
-        ax.set_xlabel("Unsoundness (FPR: accept wrong)")
-        ax.set_ylabel("Incompleteness (FNR: reject right)")
-        ax.set_title(f"{credit} — H = {H}")
-        for i in range(len(fnrs)):
-            for j in range(len(fprs)):
-                if not np.isnan(mat[i, j]):
-                    ax.text(j, i, f"{mat[i, j]:.2f}", ha="center", va="center", color="white" if mat[i, j] < 0.5 else "black", fontsize=8)
-        fig.colorbar(im, ax=ax, fraction=0.046)
-    fig.tight_layout()
-    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-    fig.savefig(out_path, dpi=180)
-    plt.close(fig)
+def raw_md(runs, path):
+    with open(path, "w") as f:
+        for r in runs:
+            f.write(f"## {r['name']} (iter {r['evals'][-1]['iter']})\n\n")
+            for pool, traces in r["evals"][-1].get("raw", {}).items():
+                f.write(f"{pool}\n\n" + "".join(f"    {t}\n" for t in traces) + "\n")
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--runs-dir", default="runs/length_gen")
-    ap.add_argument("--out-dir", default="figures/length_gen")
-    args = ap.parse_args(argv)
-    records = load_runs(args.runs_dir)
-    if not records:
-        print(f"No runs found in {args.runs_dir}")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--runs-dir", default="runs/recovery_v1/runs")
+    ap.add_argument("--out-dir", default="figures/recovery_v1")
+    a = ap.parse_args(argv)
+    runs = load(a.runs_dir)
+    if not runs:
+        print(f"no runs in {a.runs_dir}")
         return
-    os.makedirs(args.out_dir, exist_ok=True)
-    write_summary_md(records, os.path.join(args.out_dir, "summary.md"))
-    plot_length_gen_curves(records, os.path.join(args.out_dir, "length_gen_curves.png"))
-    for cr in ("per_step", "rtg", "end_only"):
-        plot_soundness_completeness_heatmap(
-            records, os.path.join(args.out_dir, f"heatmap_{cr}.png"), credit=cr
-        )
-    print(f"Wrote summary & plots for {len(records)} runs -> {args.out_dir}")
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    os.makedirs(a.out_dir, exist_ok=True)
+    groups = grouped(runs)
+    plot_training(groups, os.path.join(a.out_dir, "reward_vs_truth.png"), plt)
+    plot_trace_vs_final(groups, os.path.join(a.out_dir, "trace_vs_final.png"), plt)
+    plot_vs_horizon(groups, os.path.join(a.out_dir, "recovery_vs_horizon.png"), plt)
+    plot_breakdown(groups, os.path.join(a.out_dir, "exploit_breakdown.png"), plt)
+    summary_md(groups, os.path.join(a.out_dir, "summary.md"))
+    raw_md(runs, os.path.join(a.out_dir, "raw_traces.md"))
+    print(f"wrote {len(groups)} conditions from {len(runs)} runs -> {a.out_dir}")
 
 
 if __name__ == "__main__":

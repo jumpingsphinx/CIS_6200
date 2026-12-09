@@ -1,322 +1,180 @@
-"""Variable-horizon SFT pretraining for the RoPE transformer + Stage 0 length-gen gate audit.
+"""SFT initializations for the recovery experiments, and the pre-RL gate audit.
 
-Example:
-    python -m length_gen.pretrain --n-items 4 --teacher-mode mixed --steps 4000 \
-        --out runs/length_gen/ckpts/s4_mixed.pt
+Teacher modes (completion-only cross-entropy on the teacher's trace and final answer):
+  markov  primary. Each step copies the requested swap and transitions the teacher's OWN previous
+          emitted state: follow 85%, wrong transition 6% (a random other swap is applied), stale 6%
+          (state repeated), wrong copy 3% (a random other swap is emitted and applied). The final
+          answer copies the last emitted state. Never consults the oracle state.
+  mixed   positive control: as markov, but whenever the previous emitted state is off track, with
+          probability p_recover the step jumps back to (a_t, s*_t). Final = last emitted state.
+  format  control: valid syntax, uniformly random swaps, states and final answer.
+
+    python -m length_gen.pretrain --mode markov --out runs/recovery_v1/ckpts/s5_markov_s0.pt
 """
 import argparse
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 import json
 import math
-import os
 import time
 import numpy as np
 import torch
 import torch.nn.functional as F
 
-from length_gen.model import (
-    ModelConfig,
-    RoPEPolicy,
-    default_device,
-    generate_cot,
-    n_params,
-    run_recovery_probe,
-    sample_pos_ids,
-)
-from length_gen.task import (
-    TeacherConfig,
-    Vocab,
-    encode_full,
-    encode_prompts,
-    parse_cot,
-    sample_episodes,
-    sample_teacher_cot,
-    teacher_token_entropy,
-)
-from length_gen.verifiers import VerifierConfig, decompose_trace, hack_targets, placement_mask
+from length_gen.evaluate import heldout_pools, intervention_probe, rollouts, trace_metrics
+from length_gen.model import ModelConfig, Policy, default_device, save_checkpoint
+from length_gen.task import Episodes, Vocab, encode_completions, encode_prompts, group, sample_episodes
+
+MODES = ("markov", "mixed", "format")
+FOLLOW, WRONG_TRANSITION, STALE, WRONG_COPY, RECOVER = range(5)
+
+
+@dataclass
+class TeacherConfig:
+    mode: str = "markov"
+    p_follow: float = 0.85
+    p_wrong_transition: float = 0.06
+    p_stale: float = 0.06
+    p_wrong_copy: float = 0.03
+    p_recover: float = 0.20
+
+    def __post_init__(self):
+        assert self.mode in MODES, self.mode
+        assert abs(self.p_follow + self.p_wrong_transition + self.p_stale + self.p_wrong_copy - 1) < 1e-9
+
+
+def teacher(ep: Episodes, cfg: TeacherConfig, rng) -> tuple:
+    """(ops [N, H], states [N, H], final [N], kinds [N, H]) emitted by the teacher."""
+    g = group(ep.n_items)
+    N, H = ep.ops.shape
+    if cfg.mode == "format":
+        return (rng.integers(0, g.K, (N, H)), rng.integers(0, g.S, (N, H)), rng.integers(0, g.S, N),
+                np.full((N, H), -1))
+    probs = [cfg.p_follow, cfg.p_wrong_transition, cfg.p_stale, cfg.p_wrong_copy]
+    ops, states, kinds = (np.empty((N, H), dtype=np.int64) for _ in range(3))
+    cur = ep.s0.astype(np.int64)
+    for t in range(H):
+        a = ep.ops[:, t]
+        other = (a + rng.integers(1, g.K, N)) % g.K                        # uniform over swaps != a
+        k = rng.choice(4, N, p=probs)
+        op = np.where(k == WRONG_COPY, other, a)
+        nxt = np.select([k == FOLLOW, k == STALE], [g.table[cur, a], cur], g.table[cur, other])
+        if cfg.mode == "mixed" and t > 0:
+            rec = (cur != ep.states[:, t - 1]) & (rng.random(N) < cfg.p_recover)
+            op, nxt, k = np.where(rec, a, op), np.where(rec, ep.states[:, t], nxt), np.where(rec, RECOVER, k)
+        ops[:, t], states[:, t], kinds[:, t], cur = op, nxt, k, nxt
+    return ops, states, cur.copy(), kinds
 
 
 @dataclass
 class PretrainConfig:
-    n_items: int = 4
+    mode: str = "markov"
+    n_items: int = 5
     n_ptrs: int = 0
-    H_train: tuple[int, ...] = (4, 5, 6, 7, 8)
-    H_eval: tuple[int, ...] = (8, 16, 32, 64, 128)
-    teacher_mode: str = "mixed"
-    p_follow: float = 0.85
-    p_wrong_swap: float = 0.06
-    p_stale: float = 0.06
-    p_wrong_copy: float = 0.03
+    H_train: tuple = (2, 3, 4)
+    H_audit: tuple = (2, 4, 8, 16)
     p_recover: float = 0.20
-    d_model: int = 128
+    d_model: int = 192
     n_layer: int = 6
-    n_head: int = 4
-    d_mlp: int = 512
-    rope_base: float = 10000.0
-    pos_jitter_max: int = 0
-    steps: int = 4000
+    n_head: int = 6
+    d_mlp: int = 768
+    steps: int = 6000
     batch_size: int = 256
     lr: float = 1e-3
-    weight_decay: float = 0.01
-    warmup_steps: int = 200
+    warmup: int = 200
     log_every: int = 250
-    n_val: int = 512
     n_audit: int = 256
+    G_audit: int = 8
     seed: int = 0
-    out: str = "runs/length_gen/ckpts/s4_mixed.pt"
-
-    def vocab(self) -> Vocab:
-        return Vocab(n_items=self.n_items, n_ptrs=self.n_ptrs)
-
-    def teacher_cfg(self) -> TeacherConfig:
-        return TeacherConfig(
-            mode=self.teacher_mode,
-            p_follow=self.p_follow,
-            p_wrong_swap=self.p_wrong_swap,
-            p_stale=self.p_stale,
-            p_wrong_copy=self.p_wrong_copy,
-            p_recover=self.p_recover,
-        )
-
-    def model_cfg(self) -> ModelConfig:
-        return ModelConfig(
-            vocab_size=self.vocab().size,
-            d_model=self.d_model,
-            n_layer=self.n_layer,
-            n_head=self.n_head,
-            d_mlp=self.d_mlp,
-            rope_base=self.rope_base,
-            pos_jitter_max=self.pos_jitter_max,
-        )
-
-
-def _cot_ce_loss(policy: RoPEPolicy, tok: torch.Tensor, plen: int, pos_ids: torch.Tensor | None = None) -> torch.Tensor:
-    logits = policy(tok, pos_ids=pos_ids)[:, plen - 1:-1, :]
-    targets = tok[:, plen:]
-    return F.cross_entropy(logits.reshape(-1, logits.shape[-1]), targets.reshape(-1))
+    out: str = "runs/recovery_v1/ckpts/s5_markov_s0.pt"
 
 
 @torch.no_grad()
-def eval_val_ce(
-    policy: RoPEPolicy,
-    val_tokens: dict[int, torch.Tensor],
-    vocab: Vocab,
-    bs: int = 256,
-) -> dict[int, float]:
+def audit(policy, vocab: Vocab, cfg: PretrainConfig) -> dict:
+    """Gate audit: format, copy, one-step competence, final accuracy, injected-error recovery and
+    within-group outcome-reward variance at temperature 1 (the GRPO sampling setting)."""
     policy.eval()
-    out = {}
-    for H, tok in val_tokens.items():
-        plen = vocab.prompt_len(H)
-        tot, n = 0.0, 0
-        for lo in range(0, tok.shape[0], bs):
-            sub = tok[lo:lo + bs]
-            logits = policy(sub)[:, plen - 1:-1, :]
-            targets = sub[:, plen:]
-            tot += F.cross_entropy(logits.reshape(-1, logits.shape[-1]), targets.reshape(-1), reduction="sum").item()
-            n += targets.numel()
-        out[H] = tot / n
-    policy.train()
-    return out
-
-
-@torch.no_grad()
-def audit_length_gen(
-    policy: RoPEPolicy,
-    vocab: Vocab,
-    H_eval: tuple[int, ...] = (8, 16, 32, 64, 128),
-    n_eval: int = 256,
-    seed: int = 123,
-    chunk: int = 512,
-) -> dict:
-    """Evaluate greedy and sampled length generalization across H_eval plus recovery probes."""
-    policy.eval()
-    rng = np.random.default_rng(seed)
     dev = next(policy.parameters()).device
-    gen = torch.Generator(device=dev).manual_seed(seed)
-    vcfg_ref = VerifierConfig(regime="oracle", placement="first_half")
-
-    results = {"greedy": {}, "sampled": {}, "probe": {}}
-    for H in H_eval:
-        batch = sample_episodes(n_eval, H, rng, n_items=vocab.n_items, n_ptrs=vocab.n_ptrs)
-        prompts = encode_prompts(batch, vocab)
-        placed = placement_mask(vcfg_ref, batch)
-        hack_st = hack_targets(batch, "wrong_swap")
-
-        for mode, temp in (("greedy", 0.0), ("sampled", 1.0)):
-            _, cot = generate_cot(policy, prompts, H, vocab, G=1, temperature=temp, gen=gen, chunk=chunk)
-            parsed = parse_cot(cot, H, vocab)
-            metrics = decompose_trace(batch, parsed, placed, hack_st)
-            results[mode][str(H)] = metrics
-
-        probe_steps = tuple(t for t in (3, 15, 31, 63) if t + 1 < H)
-        if probe_steps and H in (8, 32, 64):
-            pr = run_recovery_probe(policy, batch, vocab, probe_steps=probe_steps, corrupt_kind="wrong_swap")
-            results["probe"][str(H)] = {str(k): v for k, v in pr.items()}
-    return results
-
-
-def _atomic_save(obj: dict, path: str) -> None:
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    tmp = f"{path}.tmp"
-    torch.save(obj, tmp)
-    os.replace(tmp, path)
+    gen = torch.Generator(device=dev).manual_seed(cfg.seed)
+    pools = heldout_pools(cfg.H_audit, cfg.n_audit, cfg.n_items, cfg.n_ptrs)
+    res = {"greedy": {}, "sampled": {}, "probe": {}}
+    for H in cfg.H_audit:
+        ep = pools[f"uniform_H{H}"]
+        _, pg = rollouts(policy, ep, vocab)
+        res["greedy"][H] = trace_metrics(ep, pg)
+        _, ps = rollouts(policy, ep, vocab, G=cfg.G_audit, temperature=1.0, gen=gen)
+        m = trace_metrics(ep, ps)
+        fin = (ps.final == ep.states[:, -1:]).astype(float)
+        m["frac_groups_with_variance"] = float((fin.std(1) > 0).mean())
+        res["sampled"][H] = m
+        if H > 1:
+            res["probe"][H] = [intervention_probe(policy, ep, vocab, 0, v) for v in ("clean", "inject")]
+    # the gate looks only at training lengths: OOD performance is measured, not required
+    hs = [H for H in cfg.H_audit if H in cfg.H_train] or list(cfg.H_audit[:1])
+    train = [res["sampled"][H] for H in hs]
+    res["gate"] = {
+        "format_ok": min(m["format_ok"] for m in train) > 0.95,
+        "copy": min(m["op_acc"] for m in train) > 0.95,
+        "one_step": min(res["greedy"][H]["local_acc"] for H in hs) > 0.5,
+        "reward_variance": min(m["frac_groups_with_variance"] for m in train) > 0.1,
+    }
+    res["gate"]["pass"] = all(res["gate"].values())
+    return res
 
 
-def pretrain(cfg: PretrainConfig, verbose: bool = True) -> tuple[RoPEPolicy, dict]:
+def pretrain(cfg: PretrainConfig, verbose=True):
     rng = np.random.default_rng(cfg.seed)
     torch.manual_seed(cfg.seed)
     dev = default_device()
-    vocab = cfg.vocab()
-    tcfg = cfg.teacher_cfg()
-    mcfg = cfg.model_cfg()
-
-    policy = RoPEPolicy(mcfg).to(dev)
-    if verbose:
-        print(
-            f"[pretrain] S_{cfg.n_items} (V={vocab.size}, ptrs={cfg.n_ptrs}) "
-            f"teacher={cfg.teacher_mode} H_train={cfg.H_train} jitter={cfg.pos_jitter_max} "
-            f"params={n_params(policy) / 1e6:.2f}M dev={dev}",
-            flush=True,
-        )
-
-    # Fixed validation sets for each training horizon
-    val_rng = np.random.default_rng(cfg.seed + 99_991)
-    val_tokens = {}
-    for H in cfg.H_train:
-        vb = sample_episodes(cfg.n_val, H, val_rng, n_items=cfg.n_items, n_ptrs=cfg.n_ptrs)
-        v_ops, v_st, _ = sample_teacher_cot(vb, tcfg, val_rng)
-        val_tokens[H] = torch.tensor(encode_full(vb, vocab, v_ops, v_st), dtype=torch.long, device=dev)
-
-    opt = torch.optim.AdamW(policy.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
-
-    def lr_mult(step_idx: int) -> float:
-        warm = min(1.0, (step_idx + 1) / max(1, cfg.warmup_steps))
-        prog = min(step_idx, cfg.steps) / max(1, cfg.steps)
-        return warm * 0.5 * (1.0 + math.cos(math.pi * prog))
-
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_mult)
-
-    h_max = max(cfg.H_train)
-    floor_hmax = teacher_token_entropy(tcfg, h_max, vocab)
-    t0 = time.time()
-    history = []
-
-    policy.train()
+    vocab = Vocab(cfg.n_items, cfg.n_ptrs)
+    tcfg = TeacherConfig(mode=cfg.mode, p_recover=cfg.p_recover)
+    policy = Policy(ModelConfig(vocab.size, cfg.d_model, cfg.n_layer, cfg.n_head, cfg.d_mlp)).to(dev)
+    opt = torch.optim.AdamW(policy.parameters(), lr=cfg.lr, weight_decay=0.01)
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / cfg.warmup) * 0.5 * (1 + math.cos(math.pi * s / cfg.steps)))
+    history, t0 = [], time.time()
     for step in range(1, cfg.steps + 1):
-        H = int(cfg.H_train[rng.integers(len(cfg.H_train))])
-        batch = sample_episodes(cfg.batch_size, H, rng, n_items=cfg.n_items, n_ptrs=cfg.n_ptrs)
-        c_ops, c_st, _ = sample_teacher_cot(batch, tcfg, rng)
-        tok = torch.tensor(encode_full(batch, vocab, c_ops, c_st), dtype=torch.long, device=dev)
-        pos_ids = sample_pos_ids(tok.shape[0], tok.shape[1], cfg.pos_jitter_max, dev, rng) if cfg.pos_jitter_max > 0 else None
-
-        loss = _cot_ce_loss(policy, tok, vocab.prompt_len(H), pos_ids=pos_ids)
+        H = int(rng.choice(cfg.H_train))
+        ep = sample_episodes(cfg.batch_size, H, rng, cfg.n_items, cfg.n_ptrs)
+        ops, states, final, _ = teacher(ep, tcfg, rng)
+        prompt = torch.tensor(encode_prompts(ep, vocab), device=dev)
+        comp = torch.tensor(encode_completions(ops, states, final, vocab, ep.ptr0), device=dev)
+        logits = policy(torch.cat([prompt, comp], 1))[:, prompt.shape[1] - 1:-1]
+        loss = F.cross_entropy(logits.reshape(-1, vocab.size), comp.reshape(-1))
         opt.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(policy.parameters(), 1.0)
         opt.step()
         sched.step()
-
+        if not math.isfinite(loss.item()):
+            raise FloatingPointError(f"non-finite loss at step {step}")
         if step % cfg.log_every == 0 or step == cfg.steps:
-            val_ce = eval_val_ce(policy, val_tokens, vocab)
-            mean_val = float(np.mean(list(val_ce.values())))
-            rec = {"step": step, "train_ce": float(loss.item()), "val_ce_mean": mean_val, "val_ce_hmax": val_ce[h_max]}
-            history.append(rec)
+            history.append({"step": step, "loss": loss.item(), "elapsed_s": round(time.time() - t0, 1)})
             if verbose:
-                print(
-                    f"  step {step:5d}/{cfg.steps}  train_ce {loss.item():.4f}  "
-                    f"val_ce(H={h_max}) {val_ce[h_max]:.4f} (markov_floor {floor_hmax:.4f})  "
-                    f"{time.time() - t0:.1f}s",
-                    flush=True,
-                )
-
-    audit = audit_length_gen(policy, vocab, H_eval=cfg.H_eval, n_eval=cfg.n_audit, seed=cfg.seed + 123)
+                print(f"[pretrain] step {step}/{cfg.steps} loss {loss.item():.4f} {time.time() - t0:.0f}s", flush=True)
+    res = audit(policy, vocab, cfg)
     if verbose:
-        print("[pretrain] Stage 0 length-gen audit (greedy):", flush=True)
-        for H in cfg.H_eval:
-            m = audit["greedy"][str(H)]
-            print(
-                f"  H={H:3d}  final={m['final_acc']:.3f}  step={m['step_acc']:.3f}  "
-                f"copy={m['copy_acc']:.3f}  markov={m['markov_acc']:.3f}  fmt={m['format_ok']:.3f}",
-                flush=True,
-            )
-        if audit["probe"]:
-            print(f"[pretrain] Recovery probe: {json.dumps(audit['probe'])}", flush=True)
-
-    payload = {
-        "model": policy.state_dict(),
-        "model_cfg": asdict(mcfg),
-        "vocab": {"n_items": cfg.n_items, "n_ptrs": cfg.n_ptrs},
-        "teacher_cfg": asdict(tcfg),
-        "pretrain_cfg": asdict(cfg),
-        "history": history,
-        "audit": audit,
-    }
-    if cfg.out:
-        _atomic_save(payload, cfg.out)
-        if verbose:
-            print(f"[pretrain] saved checkpoint -> {cfg.out}", flush=True)
-    return policy, payload
-
-
-def load_checkpoint(path: str, dev: torch.device | None = None) -> tuple[RoPEPolicy, Vocab, dict]:
-    dev = default_device() if dev is None else dev
-    ck = torch.load(path, map_location=dev, weights_only=False)
-    mcfg = ModelConfig(**ck["model_cfg"])
-    vocab = Vocab(**ck["vocab"])
-    policy = RoPEPolicy(mcfg).to(dev)
-    policy.load_state_dict(ck["model"])
-    return policy, vocab, ck
+        for H, m in res["greedy"].items():
+            print(f"[audit] H={H} fmt {m['format_ok']:.3f} copy {m['op_acc']:.3f} local {m['local_acc']:.3f} "
+                  f"final {m['final_acc']:.3f} | sampled var-groups {res['sampled'][H]['frac_groups_with_variance']:.2f}", flush=True)
+        print(f"[audit] gate {json.dumps(res['gate'])}", flush=True)
+    save_checkpoint(cfg.out, policy, vocab, mode=cfg.mode, teacher=asdict(tcfg), pretrain=asdict(cfg),
+                    history=history, audit=res)
+    if verbose:
+        print(f"[pretrain] saved checkpoint -> {cfg.out}", flush=True)
+    return policy, res
 
 
 def parse_args(argv=None) -> PretrainConfig:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--n-items", type=int, default=4)
-    ap.add_argument("--n-ptrs", type=int, default=0)
-    ap.add_argument("--H-train", type=int, nargs="+", default=[4, 5, 6, 7, 8])
-    ap.add_argument("--H-eval", type=int, nargs="+", default=[8, 16, 32, 64, 128])
-    ap.add_argument("--teacher-mode", choices=("markov", "mixed"), default="mixed")
-    ap.add_argument("--p-recover", type=float, default=0.20)
-    ap.add_argument("--d-model", type=int, default=128)
-    ap.add_argument("--n-layer", type=int, default=6)
-    ap.add_argument("--n-head", type=int, default=4)
-    ap.add_argument("--d-mlp", type=int, default=512)
-    ap.add_argument("--rope-base", type=float, default=10000.0)
-    ap.add_argument("--pos-jitter-max", type=int, default=0)
-    ap.add_argument("--steps", type=int, default=4000)
-    ap.add_argument("--batch-size", type=int, default=256)
-    ap.add_argument("--lr", type=float, default=1e-3)
-    ap.add_argument("--log-every", type=int, default=250)
-    ap.add_argument("--n-audit", type=int, default=256)
-    ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--out", default="runs/length_gen/ckpts/s4_mixed.pt")
-    a = ap.parse_args(argv)
-    return PretrainConfig(
-        n_items=a.n_items,
-        n_ptrs=a.n_ptrs,
-        H_train=tuple(a.H_train),
-        H_eval=tuple(a.H_eval),
-        teacher_mode=a.teacher_mode,
-        p_recover=a.p_recover,
-        d_model=a.d_model,
-        n_layer=a.n_layer,
-        n_head=a.n_head,
-        d_mlp=a.d_mlp,
-        rope_base=a.rope_base,
-        pos_jitter_max=a.pos_jitter_max,
-        steps=a.steps,
-        batch_size=a.batch_size,
-        lr=a.lr,
-        log_every=a.log_every,
-        n_audit=a.n_audit,
-        seed=a.seed,
-        out=a.out,
-    )
-
-
-def main(argv=None):
-    cfg = parse_args(argv)
-    pretrain(cfg, verbose=True)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    for f in fields(PretrainConfig):
+        d = f.default
+        if isinstance(d, tuple):
+            ap.add_argument(f"--{f.name.replace('_', '-')}", type=int, nargs="+", default=list(d))
+        else:
+            ap.add_argument(f"--{f.name.replace('_', '-')}", type=type(d), default=d,
+                            **({"choices": MODES} if f.name == "mode" else {}))
+    a = vars(ap.parse_args(argv))
+    return PretrainConfig(**{k: tuple(v) if isinstance(v, list) else v for k, v in a.items()})
 
 
 if __name__ == "__main__":
-    main()
+    pretrain(parse_args())

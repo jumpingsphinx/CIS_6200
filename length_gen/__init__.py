@@ -1,1 +1,1 @@
-"""Length generalization, endogenous recovery, and Soundness x Completeness in process-verified RL."""
+"""GRPO with imperfect process verifiers: recovery and generalization (trace schema recovery_v1)."""

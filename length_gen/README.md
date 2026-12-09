@@ -1,6 +1,16 @@
-# Learning to Be Wrong: Recovery under Imperfect Process Supervision
+# Mitigating Imperfect Process Verifiers in GPRO
 
-## What we are studying
+After the midpoint, one of our central questions was whether a model can use different classes of process verifiers to cover from reinforcing incorrect behavior.
+
+Thus, we look to extend both of our experiments (hat swaps and coding) to account for this fact. The core idea for **synthetic reasoning** starts the same as before, but we teach our toy transformer to learn a very specific way to solve the hat swap problem.
+
+A small tweak is that the model gets no "hand holding" on its reasoning trace besides how we pretrain it in SFT. We do not specify one token output per round, instead, the model is tasked with solving a problem where it is given the sequence of swap tokens, and then it has to generate a reasoning trace with a <thinking> and </thinking> tokens, then generate a final valid output token for the correct permutation of the hats.
+
+There are different potential SFT starting points for this experiment.
+
+We will consider these to be different initializations
+
+- A.  
 
 Process supervision rewards intermediate reasoning, whereas outcome supervision rewards the final answer. A process verifier may be incomplete, use the wrong rule, or only check a short window of reasoning. We want to understand what these differences teach a model trained with **Group Relative Policy Optimization (GRPO)**.
 
