@@ -1,0 +1,48 @@
+# Learning to Be Wrong: Recovery under Imperfect Process Supervision
+
+## What we are studying
+
+Process supervision rewards intermediate reasoning, whereas outcome supervision rewards the final answer. A process verifier may be incomplete, use the wrong rule, or only check a short window of reasoning. We want to understand what these differences teach a model trained with **Group Relative Policy Optimization (GRPO)**.
+
+Our central question: can the model learn to satisfy an imperfect process verifier while still solving the original task, possibly by correcting earlier mistakes?
+
+## Two experiments
+
+### Synthetic reasoning
+
+A small decoder-only transformer receives an initial permutation and a sequence of requested swaps. It emits a structured reasoning trace of swap/state pairs and a separate final answer.
+
+For example, given ABCD and requested swaps 12 then 34:
+
+| Trace | First step | Second step | Final answer |
+|---|---|---|---|
+| Honest | 12 → BACD | 34 → BADC | BADC |
+| Compensating | 34 → ABDC | 12 → BADC | BADC |
+
+Both answers are correct, but the second trace does not follow the requested operations. We test whether such compensating strategies emerge, whether models recover when compensation is harder, and whether behavior generalizes to longer sequences.
+
+We compare final-answer, individual-token, local transition, globally correct state, strict oracle and multi-step window verifiers. We introduce structured wrong rules and missing checks, both with and without a correct terminal reward. We keep GRPO fixed in the primary comparison.
+
+The starting model is taught individual swaps through SFT without explicit recovery examples. Separate initialization controls test the role of format learning and prior recovery demonstrations.
+
+### Incremental coding
+
+An open-weight coding-capable model (initial candidate: Qwen3-4B-Instruct-2507) is given several interacting requirements and produces successive revisions of the same Python program. Later revisions can modify earlier code.
+
+Intermediate tests check individual or cumulative requirements; some tests are intentionally incomplete or incorrect. Independent hidden integration tests evaluate the final program.
+
+Can the model pass an incorrect intermediate test, subsequently repair the implementation and still satisfy the original specification? This tests the same phenomenon in a more realistic setting than irreversible pipelines.
+
+## What would count as a result?
+
+We distinguish:
+- Honest reasoning and successful completion.
+- Persistent errors that derail the answer.
+- Compensating operations and recovery from intermediate mistakes.
+- Correct final answers despite inconsistent or incorrect traces.
+
+We measure trace correctness, verifier reward, final accuracy, exploit and recovery rates, and generalization to longer or unseen tasks. Intervention probes help distinguish actual repair from independent recomputation of an answer. The coding experiment also tracks regressions and repairs across program revisions.
+
+These are research questions and hypotheses, not established findings. Earlier repository experiments demonstrated verifier-induced degradation; this work extends them to settings where recovery is possible.
+
+For the concrete specification, experimental matrix, and ordered implementation checklist, see [LENGTH_GEN_PLAN.md](../LENGTH_GEN_PLAN.md).
