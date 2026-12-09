@@ -1,4 +1,4 @@
-# Mitigating Imperfect Process Verifiers in GPRO
+# Mitigating Imperfect Process Verifiers in GRPO
 
 After the midpoint, one of our central questions was whether a model can use different classes of process verifiers to cover from reinforcing incorrect behavior.
 
