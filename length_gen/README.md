@@ -6,6 +6,19 @@ Thus, we look to extend both of our experiments (hat swaps and coding) to accoun
 
 A small tweak is that the model gets no "hand holding" on its reasoning trace besides how we pretrain it in SFT. We do not specify one token output per round, instead, the model is tasked with solving a problem where it is given the sequence of swap tokens, and then it has to generate a reasoning trace with a <thinking> and </thinking> tokens, then generate a final valid output token for the correct permutation of the hats.
 
+## The Initial Model (Hat Swap Task)
+
+We train a custom decoder-only transformer with 2.7M parameters. For this transformer, the hidden dimension is 192, there are 6 transformer blocks, and 6 attention heads.
+
+Key to the toy hat swap task is that the vocabulary is custom to represent permutations and swaps. Below is a defintion of the vocabulary we are using for this task
+
+| Token type | Count | Token IDs | Examples |
+|---|---:|---|---|
+| Special tokens | 6 | 0–5 | `PAD`, `BOS`, `THINK`, `END_THINK`, `EOS`, `MASK` |
+| Swap tokens | 10 | 6–15 | `12`, `13`, `45` |
+| Permutation tokens | 120 | 16–135 | `ABCDE`, `BACDE`, `EDCBA` |
+| **Total** | **136** | **0–135** | |
+
 There are different potential SFT starting points for this experiment.
 
 We will consider these to be different initializations
@@ -13,6 +26,11 @@ We will consider these to be different initializations
 - A.  Format only: We use SFT to train the model to generate its response in the syntax of swaps and states, then </thinking> close token, then an answer
 - B.  One-step competence: Teach the model to apply one swap, then one output, then the </thinking> token, then its output. So it won't get generalization from multiple swaps from the SFT. That said, for B we will train with prefix including previous swaps, this way multi step traces are possible for the pretrained model. 
 - C.  Recovery SFT: Demonstrate correct recovery from incorrect prefix. E.g., an input of ABCDE 12 34 <think> 12 ABCDE (this is an incorrect prefix because the swap was not applied), and an output of 34 BADC </thinking>, which completes the trace with one additional swap added, then applies both that swap and the missing one that was not applied before. SFT like in C is meant to be a baseline, to show whether we can only get recovery when it is already a behavior in the pretrained model.
+
+
+
+
+
 
 Process supervision rewards intermediate reasoning, whereas outcome supervision rewards the final answer. A process verifier may be incomplete, use the wrong rule, or only check a short window of reasoning. We want to understand what these differences teach a model trained with **Group Relative Policy Optimization (GRPO)**.
 
