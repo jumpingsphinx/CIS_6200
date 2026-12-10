@@ -8,6 +8,7 @@ figure, with n), raw_traces.md, and four PNGs. Every number is from held-out poo
 except the training-reward panel.
 """
 import argparse
+import re
 from collections import defaultdict
 import json
 import os
@@ -82,41 +83,41 @@ def _metric(run, H, key, pool="uniform", mode="greedy", idx=-1):
     return run["evals"][idx][mode].get(f"{pool}_H{H}", {}).get(key)
 
 
-def plot_training(groups, path, plt):
+def plot_training(groups, path, plt, H=None):
     """Training reward (what GRPO optimizes) vs held-out exact final accuracy (truth), over iterations."""
-    fig, axes = plt.subplots(1, 2, figsize=(11, 3.8), sharex=True)
+    fig, axes = plt.subplots(1, 2, figsize=(14, 3.8), sharex=True)
     for i, (cond, rs) in enumerate(groups.items()):
-        c, m = COLORS[i % 8], MARKERS[i % 8]
+        c, m = COLORS[i % 8], MARKERS[(i + i // 8) % 8]
         for r in rs:
             it = [t["iter"] for t in r["train"]]
             axes[0].plot(it, trailing_mean([t["reward"] for t in r["train"]]), color=c, lw=1, alpha=0.5)
         its = [e["iter"] for e in rs[0]["evals"]]
-        H = _horizons(rs)[-1]
-        stats = [mean_se([_metric(r, H, "final_acc", idx=j) for r in rs if j < len(r["evals"])]) for j in range(len(its))]
+        h = H or _horizons(rs)[-1]
+        stats = [mean_se([_metric(r, h, "final_acc", idx=j) for r in rs if j < len(r["evals"])]) for j in range(len(its))]
         mu, se = np.array(stats).T
         axes[1].plot(its, mu, color=c, lw=2, marker=m, ms=5, label=f"{cond} (n={len(rs)})")
         axes[1].fill_between(its, mu - se, mu + se, color=c, alpha=0.15, lw=0)
     _style(axes[0], "iteration", "training reward (10-iter mean)", "Training reward, each seed")
-    _style(axes[1], "iteration", "exact final accuracy", f"Held-out truth, greedy, longest horizon")
-    axes[1].legend(fontsize=7, frameon=False, loc="best")
+    _style(axes[1], "iteration", "exact final accuracy", f"Held-out truth, greedy, {f'H = {H}' if H else 'longest horizon'}")
+    axes[1].legend(fontsize=7, frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1))
     fig.tight_layout()
     fig.savefig(path, dpi=160)
     plt.close(fig)
 
 
 def plot_trace_vs_final(groups, path, plt, H=None):
-    fig, ax = plt.subplots(figsize=(5.2, 4.4))
+    fig, ax = plt.subplots(figsize=(8.5, 4.4))
     ax.plot([0, 1], [0, 1], color=GRID, lw=1)
     for i, (cond, rs) in enumerate(groups.items()):
         h = H or _horizons(rs)[-1]
         x = [_metric(r, h, "full_trace_acc") for r in rs]
         y = [_metric(r, h, "final_acc") for r in rs]
-        ax.scatter(x, y, s=40, color=COLORS[i % 8], marker=MARKERS[i % 8], edgecolor="white", linewidth=1.5, label=cond, zorder=3)
+        ax.scatter(x, y, s=40, color=COLORS[i % 8], marker=MARKERS[(i + i // 8) % 8], edgecolor="white", linewidth=1.5, label=cond, zorder=3)
     _style(ax, "full-trace correctness (all ops and states)", "exact final accuracy",
            "Final answer vs trace correctness (one point per seed)")
     ax.set_xlim(-0.03, 1.03)
     ax.set_ylim(-0.03, 1.03)
-    ax.legend(fontsize=7, frameon=False, loc="lower right")
+    ax.legend(fontsize=7, frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1))
     fig.tight_layout()
     fig.savefig(path, dpi=160)
     plt.close(fig)
@@ -125,18 +126,18 @@ def plot_trace_vs_final(groups, path, plt, H=None):
 def plot_vs_horizon(groups, path, plt):
     keys = (("final_acc", "exact final accuracy"), ("recover_given_hack", "P(final correct | exploited)"),
             ("regain_given_off", "P(trace regains truth | left it)"))
-    fig, axes = plt.subplots(1, 3, figsize=(14, 3.8))
+    fig, axes = plt.subplots(1, 3, figsize=(17, 3.8))
     for ax, (key, label) in zip(axes, keys):
         for i, (cond, rs) in enumerate(groups.items()):
             hs = _horizons(rs)
             for r in rs:
                 ax.plot(hs, [_metric(r, h, key) for h in hs], color=COLORS[i % 8], lw=0.8, alpha=0.3)
             mu, se = np.array([mean_se([_metric(r, h, key) for r in rs]) for h in hs]).T
-            ax.errorbar(hs, mu, yerr=se, color=COLORS[i % 8], marker=MARKERS[i % 8], ms=5, lw=2, capsize=2, label=cond)
+            ax.errorbar(hs, mu, yerr=se, color=COLORS[i % 8], marker=MARKERS[(i + i // 8) % 8], ms=5, lw=2, capsize=2, label=cond)
         ax.set_xscale("log", base=2)
         ax.set_ylim(-0.03, 1.03)
         _style(ax, "evaluation horizon H", label, label)
-    axes[0].legend(fontsize=7, frameon=False, loc="best")
+    axes[-1].legend(fontsize=7, frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1))
     fig.tight_layout()
     fig.savefig(path, dpi=160)
     plt.close(fig)
@@ -155,7 +156,7 @@ def plot_breakdown(groups, path, plt, H=None):
     ax.set_yticks(range(len(conds)), conds, fontsize=8)
     ax.invert_yaxis()
     ax.set_xlim(0, 1)
-    _style(ax, "fraction of rollouts (greedy, longest horizon)", "", "")
+    _style(ax, f"fraction of rollouts (greedy, {f'H = {H}' if H else 'longest horizon'})", "", "")
     ax.legend(fontsize=8, frameon=False, ncol=4, loc="lower left", bbox_to_anchor=(0, 1.0))
     fig.tight_layout()
     fig.savefig(path, dpi=160)
@@ -206,8 +207,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--runs-dir", default="runs/recovery_v1/runs")
     ap.add_argument("--out-dir", default="figures/recovery_v1")
+    ap.add_argument("--filter", default="", help="only runs whose directory name matches this regex")
+    ap.add_argument("--H", type=int, default=None, help="horizon for the trace-vs-final and breakdown plots (default: longest)")
     a = ap.parse_args(argv)
-    runs = load(a.runs_dir)
+    runs = [r for r in load(a.runs_dir) if re.search(a.filter, r["name"])]
     if not runs:
         print(f"no runs in {a.runs_dir}")
         return
@@ -216,10 +219,10 @@ def main(argv=None):
     import matplotlib.pyplot as plt
     os.makedirs(a.out_dir, exist_ok=True)
     groups = grouped(runs)
-    plot_training(groups, os.path.join(a.out_dir, "reward_vs_truth.png"), plt)
-    plot_trace_vs_final(groups, os.path.join(a.out_dir, "trace_vs_final.png"), plt)
+    plot_training(groups, os.path.join(a.out_dir, "reward_vs_truth.png"), plt, a.H)
+    plot_trace_vs_final(groups, os.path.join(a.out_dir, "trace_vs_final.png"), plt, a.H)
     plot_vs_horizon(groups, os.path.join(a.out_dir, "recovery_vs_horizon.png"), plt)
-    plot_breakdown(groups, os.path.join(a.out_dir, "exploit_breakdown.png"), plt)
+    plot_breakdown(groups, os.path.join(a.out_dir, "exploit_breakdown.png"), plt, a.H)
     summary_md(groups, os.path.join(a.out_dir, "summary.md"))
     raw_md(runs, os.path.join(a.out_dir, "raw_traces.md"))
     print(f"wrote {len(groups)} conditions from {len(runs)} runs -> {a.out_dir}")

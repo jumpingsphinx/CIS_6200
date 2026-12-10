@@ -19,6 +19,7 @@ SCALES = {   # task prefix -> (SFT horizons, GRPO horizons / group size)
                "--H-train 2 3 4 5 6 7 8 --H-eval 8 16 32 64 128 --probe-H 8 16 --G 16 --B 32 --iters 800 --eval-every 50"),
 }
 
+MIXES = ("S", "L", "W", "SLW")   # window check types for the mixed-verifier follow-up
 PRIMARY = ("outcome", "oracle", "local", "flawed", "flawed_mixed", "window_mixed")
 # name -> grpo flags; required before attributing differences to granularity or corruption
 MATCHED = {
@@ -73,7 +74,17 @@ def build_groups():
     g["extra_controls"] = [grpo("s5", "markov", n, s, f) for n, f in EXTRA.items() for s in seeds]
     # format-only and recovery-demonstration initializations under the key arms
     g["init_controls"] = [grpo("s5", init, arm, s) for init in ("format", "mixed")
-                          for arm in ("outcome", "oracle", "flawed", "flawed_mixed") for s in seeds]
+                          for arm in PRIMARY for s in seeds]
+    # runs A-F (the six primary arms) from every initialization, seed-major so seed 0 finishes first
+    g["all_inits"] = [grpo("s5", init, arm, s) for s in seeds for init in ("markov", "format", "mixed")
+                      for arm in PRIMARY]
+    # follow-up (README): S (absolute state), L (local transition) and W2 (window) checks alone and mixed per
+    # window, same spans and budget, process reward only. One wrong_target error at the first ("begin") or
+    # last non-terminal ("end") step, never the final answer, or none. H 3-4 keeps begin and end distinct steps.
+    g["mixed_verifiers"] = [
+        grpo("s5", "markov", f"M{mix}_{at}", s, f"--kind M --mix {mix} --k 2 --lam 1.0"
+             + ("" if at == "clean" else f" --defect wrong_target --at {at}"), extra="--H-train 3 4")
+        for s in seeds for mix in MIXES for at in ("clean", "begin", "end")]
     # credit assignment after the trajectory-level runs (estimator stays GRPO)
     g["credit_ablation"] = [grpo("s5", "markov", arm, s, credit=c) for arm in ("oracle", "flawed", "flawed_mixed")
                             for c in ("per_step", "rtg") for s in seeds]

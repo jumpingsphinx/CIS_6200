@@ -4,7 +4,7 @@ import numpy as np
 
 from length_gen.task import Episodes, Parsed, encode_completions, group, parse_completions, sample_episodes
 from length_gen.tests.fixtures import EP, TRACES, V, completions, op, st
-from length_gen.verifiers import VerifierConfig, error_rates, exact_final, verify, windows
+from length_gen.verifiers import VerifierConfig, error_rates, exact_final, mix_assignment, triggers, verify, windows
 
 G4, G5 = group(4), group(5)
 NAMES = list(TRACES)
@@ -19,7 +19,9 @@ def run(kind, names=NAMES, ep=EP, **kw):
 def reference(cfg, ep, ops_hat, st_hat, n, g):
     """Plain-loop reference for one trace of episode n."""
     a, s, s0, H = ep.ops[n], ep.states[n], ep.s0[n], ep.H
-    trig = [t < H - 1 and a[t] in cfg.blind_ops for t in range(H)]
+    pos = {"begin": 0, "end": H - 2}.get(cfg.at)
+    trig = [t < H - 1 and (a[t] in cfg.blind_ops if pos is None else t == pos) for t in range(H)]
+    l_hit = lambda t: trig[t] if pos is not None else (ops_hat[t] in cfg.blind_ops and t < H - 1)
     T = lambda x, k: int(g.table[x, k])
 
     def tgt_op(t, bad):
@@ -33,17 +35,23 @@ def reference(cfg, ep, ops_hat, st_hat, n, g):
         prev = s0 if t == 0 else st_hat[t - 1]
         A = ops_hat[t] == tgt_op(t, bad)
         S = st_hat[t] == tgt_st(t, bad)
-        if cfg.kind == "L" and bad and ops_hat[t] in cfg.blind_ops and t < H - 1:
+        if kind == "L" and bad and l_hit(t):
             L = prev >= 0 and ops_hat[t] >= 0 and st_hat[t] == T(prev, g.wrong_op[ops_hat[t]])
         else:
             L = prev >= 0 and ops_hat[t] >= 0 and st_hat[t] == T(prev, ops_hat[t])
         return {"A": A, "S": S, "L": L, "J": A and L, "P": A and S and L}[kind]
 
     out = []
-    for lo, hi in windows(H, cfg.kind, cfg.k):
+    spans = windows(H, cfg.kind, cfg.k)
+    types = [cfg.mix[i] for i in mix_assignment(ep.take([n]), len(spans), cfg.mix)[0]] if cfg.kind == "M" else None
+    for c, (lo, hi) in enumerate(spans):
+        kind = types[c] if types else cfg.kind
+
         def one(bad):
-            if cfg.kind != "W":
-                return step(cfg.kind, hi, bad)
+            if kind in "SL" and cfg.kind == "M":
+                return all(step(kind, t, bad) for t in range(lo, hi + 1))
+            if kind != "W":
+                return step(kind, hi, bad)
             x = s0 if lo == 0 else st_hat[lo - 1]
             if x < 0:
                 return False
@@ -54,7 +62,7 @@ def reference(cfg, ep, ops_hat, st_hat, n, g):
         if cfg.defect == "permissive":
             v = v or one(False)
         if cfg.kind == "L":
-            hit = ops_hat[hi] in cfg.blind_ops and hi < H - 1
+            hit = l_hit(hi)
         else:
             hit = any(trig[lo:hi + 1])
         if cfg.defect == "missing" and hit:
@@ -156,6 +164,45 @@ class TestReference(unittest.TestCase):
                         for j in range(6):
                             self.assertEqual(out.scores[n, j].astype(bool).tolist(),
                                              reference(cfg, ep, ops[n, j], sts[n, j], n, g), (cfg, n, j))
+
+    def test_mixed_and_positional(self):
+        rng = np.random.default_rng(1)
+        g = G5
+        for H in (2, 3, 4, 7):
+            ep = sample_episodes(30, H, rng, 5)
+            ops = np.where(rng.random((30, 5, H)) < 0.7, ep.ops[:, None], rng.integers(-1, g.K, (30, 5, H)))
+            sts = np.where(rng.random((30, 5, H)) < 0.7, ep.states[:, None], rng.integers(-1, g.S, (30, 5, H)))
+            p = Parsed(ops, sts, np.zeros((30, 5)), None, None)
+            cfgs = [VerifierConfig("M", k=2, mix=m, defect=d, at=at, blind_ops=(0, 3))
+                    for m in ("S", "L", "W", "SLW") for d in ("none", "wrong_target", "missing") for at in ("ops", "begin", "end")]
+            cfgs += [VerifierConfig(kd, defect="wrong_target", at=at) for kd in ("S", "L", "W", "P") for at in ("begin", "end")]
+            for cfg in cfgs:
+                out = verify(cfg, ep, p)
+                for n in range(30):
+                    for j in range(5):
+                        self.assertEqual(out.scores[n, j].astype(bool).tolist(),
+                                         reference(cfg, ep, ops[n, j], sts[n, j], n, g), (cfg, H, n, j))
+
+    def test_mixed_semantics(self):
+        rng = np.random.default_rng(2)
+        ep = sample_episodes(64, 4, rng, 5)
+        p = parse_completions(np.stack([encode_completions(ep.ops[i], ep.states[i], ep.states[i, -1], V)
+                                        for i in range(64)])[:, None], 4, V)
+        # M with mix W is exactly W_2; the draw is shared across mixes' episodes and is not constant
+        for d, at in (("none", "ops"), ("wrong_target", "begin"), ("wrong_target", "end")):
+            w = verify(VerifierConfig("W", k=2, defect=d, at=at), ep, p).scores
+            m = verify(VerifierConfig("M", k=2, mix="W", defect=d, at=at), ep, p).scores
+            np.testing.assert_array_equal(w, m)
+        a = mix_assignment(ep, 2, "SLW")
+        self.assertEqual(set(a.ravel().tolist()), {0, 1, 2})
+        # honest traces: clean all 1; positional wrong_target rejects exactly the corrupted window
+        for at, bad_window in (("begin", 0), ("end", 1)):
+            self.assertEqual(triggers(ep, (), at).sum(1).tolist(), [1] * 64)
+            out = verify(VerifierConfig("M", k=2, mix="SLW", defect="wrong_target", at=at), ep, p)
+            self.assertTrue(out.clean.all())
+            want = np.ones(2); want[bad_window] = 0
+            self.assertTrue((out.scores[:, 0] == want).all(), at)
+            self.assertEqual(out.triggered[:, 0].sum(0).tolist(), [64 * (bad_window == 0), 64 * (bad_window == 1)])
 
 
 if __name__ == "__main__":

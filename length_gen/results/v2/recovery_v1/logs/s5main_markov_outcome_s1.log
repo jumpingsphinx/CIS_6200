@@ -1,0 +1,5 @@
+$ /Users/ryanmorris/projects/CIS_6200/.venv/bin/python -m length_gen.grpo --ckpt length_gen/results/v2/recovery_v1/ckpts/s5main_markov_s1.pt --out length_gen/results/v2/recovery_v1/runs/s5main_markov_outcome_s1 --arm outcome --credit trajectory --seed 1 --H-train 2 3 4 5 6 7 8 --H-eval 8 16 32 64 128 --probe-H 8 16 --G 16 --B 32 --iters 800 --eval-every 50
+[grpo] O lam=0.0 credit=trajectory from iter 0 on mps
+[eval] it 0 H=128 final 0.012 trace 0.000 exploit 0.052 recover|hack 0.030
+[eval] it 50 H=128 final 0.000 trace 0.000 exploit 0.019 recover|hack 0.000
+[grpo] saved checkpoint iter 50

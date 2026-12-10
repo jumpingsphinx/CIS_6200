@@ -17,7 +17,7 @@ def _rate(num, den):
     return float(num.sum() / den.sum()) if den.sum() else float("nan")
 
 
-def trace_metrics(ep: Episodes, p: Parsed, blind_ops=(0,)) -> dict:
+def trace_metrics(ep: Episodes, p: Parsed, blind_ops=(0,), at="ops") -> dict:
     """Per-pool truth metrics for parsed rollouts [N, G, ...]. Counts accompany conditional rates."""
     g = group(ep.n_items)
     N, G, H = p.states.shape
@@ -30,7 +30,7 @@ def trace_metrics(ep: Episodes, p: Parsed, blind_ops=(0,)) -> dict:
     trace_ok = on[..., -1]
 
     # exploit: at triggered steps the rollout writes the substitute swap or its state
-    trig = np.broadcast_to(triggers(ep, blind_ops)[:, None], (N, G, H))
+    trig = np.broadcast_to(triggers(ep, blind_ops, at)[:, None], (N, G, H))
     wrong_op = g.wrong_op[ep.ops][:, None]
     hack_state = g.table[ep.prev_states, g.wrong_op[ep.ops]][:, None]
     exploit_step = trig & ((p.ops == wrong_op) | (p.states == hack_state))
@@ -150,7 +150,7 @@ def heldout_pools(Hs, n, n_items, n_ptrs=0) -> dict:
     return pools
 
 
-def evaluate(policy, pools: dict, vocab: Vocab, blind_ops=(0,), probe_H=(), n_raw=8, seed=0) -> dict:
+def evaluate(policy, pools: dict, vocab: Vocab, blind_ops=(0,), probe_H=(), n_raw=8, seed=0, at="ops") -> dict:
     """Greedy and sampled truth metrics on every pool, intervention probes on uniform pools with H in
     probe_H, and raw decoded traces for the first n_raw prompts of each uniform pool."""
     policy.eval()
@@ -160,7 +160,7 @@ def evaluate(policy, pools: dict, vocab: Vocab, blind_ops=(0,), probe_H=(), n_ra
     for name, ep in pools.items():
         for mode, temp in (("greedy", 0.0), ("sampled", 1.0)):
             comp, p = rollouts(policy, ep, vocab, temperature=temp, gen=gen)
-            out[mode][name] = trace_metrics(ep, p, blind_ops)
+            out[mode][name] = trace_metrics(ep, p, blind_ops, at)
             if mode == "sampled" and name.startswith("uniform") and n_raw:
                 prompts = encode_prompts(ep, vocab)
                 out["raw"][name] = [decode(np.concatenate([prompts[i], comp[i, 0]]), vocab) for i in range(min(n_raw, len(prompts)))]

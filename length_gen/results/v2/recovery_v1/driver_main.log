@@ -1,0 +1,5 @@
+[local] group main: 35 jobs, 0 already done
+[local] 1/35 sft/s5main_markov_s0 ... 323s (total 5.4 min)
+[local] 2/35 grpo/s5main_markov_outcome_s0 ... 597s (total 15.3 min)
+[local] 3/35 sft/s5main_markov_s1 ... 322s (total 20.7 min)
+[local] 4/35 grpo/s5main_markov_outcome_s1 ... 

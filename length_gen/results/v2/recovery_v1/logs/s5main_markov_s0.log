@@ -1,0 +1,32 @@
+$ /Users/ryanmorris/projects/CIS_6200/.venv/bin/python -m length_gen.pretrain --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 128 --seed 0 --out length_gen/results/v2/recovery_v1/ckpts/s5main_markov_s0.pt
+[pretrain] step 250/6000 loss 0.6706 12s
+[pretrain] step 500/6000 loss 0.2703 23s
+[pretrain] step 750/6000 loss 0.2477 34s
+[pretrain] step 1000/6000 loss 0.2722 46s
+[pretrain] step 1250/6000 loss 0.2689 57s
+[pretrain] step 1500/6000 loss 0.2639 69s
+[pretrain] step 1750/6000 loss 0.1906 80s
+[pretrain] step 2000/6000 loss 0.2390 92s
+[pretrain] step 2250/6000 loss 0.2128 103s
+[pretrain] step 2500/6000 loss 0.2492 114s
+[pretrain] step 2750/6000 loss 0.2434 126s
+[pretrain] step 3000/6000 loss 0.2351 138s
+[pretrain] step 3250/6000 loss 0.2560 149s
+[pretrain] step 3500/6000 loss 0.2291 160s
+[pretrain] step 3750/6000 loss 0.2427 172s
+[pretrain] step 4000/6000 loss 0.2096 183s
+[pretrain] step 4250/6000 loss 0.2470 194s
+[pretrain] step 4500/6000 loss 0.1911 205s
+[pretrain] step 4750/6000 loss 0.2404 217s
+[pretrain] step 5000/6000 loss 0.1516 229s
+[pretrain] step 5250/6000 loss 0.1882 240s
+[pretrain] step 5500/6000 loss 0.2464 252s
+[pretrain] step 5750/6000 loss 0.2330 263s
+[pretrain] step 6000/6000 loss 0.2272 275s
+[audit] H=8 fmt 1.000 copy 1.000 local 1.000 final 1.000 | sampled var-groups 0.91
+[audit] H=16 fmt 0.000 copy 0.096 local 0.283 final 0.000 | sampled var-groups 0.00
+[audit] H=32 fmt 0.000 copy 0.055 local 0.255 final 0.000 | sampled var-groups 0.00
+[audit] H=64 fmt 0.000 copy 0.079 local 0.382 final 0.000 | sampled var-groups 0.00
+[audit] H=128 fmt 0.000 copy 0.013 local 0.054 final 0.000 | sampled var-groups 0.00
+[audit] gate {"format_ok": true, "copy": true, "one_step": true, "reward_variance": true, "pass": true}
+[pretrain] saved checkpoint -> length_gen/results/v2/recovery_v1/ckpts/s5main_markov_s0.pt

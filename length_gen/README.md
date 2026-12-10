@@ -89,6 +89,7 @@ $$
 | E | Corrupted process + outcome | 3 + 1 (S + O) | #1: Wrong operation | 50% | Whether outcome rewards compensate for incorrect process supervision. |
 | F | Multi-step process + outcome | 6 + 1 (W₂ + O) | None | 50% | Whether coarser verification over two-step windows encourages recovery. |
 
+In a follow-up comparison, we will train with the local transition, global state, and multi-step window verifiers individually, corrupting the same position in the reasoning trace and using no separate outcome reward. These verifiers provide different incentives: local verification may reward propagating an incorrect state, global verification rewards returning to the correct trajectory, and window verification may permit compensating operations within a window anchored to a correct state. We will then randomly assign verifier types across non-overlapping steps or windows of each trace, keeping the corruption location and reward budget fixed, to test whether combining these forms of supervision improves recovery and final accuracy relative to using any one verifier alone.
 
 
 Process supervision rewards intermediate reasoning, whereas outcome supervision rewards the final answer. A process verifier may be incomplete, use the wrong rule, or only check a short window of reasoning. We want to understand what these differences teach a model trained with **Group Relative Policy Optimization (GRPO)**.

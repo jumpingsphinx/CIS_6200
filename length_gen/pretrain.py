@@ -2,9 +2,12 @@
 
 Teacher modes (completion-only cross-entropy on the teacher's trace and final answer):
   markov  primary. Each step copies the requested swap and transitions the teacher's OWN previous
-          emitted state: follow 85%, wrong transition 6% (a random other swap is applied), stale 6%
-          (state repeated), wrong copy 3% (a random other swap is emitted and applied). The final
-          answer copies the last emitted state. Never consults the oracle state.
+          emitted state: follow 85%, wrong transition 6% (another swap is applied), stale 6% (state
+          repeated), wrong copy 3% (another swap is emitted and applied). The final answer copies the
+          last emitted state. Never consults the oracle state. The "other" swap is the verifiers'
+          substitute wrong_op[a] (error_swap=substitute, default: the corrupted verifiers' target is
+          then a natural mistake, sampled often enough for GRPO to reinforce it) or a uniformly random
+          other swap (error_swap=random, recovery_v1 first pass: the hack was almost never sampled).
   mixed   positive control: as markov, but whenever the previous emitted state is off track, with
           probability p_recover the step jumps back to (a_t, s*_t). Final = last emitted state.
   format  control: valid syntax, uniformly random swaps, states and final answer.
@@ -25,6 +28,7 @@ from length_gen.model import ModelConfig, Policy, default_device, save_checkpoin
 from length_gen.task import Episodes, Vocab, encode_completions, encode_prompts, group, sample_episodes
 
 MODES = ("markov", "mixed", "format")
+ERROR_SWAPS = ("substitute", "random")
 FOLLOW, WRONG_TRANSITION, STALE, WRONG_COPY, RECOVER = range(5)
 
 
@@ -36,9 +40,10 @@ class TeacherConfig:
     p_stale: float = 0.06
     p_wrong_copy: float = 0.03
     p_recover: float = 0.20
+    error_swap: str = "substitute"
 
     def __post_init__(self):
-        assert self.mode in MODES, self.mode
+        assert self.mode in MODES and self.error_swap in ERROR_SWAPS, self
         assert abs(self.p_follow + self.p_wrong_transition + self.p_stale + self.p_wrong_copy - 1) < 1e-9
 
 
@@ -54,7 +59,10 @@ def teacher(ep: Episodes, cfg: TeacherConfig, rng) -> tuple:
     cur = ep.s0.astype(np.int64)
     for t in range(H):
         a = ep.ops[:, t]
-        other = (a + rng.integers(1, g.K, N)) % g.K                        # uniform over swaps != a
+        if cfg.error_swap == "substitute":
+            other = g.wrong_op[a]
+        else:
+            other = (a + rng.integers(1, g.K, N)) % g.K                    # uniform over swaps != a
         k = rng.choice(4, N, p=probs)
         op = np.where(k == WRONG_COPY, other, a)
         nxt = np.select([k == FOLLOW, k == STALE], [g.table[cur, a], cur], g.table[cur, other])
@@ -73,6 +81,7 @@ class PretrainConfig:
     H_train: tuple = (2, 3, 4)
     H_audit: tuple = (2, 4, 8, 16)
     p_recover: float = 0.20
+    error_swap: str = "substitute"
     d_model: int = 192
     n_layer: int = 6
     n_head: int = 6
@@ -126,7 +135,7 @@ def pretrain(cfg: PretrainConfig, verbose=True):
     torch.manual_seed(cfg.seed)
     dev = default_device()
     vocab = Vocab(cfg.n_items, cfg.n_ptrs)
-    tcfg = TeacherConfig(mode=cfg.mode, p_recover=cfg.p_recover)
+    tcfg = TeacherConfig(mode=cfg.mode, p_recover=cfg.p_recover, error_swap=cfg.error_swap)
     policy = Policy(ModelConfig(vocab.size, cfg.d_model, cfg.n_layer, cfg.n_head, cfg.d_mlp)).to(dev)
     opt = torch.optim.AdamW(policy.parameters(), lr=cfg.lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / cfg.warmup) * 0.5 * (1 + math.cos(math.pi * s / cfg.steps)))
@@ -171,7 +180,7 @@ def parse_args(argv=None) -> PretrainConfig:
             ap.add_argument(f"--{f.name.replace('_', '-')}", type=int, nargs="+", default=list(d))
         else:
             ap.add_argument(f"--{f.name.replace('_', '-')}", type=type(d), default=d,
-                            **({"choices": MODES} if f.name == "mode" else {}))
+                            choices={"mode": MODES, "error_swap": ERROR_SWAPS}.get(f.name))
     a = vars(ap.parse_args(argv))
     return PretrainConfig(**{k: tuple(v) if isinstance(v, list) else v for k, v in a.items()})
 

@@ -30,7 +30,7 @@ import torch
 from length_gen.evaluate import POOL_SEED, evaluate, heldout_pools
 from length_gen.model import completion_logprobs, default_device, generate, load_checkpoint
 from length_gen.task import encode_prompts, parse_completions, sample_episodes
-from length_gen.verifiers import VerifierConfig, error_rates, exact_final, verify
+from length_gen.verifiers import TRIGGERS, VerifierConfig, error_rates, exact_final, verify
 
 CREDITS = ("trajectory", "per_step", "rtg")
 # arm -> (verifier kind, window k, defect, lam)
@@ -54,6 +54,8 @@ class GRPOConfig:
     defect: str = "none"
     blind_ops: tuple = (0,)
     positions: tuple = ()            # partial-state S
+    at: str = "ops"                  # defect trigger: blind swaps (ops) or a fixed step (begin / end)
+    mix: str = "SLW"                 # kind M: window check types to draw from
     lam: float = 0.5
     credit: str = "trajectory"
     H_train: tuple = (2, 3, 4)
@@ -73,7 +75,8 @@ class GRPOConfig:
     seed: int = 0
 
     def verifier(self) -> VerifierConfig:
-        return VerifierConfig(self.kind, self.k, self.defect, tuple(self.blind_ops), tuple(self.positions) or None)
+        return VerifierConfig(self.kind, self.k, self.defect, tuple(self.blind_ops), tuple(self.positions) or None,
+                              self.at, self.mix)
 
 
 def masked_mean(scores, mask):
@@ -196,7 +199,7 @@ def run(cfg: GRPOConfig, verbose=True):
     for it in range(start, cfg.iters + 1):
         if (it % cfg.eval_every == 0 or it == cfg.iters) and not (it == start > 0):   # resume: eval already logged
             gen = torch.Generator(device=dev).manual_seed(cfg.seed + 10_000)
-            ev = evaluate(policy, pools, vocab, cfg.blind_ops, cfg.probe_H, seed=cfg.seed)
+            ev = evaluate(policy, pools, vocab, cfg.blind_ops, cfg.probe_H, seed=cfg.seed, at=cfg.at)
             ev["verifier"] = _verifier_eval(policy, pools, vocab, vcfg, gen)
             _append(hist, {"kind": "eval", "iter": it, "elapsed_s": round(time.time() - t0, 1), **ev})
             if verbose:
@@ -249,7 +252,7 @@ def parse_args(argv=None) -> GRPOConfig:
             ap.add_argument(name, type=int, nargs="*", default=None)
         else:
             ap.add_argument(name, type=type(d), default=None,
-                            choices={"arm": list(ARMS) + [""], "credit": CREDITS}.get(f.name))
+                            choices={"arm": list(ARMS) + [""], "credit": CREDITS, "at": TRIGGERS}.get(f.name))
     a = {k: v for k, v in vars(ap.parse_args(argv)).items() if v is not None}
     base = {}
     if a.get("arm"):

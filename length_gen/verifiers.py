@@ -7,8 +7,15 @@ T(s, a) exact transition. Each check c covers the step range spans[c] = (lo, hi)
     L  1[ŝ_t = T(ŝ_t-1, â_t)]            J  A_t * L_t        P  A_t * S_t * L_t
     W  1[ŝ_e = T_{a_lo..a_e}(ŝ_lo-1)] at non-overlapping endpoints e = k-1, 2k-1, ..., H-1 (trailing window shorter)
     O  no process checks (C = 0)
+    M  mixed: one check per non-overlapping k-window, its type drawn per (episode, window) from `mix`:
+       S = every state in the window globally correct, L = every step in the window locally correct,
+       W = the window check above. Same spans, budget and corruption sites for every mix, so M with
+       mix "S", "L", "W" and "SLW" are directly comparable. The draw is a fixed hash of the episode.
 
-Defects fire on a fixed blind swap set at every non-terminal step t < H-1 (a position-independent trigger):
+Defects fire at non-terminal steps t < H-1 chosen by `at`:
+    ops    (default) every step whose requested swap is in blind_ops (position-independent)
+    begin  step 0 of every episode;  end  step H-2 of every episode (the last non-terminal step)
+With a positional trigger the L defect remaps every swap at the triggered step, not just blind ones.
     wrong_target  A, S, J, P and W compare against the substitute swap wrong_op[a_t] at triggered steps
                   (S: T(s*_t-1, wrong_op[a_t]); J/P: only their A/S factors; W: the windowed composition
                   uses the substituted ops). L instead uses a corrupted transition table for emitted blind swaps.
@@ -21,7 +28,8 @@ import numpy as np
 
 from length_gen.task import Episodes, Parsed, group
 
-KINDS = ("O", "A", "S", "L", "J", "P", "W")
+KINDS = ("O", "A", "S", "L", "J", "P", "W", "M")
+TRIGGERS = ("ops", "begin", "end")
 DEFECTS = ("none", "wrong_target", "permissive", "missing")
 
 
@@ -32,16 +40,21 @@ class VerifierConfig:
     defect: str = "none"
     blind_ops: tuple = (0,)              # swap ids that trigger the defect
     positions: tuple | None = None       # S only: check just these arrangement positions
+    at: str = "ops"                      # defect trigger: blind swaps, or a fixed step (begin / end)
+    mix: str = "SLW"                     # M only: window check types to draw from
 
     def __post_init__(self):
-        assert self.kind in KINDS and self.defect in DEFECTS and self.k >= 1, self
+        assert self.kind in KINDS and self.defect in DEFECTS and self.k >= 1 and self.at in TRIGGERS, self
         assert self.positions is None or self.kind == "S", "partial-state checks apply to S only"
+        assert self.mix and set(self.mix) <= set("SLW"), self
 
     @property
     def name(self) -> str:
-        n = f"W{self.k}" if self.kind == "W" else self.kind
+        n = {"W": f"W{self.k}", "M": f"M{self.mix}{self.k}"}.get(self.kind, self.kind)
         n += f"part{''.join(map(str, self.positions))}" if self.positions else ""
-        return n if self.defect == "none" else f"{n}_{self.defect}"
+        if self.defect != "none":
+            n += f"_{self.defect}" + ("" if self.at == "ops" else f"@{self.at}")
+        return n
 
 
 @dataclass
@@ -57,17 +70,32 @@ class VerifierOut:
 def windows(H: int, kind: str, k: int) -> np.ndarray:
     if kind == "O":
         return np.zeros((0, 2), dtype=np.int64)
-    if kind != "W":
+    if kind not in "WM":
         return np.stack([np.arange(H)] * 2, 1)
     ends = list(range(k - 1, H, k)) + ([H - 1] if H % k else [])
     return np.array([(e - k + 1 if e % k == k - 1 else (H // k) * k, e) for e in ends])
 
 
-def triggers(ep: Episodes, blind_ops) -> np.ndarray:
-    """[N, H] steps whose requested swap is blind, excluding the terminal step."""
-    trig = np.isin(ep.ops, blind_ops)
+def triggers(ep: Episodes, blind_ops, at="ops") -> np.ndarray:
+    """[N, H] defect-trigger steps, never the terminal step: blind requested swaps, or step 0 / H-2."""
+    if at == "ops":
+        trig = np.isin(ep.ops, blind_ops)
+    else:
+        trig = np.zeros(ep.ops.shape, dtype=bool)
+        if ep.H > 1:
+            trig[:, 0 if at == "begin" else ep.H - 2] = True
     trig[:, -1] = False
     return trig
+
+
+def mix_assignment(ep: Episodes, C: int, mix: str) -> np.ndarray:
+    """[N, C] index into mix for each (episode, window): a fixed hash of the episode, identical for all
+    G rollouts of a prompt and for every arm, so mixes differ only in which types they may draw."""
+    out = np.empty((len(ep.s0), C), dtype=np.int64)
+    for i in range(len(ep.s0)):
+        key = [int(ep.s0[i]), *map(int, ep.ops[i])]
+        out[i] = np.random.default_rng(key).integers(0, len(mix), C)
+    return out
 
 
 def exact_final(ep: Episodes, p: Parsed) -> np.ndarray:
@@ -111,30 +139,47 @@ def verify(cfg: VerifierConfig, ep: Episodes, p: Parsed) -> VerifierOut:
     honest = (p.ops == ep.ops[:, None]) & (p.states == ep.states[:, None])
     truth = ~(in_span & ~honest[..., None, :]).any(-1)                 # [N, G, C]
 
-    clean = _checks(cfg.kind, ep, p, spans, ep.ops, ep.states, g.table, cfg.positions)
-    trig = triggers(ep, cfg.blind_ops)
-    if cfg.kind == "L":           # the L defect lives in the transition table, keyed on the emitted swap
-        trig_step = np.isin(p.ops, cfg.blind_ops) & (np.arange(H) < H - 1)
+    trig = triggers(ep, cfg.blind_ops, cfg.at)
+    trig_step = np.broadcast_to(trig[:, None], (N, G, H))
+    if cfg.at == "ops":           # the L defect lives in the transition table, keyed on the emitted swap
+        l_trig = np.isin(p.ops, cfg.blind_ops) & (np.arange(H) < H - 1)
+        remap = list(cfg.blind_ops)
     else:
-        trig_step = np.broadcast_to(trig[:, None], (N, G, H))
-    triggered = (in_span & trig_step[..., None, :]).any(-1)
+        l_trig, remap = trig_step, list(range(g.K))
+    triggered = (in_span & (l_trig if cfg.kind == "L" else trig_step)[..., None, :]).any(-1)
 
+    corrupt = cfg.defect in ("wrong_target", "permissive")
+    bad_op = np.where(trig, g.wrong_op[ep.ops], ep.ops)
+    bad_st = np.where(trig, g.table[ep.prev_states, g.wrong_op[ep.ops]], ep.states)
+    bad_table = g.table.copy()
+    bad_table[:, remap] = g.table[:, g.wrong_op[remap]]
+
+    def check(kind, sp, bad):
+        """Clean verdicts, or the corrupted ones under a wrong_target-style defect."""
+        if not bad:
+            return _checks(kind, ep, p, sp, ep.ops, ep.states, g.table, cfg.positions)
+        if kind == "L":           # corrupted table only at triggered steps; elsewhere the true rule
+            return np.where(l_trig, _checks("L", ep, p, sp, ep.ops, ep.states, bad_table, None), check("L", sp, False))
+        if kind in "JP":          # replace only the A (and S) factors; L stays exact
+            A = _checks("A", ep, p, sp, bad_op, bad_st, g.table, None)
+            L = check("L", sp, False)
+            return A & L if kind == "J" else A & L & _checks("S", ep, p, sp, bad_op, bad_st, g.table, None)
+        return _checks(kind, ep, p, sp, bad_op, bad_st, g.table, cfg.positions)
+
+    def verdicts(bad):
+        if cfg.kind != "M":
+            return check(cfg.kind, spans, bad)
+        steps = windows(H, "S", 1)
+        per_window = lambda x: np.stack([x[..., lo:hi + 1].all(-1) for lo, hi in spans], -1)
+        by_type = {"S": per_window(check("S", steps, bad)), "L": per_window(check("L", steps, bad)),
+                   "W": check("W", spans, bad)}
+        pick = mix_assignment(ep, C, cfg.mix)[:, None]                  # [N, 1, C]
+        return np.select([pick == i for i in range(len(cfg.mix))], [by_type[t] for t in cfg.mix])
+
+    clean = verdicts(False)
     scores, mask = clean.copy(), np.ones((N, G, C), dtype=bool)
-    if cfg.defect in ("wrong_target", "permissive") and C:
-        bad_op = np.where(trig, g.wrong_op[ep.ops], ep.ops)
-        bad_st = np.where(trig, g.table[ep.prev_states, g.wrong_op[ep.ops]], ep.states)
-        bad_table = g.table.copy()
-        bad_table[:, list(cfg.blind_ops)] = g.table[:, g.wrong_op[list(cfg.blind_ops)]]
-        if cfg.kind == "L":
-            # corrupted table only at non-terminal steps; the terminal step keeps the true rule
-            bad = _checks("L", ep, p, spans, ep.ops, ep.states, bad_table, None)
-            bad = np.where(trig_step, bad, clean)
-        elif cfg.kind in "JP":    # replace only the A (and S) factors; L stays exact
-            A = _checks("A", ep, p, spans, bad_op, bad_st, g.table, None)
-            L = _checks("L", ep, p, spans, ep.ops, ep.states, g.table, None)
-            bad = A & L if cfg.kind == "J" else A & L & _checks("S", ep, p, spans, bad_op, bad_st, g.table, None)
-        else:
-            bad = _checks(cfg.kind, ep, p, spans, bad_op, bad_st, g.table, cfg.positions)
+    if corrupt and C:
+        bad = verdicts(True)
         scores = bad if cfg.defect == "wrong_target" else bad | clean
     elif cfg.defect == "missing":
         mask = ~triggered
