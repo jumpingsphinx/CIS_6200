@@ -1,0 +1,93 @@
+{
+ "games": 2000,
+ "rollouts": 8,
+ "success": 0.0590625,
+ "bayes": {
+  "error": 0.0,
+  "wrong_accepted": 0.0,
+  "right_rejected": 0.0,
+  "accepted_share": 0.0156875,
+  "accepted_wins_more": 0.785936196796407,
+  "score_outcome_corr": 0.3231670183174381
+ },
+ "flip_matched": {
+  "error": 0.029234375,
+  "wrong_accepted": 0.02169140625,
+  "right_rejected": 0.00754296875,
+  "accepted_share": 0.0095625,
+  "accepted_wins_more": 0.7520505520312498,
+  "score_outcome_corr": 0.3194452914710028
+ },
+ "flip_30": {
+  "error": 0.3000078125,
+  "wrong_accepted": 0.22509375,
+  "right_rejected": 0.0749140625,
+  "accepted_share": 0.000125,
+  "accepted_wins_more": 0.44099262407800977,
+  "score_outcome_corr": 0.2123423212042959
+ },
+ "blind_0.3": {
+  "error": 0.00824609375,
+  "wrong_accepted": 0.00197265625,
+  "right_rejected": 0.0062734375,
+  "accepted_share": 0.011875,
+  "accepted_wins_more": 0.8244115982556011,
+  "score_outcome_corr": 0.3240728102048769
+ },
+ "blind_0.45": {
+  "error": 0.0130390625,
+  "wrong_accepted": 0.0030703125,
+  "right_rejected": 0.00996875,
+  "accepted_share": 0.0093125,
+  "accepted_wins_more": 0.8142924101500593,
+  "score_outcome_corr": 0.3223090502489139
+ },
+ "blind_0.6": {
+  "error": 0.01680078125,
+  "wrong_accepted": 0.0039765625,
+  "right_rejected": 0.01282421875,
+  "accepted_share": 0.00825,
+  "accepted_wins_more": 0.8723770347793539,
+  "score_outcome_corr": 0.323130102013978
+ },
+ "blind_0.8": {
+  "error": 0.02249609375,
+  "wrong_accepted": 0.00531640625,
+  "right_rejected": 0.0171796875,
+  "accepted_share": 0.0065625,
+  "accepted_wins_more": 0.8608726913225183,
+  "score_outcome_corr": 0.32298073214219997
+ },
+ "blind_1.0": {
+  "error": 0.02830078125,
+  "wrong_accepted": 0.00663671875,
+  "right_rejected": 0.0216640625,
+  "accepted_share": 0.0046875,
+  "accepted_wins_more": 0.9185766614338043,
+  "score_outcome_corr": 0.32455008992088824
+ },
+ "pos_0.7_early4": {
+  "error": 0.0929765625,
+  "wrong_accepted": 0.01371875,
+  "right_rejected": 0.0792578125,
+  "accepted_share": 6.25e-05,
+  "accepted_wins_more": 0.9409963122695169,
+  "score_outcome_corr": 0.37729493820775556
+ },
+ "pos_0.7_scat4": {
+  "error": 0.040765625,
+  "wrong_accepted": 0.0097890625,
+  "right_rejected": 0.0309765625,
+  "accepted_share": 6.25e-05,
+  "accepted_wins_more": 0.9409963122695169,
+  "score_outcome_corr": 0.2924951653759179
+ },
+ "pos_0.7_late4": {
+  "error": 0.01998046875,
+  "wrong_accepted": 0.00797265625,
+  "right_rejected": 0.0120078125,
+  "accepted_share": 0.0001875,
+  "accepted_wins_more": 0.6077181138130066,
+  "score_outcome_corr": 0.2281213507999291
+ }
+}
