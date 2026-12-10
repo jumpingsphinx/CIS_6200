@@ -52,7 +52,43 @@ We set out to study what types of errors in verifiers such as these help us impr
 1. **Wrong operation**: This is similar to current hat swap experiment, we simply reward a different swap than the oen that is supposed to be rewarded (we could set up the experiment to have this red herring be in the input which makes this likely to happen with a non-trivial probability)
 2. **Missing check**: Similar to missing unit tests in code, this just simply means not having a verifier at that step for our given verifier class
 3. **Ambiguous acceptance**: A derivative of one, except both the correct and the incorrect swap are accepted
-4. **Wrong transition rule**: 
+4. **Wrong transition rule**: The swaps are consistently mapped to wrong swaps, e.g. the local transition verifier expects 1 and 3 to change place when receiving the token 12.
+5. **Partial state check**: Only check a subsequence / two of 5 of the permutation positions (this introduces a blind spot type behavior)
+6. **Endpoint-only window**: Can corrupt the multi-step verifier by having one of its steps be unexpected
+
+Partial state checks and the window verifiers closely relate to our future connection with code. They similar to incomplete unit tests. Or more coarse rather than granular tests in the case of the window verifier.
+
+### Types of Recovery
+
+We also look at different types of recovery
+
+1. **Explicit recovery**: Add extra operations to repair a mistake (so the trace becomes longer, with an UNDO)
+2. **Implicit recovery**: Attempt to apply multiple operations at once using the previous trace to repair
+
+Explicit recoveries are more difficult to fit into our toy task, because they make the expected reasoning trace verifiable length and may interfere with simple implementations of the other verifiers. 
+
+## GRPO
+
+We can use GRPO with trajectory rewards to calculate the advantage using the below formula. $\lambda = 1$ corresponds to our notion of `trajectory_average` rewards from the midpoint. $\lambda = 0$ matches our idea of using only the outcome to verify.
+
+$$
+R(\tau)=
+\underbrace{(1-\lambda)r_{\text{final}}}_{\text{outcome reward}}
++
+\underbrace{\lambda\frac{1}{H}\sum_{t=1}^H v_t}_{\text{process reward}}
+$$
+
+`per_step` rewards use a myopic approach for only the individual step in the trace. We will test this as well to compare with prior results.
+
+| Experiment | Training verifier | Verifier # | Corruption method | Process weight | What it tests |
+|---|---|---|---|---:|---|
+| A | Outcome only | 1 (O) | None | 0% | Baseline outcome-based GRPO. |
+| B | Oracle process only | 2 + 3 + 4 (P) | None | 100% | Benefits of perfect process supervision. |
+| C | Local transition only | 4 (L) | None | 100% | Whether locally correct transitions lead to globally correct answers. |
+| D | Corrupted process only | 3 (S) | #1: Wrong operation | 100% | Whether recovery emerges despite incorrect process supervision. |
+| E | Corrupted process + outcome | 3 + 1 (S + O) | #1: Wrong operation | 50% | Whether outcome rewards compensate for incorrect process supervision. |
+| F | Multi-step process + outcome | 6 + 1 (W₂ + O) | None | 50% | Whether coarser verification over two-step windows encourages recovery. |
+
 
 
 Process supervision rewards intermediate reasoning, whereas outcome supervision rewards the final answer. A process verifier may be incomplete, use the wrong rule, or only check a short window of reasoning. We want to understand what these differences teach a model trained with **Group Relative Policy Optimization (GRPO)**.
