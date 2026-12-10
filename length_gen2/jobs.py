@@ -1,0 +1,192 @@
+"""Job manifests for the recovery experiments (pure Python: no Modal import, safe to dry-run anywhere).
+
+    python -m length_gen2.jobs --group pilot          # print the exact jobs, dependencies and outputs
+
+A job is (kind, name, args, deps). SFT jobs write ckpts/<name>.pt; GRPO jobs write runs/<name>/.
+RL seed s always starts from the SFT checkpoint of seed s (paired SFT/RL seeds), and every arm of a
+comparison shares that checkpoint, the task pools and the budget. Paths are relative to ROOT, a
+versioned directory, so nothing from earlier experiments is touched.
+"""
+import argparse
+
+ROOT = "recovery_v2"
+# Every job is over S_5 (120 arrangements, 10 swaps) with the wider model; two horizon scales share it.
+MODEL = "--n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000"
+SCALES = {   # task prefix -> (SFT horizons, GRPO horizons / group size)
+    "s5": ("--H-train 2 3 4 --H-audit 2 4 8 16",
+           "--H-train 2 3 4 --H-eval 2 4 8 16 --probe-H 4 8 --G 8 --B 32 --iters 800 --eval-every 50"),
+    "s5main": ("--H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 128",
+               "--H-train 2 3 4 5 6 7 8 --H-eval 8 16 32 64 128 --probe-H 8 16 --G 16 --B 32 --iters 800 --eval-every 50"),
+}
+
+MIXES = ("S", "L", "W", "SLW")   # window check types for the mixed-verifier follow-up
+PRIMARY = ("outcome", "oracle", "local", "flawed", "flawed_mixed", "window_mixed")
+# name -> grpo flags; required before attributing differences to granularity or corruption
+MATCHED = {
+    "S_clean": "--kind S --lam 1.0",
+    "S_clean_mixed": "--kind S --lam 0.5",
+    "W2_flawed_mixed": "--kind W --k 2 --defect wrong_target --lam 0.5",
+    "P_mixed": "--kind P --lam 0.5",
+}
+EXTRA = {
+    "A": "--kind A --lam 1.0",
+    "J": "--kind J --lam 1.0",
+    "Spart23": "--kind S --positions 2 3 --lam 1.0",
+    "W4_mixed": "--kind W --k 4 --lam 0.5",
+    "S_permissive": "--kind S --defect permissive --lam 1.0",
+    "S_missing": "--kind S --defect missing --lam 1.0",
+    "flawed_mixed_lam25": "--arm flawed_mixed --lam 0.25",
+    "flawed_mixed_lam75": "--arm flawed_mixed --lam 0.75",
+    "window_mixed_lam25": "--arm window_mixed --lam 0.25",
+    "window_mixed_lam75": "--arm window_mixed --lam 0.75",
+}
+
+
+def sft(task, mode, seed, extra=""):
+    name = f"{task}_{mode}_s{seed}"
+    return ("sft", name, f"--mode {mode} {MODEL} {SCALES[task][0]} --seed {seed} --out {ROOT}/ckpts/{name}.pt {extra}".strip(), ())
+
+
+def grpo(task, init, arm, seed, flags=None, credit="trajectory", extra=""):
+    base = sft(task, init, seed)
+    name = f"{task}_{init}_{arm}" + ("" if credit == "trajectory" else f"_{credit}") + f"_s{seed}"
+    flags = flags or f"--arm {arm}"
+    args = f"--ckpt {ROOT}/ckpts/{base[1]}.pt --out {ROOT}/runs/{name} {flags} --credit {credit} --seed {seed} {SCALES[task][1]} {extra}"
+    return ("grpo", name, args.strip(), (base[1],))
+
+
+def build_groups():
+    seeds = (0, 1, 2)
+    g = {}
+    tiny_sft = "--steps 200 --log-every 50 --n-audit 64 --H-audit 2 4 8"
+    tiny_rl = "--iters 10 --eval-every 5 --save-every 5 --n-eval 64 --H-eval 2 4 8 --probe-H 4"
+    smoke_base = ("sft", "smoke_s5_markov_s0", f"--mode markov {MODEL} {SCALES['s5'][0]} --seed 0 --out {ROOT}/ckpts/smoke_s5_markov_s0.pt {tiny_sft}", ())
+    g["smoke"] = [smoke_base] + [
+        ("grpo", f"smoke_{arm}", f"--ckpt {ROOT}/ckpts/smoke_s5_markov_s0.pt --out {ROOT}/runs/smoke_{arm} --arm {arm} --seed 0 {SCALES['s5'][1]} {tiny_rl}",
+         (smoke_base[1],)) for arm in PRIMARY]
+    # Stage 0: initializations and their audits (gate before any RL)
+    g["sft_gate"] = [sft("s5", mode, s) for mode in ("markov", "format", "mixed") for s in seeds]
+    # one-seed pilot of the six primary arms from the primary (Markov) initialization
+    g["pilot"] = [grpo("s5", "markov", arm, 0) for arm in PRIMARY]
+    # paired three-seed comparison: primary arms plus the required matched controls
+    g["matched_controls"] = ([grpo("s5", "markov", arm, s) for arm in PRIMARY for s in seeds] +
+                             [grpo("s5", "markov", n, s, f) for n, f in MATCHED.items() for s in seeds])
+    g["extra_controls"] = [grpo("s5", "markov", n, s, f) for n, f in EXTRA.items() for s in seeds]
+    # format-only and recovery-demonstration initializations under the key arms
+    g["init_controls"] = [grpo("s5", init, arm, s) for init in ("format", "mixed")
+                          for arm in PRIMARY for s in seeds]
+    # runs A-F (the six primary arms) from every initialization, seed-major so seed 0 finishes first
+    g["all_inits"] = [grpo("s5", init, arm, s) for s in seeds for init in ("markov", "format", "mixed")
+                      for arm in PRIMARY]
+    # follow-up (README): S (absolute state), L (local transition) and W2 (window) checks alone and mixed per
+    # window, same spans and budget, process reward only. One wrong_target error at the first ("begin") or
+    # last non-terminal ("end") step, never the final answer, or none. H 3-4 keeps begin and end distinct steps.
+    g["mixed_verifiers"] = [
+        grpo("s5", "markov", f"M{mix}_{at}", s, f"--kind M --mix {mix} --k 2 --lam 1.0"
+             + ("" if at == "clean" else f" --defect wrong_target --at {at}"), extra="--H-train 3 4")
+        for s in seeds for mix in MIXES for at in ("clean", "begin", "end")]
+    # credit assignment after the trajectory-level runs (estimator stays GRPO)
+    g["credit_ablation"] = [grpo("s5", "markov", arm, s, credit=c) for arm in ("oracle", "flawed", "flawed_mixed")
+                            for c in ("per_step", "rtg") for s in seeds]
+    # main experiment: longer training horizons, evaluation to H = 128, five paired seeds
+    g["main_sft"] = [sft("s5main", "markov", s) for s in range(5)]
+    g["main"] = [grpo("s5main", "markov", arm, s) for arm in PRIMARY for s in range(5)]
+    # One seed first. Calibrate Markov and recovery-demo SFT independently; format and copy
+    # remain negative controls rather than pretending random answers can reach 30%.
+    for mode in ("markov", "mixed", "format", "copy"):
+        flags = "--target-acc 0.30 --target-tol 0.05 --select-every 25 --target-H 4 --n-select 512" if mode in ("markov", "mixed") else ""
+        # Unique names/paths; do not overwrite or reuse the legacy SFT checkpoints.
+        job = sft("s5", mode, 0, flags)
+        tag = f"{mode}30" if mode in ("markov", "mixed") else f"{mode}control"
+        name = f"s5_{tag}_s0"
+        args = job[2].replace(f"s5_{mode}_s0.pt", f"{name}.pt")
+        g.setdefault("target30_sft", []).append(("sft", name, args, ()))
+        for arm in ("outcome", "oracle", "local", "flawed", "flawed_mixed", "window_mixed"):
+            rl = grpo("s5", mode, arm, 0)
+            rname = rl[1].replace(f"s5_{mode}_", f"s5_{tag}_")
+            rargs = rl[2].replace(f"s5_{mode}_s0.pt", f"{name}.pt").replace(rl[1], rname)
+            g.setdefault("target30_pilot" if mode in ("markov", "mixed") else "target30_controls", []).append(("grpo", rname, rargs, (name,)))
+    from length_gen2.sweep import PATTERNS, PILOT, run_specs
+    def sweep_base(seed, mode="markov", recover=0.):
+        tag = "primary" if mode=="markov" else f"recovery{round(100*recover)}"
+        name=f"sweep_{tag}_s{seed}"
+        args=(f"--mode {mode} {MODEL} --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 128 "
+              f"--format-max-H 128 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 "
+              f"--min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover {recover} "
+              f"--seed {seed} --out {ROOT}/ckpts/{name}.pt")
+        return ("sft",name,args,())
+    def sweep_jobs(seed, patterns=PATTERNS, mode="markov", recover=0., local=False):
+        base=sweep_base(seed,mode,recover); jobs=[]
+        for rid,(kind,credit,steps) in run_specs(patterns).items():
+            if local:
+                if not steps: continue
+                rid="L-"+rid;kind="L"
+            name=f"{base[1].rsplit('_s',1)[0]}_{rid}_s{seed}"
+            flags=f"--kind {kind} --credit {credit} --lam {0 if kind=='O' else 1} --sweep-run {rid}"
+            if steps: flags+=" --defect wrong_target --at fixed --corrupt-steps "+" ".join(map(str,steps))
+            args=(f"--ckpt {ROOT}/ckpts/{base[1]}.pt --out {ROOT}/runs/{name} {flags} --seed {seed} "
+                  "--H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50")
+            jobs.append(("grpo",name,args,(base[1],)))
+        return jobs
+    g["recovery_sft"]=[sweep_base(s) for s in seeds]
+    g["recovery_core"]=sweep_jobs(0,("B1",))+sweep_jobs(0,("B1",),local=True)
+    g["recovery_pilot"]=sweep_jobs(0,PILOT)
+    g["recovery_full"]=sweep_jobs(0)
+    g["recovery_replicate"]=[j for seed in seeds for j in sweep_jobs(seed,PILOT)]
+    g["recovery_followup_sft"]=[sweep_base(0,"mixed",r) for r in (.05,.20)]
+    g["recovery_weak_prior"]=sweep_jobs(0,PILOT,"mixed",.05)
+    g["recovery_positive_control"]=sweep_jobs(0,PILOT,"mixed",.20)
+    g["recovery_local"]=sweep_jobs(0,("B1","B3","M1","M3","S3G1","S3G2"),local=True)
+    return g
+
+
+def with_deps(jobs, groups):
+    """The group's jobs preceded by any SFT checkpoint they need that the group itself lacks."""
+    all_sft = {j[1]: j for jobs_ in groups.values() for j in jobs_ if j[0] == "sft"}
+    names = {j[1] for j in jobs}
+    need = []
+    for j in jobs:
+        for d in j[3]:
+            if d not in names and d not in {n[1] for n in need}:
+                need.append(all_sft.get(d) or sft(*_parse_sft_name(d)))
+    return need + list(jobs)
+
+
+def _parse_sft_name(name):
+    task, mode, seed = name.split("_")
+    return task, mode, int(seed[1:])
+
+
+def check(groups):
+    """A job shared by several groups (e.g. pilot runs reused in matched_controls) must be identical
+    everywhere; distinct jobs never share an output path; every dependency is a known SFT job."""
+    by_name, by_out = {}, {}
+    sft_names = {j[1] for jobs in groups.values() for j in jobs if j[0] == "sft"}
+    for jobs in groups.values():
+        for job in jobs:
+            kind, name, args, deps = job
+            out = args.split("--out ")[1].split()[0]
+            if by_name.setdefault(name, job) != job:
+                raise ValueError(f"job {name} defined twice with different arguments")
+            if by_out.setdefault(out, name) != name:
+                raise ValueError(f"output collision at {out}: {name} vs {by_out[out]}")
+            if kind == "grpo" and not all(d in sft_names or d.count("_") == 2 for d in deps):
+                raise ValueError(f"{name}: unknown dependency {deps}")
+    return True
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    groups = build_groups()
+    ap.add_argument("--group", choices=sorted(groups), required=True)
+    a = ap.parse_args(argv)
+    check(groups)
+    jobs = with_deps(groups[a.group], groups)
+    print(f"group {a.group}: {len(jobs)} jobs ({sum(j[0] == 'sft' for j in jobs)} sft, {sum(j[0] == 'grpo' for j in jobs)} grpo)")
+    for kind, name, args, deps in jobs:
+        print(f"  [{kind}] {name}" + (f"  <- {', '.join(deps)}" if deps else ""))
+        print(f"        {args}")
+
+
+if __name__ == "__main__":
+    main()

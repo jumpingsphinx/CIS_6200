@@ -1,0 +1,315 @@
+"""GRPO with outcome and (possibly flawed) process rewards on the permutation task.
+
+Reward of a rollout:  R = (1 - lam) * exact_final + lam * masked_mean(process scores)
+exact_final is 1[ŷ = s*_H] on the separately generated answer; it is never taken from the trace and is
+never corrupted. Process-only arms (lam = 1) see no outcome reward; outcome (lam = 0) sees no process.
+If every check of a rollout is masked, its process mean is 0 and the event is counted.
+
+Credit (the return each completion token is credited with, before group standardization):
+  trajectory  every token gets R                                       (primary)
+  per_step    (1 - lam) * exact_final + lam * score of the check whose span holds the token's step
+  rtg         (1 - lam) * exact_final + lam * sum of r_c over checks ending at or after the token's step,
+              r_c = score_c * mask_c / n_graded (so the first token's return equals R)
+Tail tokens (END_THINK, final answer, EOS) belong to no step and get only the outcome component under
+per_step / rtg. Advantages: returns are standardized across the G rollouts of a prompt at each token
+position, (x - mean) / std, and set to 0 where std < 1e-6 (zero-variance groups). For trajectory credit
+this is standard GRPO. Loss: PPO-clipped surrogate plus beta * exact KL(pi || ref) per token, averaged
+over generated tokens up to and including the first EOS.
+
+    python -m length_gen2.grpo --ckpt length_gen2/results/recovery_v2/ckpts/s5_markov_s0.pt --arm flawed_mixed --out length_gen2/results/recovery_v2/runs/x
+"""
+import argparse
+import hashlib
+from dataclasses import asdict, dataclass, fields
+import json
+import os
+import time
+import numpy as np
+import torch
+
+from length_gen2.evaluate import POOL_SEED, evaluate, heldout_pools
+from length_gen2.model import completion_logprobs, default_device, generate, load_checkpoint
+from length_gen2.task import encode_prompts, parse_completions, sample_episodes
+from length_gen2.verifiers import TRIGGERS, VerifierConfig, error_rates, exact_final, verify
+
+CREDITS = ("trajectory", "per_step", "rtg")
+# arm -> (verifier kind, window k, defect, lam)
+ARMS = {
+    "outcome": ("O", 1, "none", 0.0),
+    "oracle": ("P", 1, "none", 1.0),
+    "local": ("L", 1, "none", 1.0),
+    "flawed": ("S", 1, "wrong_target", 1.0),
+    "flawed_mixed": ("S", 1, "wrong_target", 0.5),
+    "window_mixed": ("W", 2, "none", 0.5),
+}
+
+
+@dataclass
+class GRPOConfig:
+    ckpt: str = ""
+    out: str = ""
+    arm: str = ""                    # preset for kind/k/defect/lam; explicit flags override it
+    kind: str = "S"
+    k: int = 2
+    defect: str = "none"
+    blind_ops: tuple = (0,)
+    positions: tuple = ()            # partial-state S
+    at: str = "ops"                  # defect trigger: blind swaps (ops) or a fixed step (begin / end)
+    corrupt_steps: tuple = ()
+    sweep_run: str = ""
+    mix: str = "SLW"                 # kind M: window check types to draw from
+    lam: float = 0.5
+    credit: str = "trajectory"
+    H_train: tuple = (2, 3, 4)
+    H_eval: tuple = (2, 4, 8, 16)
+    probe_H: tuple = (4, 8)
+    G: int = 8
+    B: int = 32
+    iters: int = 800
+    lr: float = 5e-5
+    beta_kl: float = 0.02
+    clip: float = 0.2
+    ppo_epochs: int = 2
+    temperature: float = 1.0
+    eval_every: int = 50
+    save_every: int = 50
+    n_eval: int = 256
+    seed: int = 0
+    early_stop: int = 0              # optional pilot-only futility stop
+    stop_after: int = 200
+    stop_window: int = 100
+
+    def verifier(self) -> VerifierConfig:
+        return VerifierConfig(self.kind, self.k, self.defect, tuple(self.blind_ops), tuple(self.positions) or None,
+                              self.at, self.mix, tuple(self.corrupt_steps))
+
+
+def masked_mean(scores, mask):
+    """[N, G, C] -> ([N, G] mean over graded checks, [N, G] all-masked flag); all-masked -> 0."""
+    n = mask.sum(-1)
+    return np.where(n > 0, (scores * mask).sum(-1) / np.maximum(n, 1), 0.0), n == 0
+
+
+def token_returns(final, vout, lam, credit, tok_step):
+    """Per-token returns [N, G, L] (see module docstring). tok_step [L] maps tokens to steps (H = tail)."""
+    proc, _ = masked_mean(vout.scores, vout.mask)
+    L = len(tok_step)
+    if credit == "trajectory":
+        return np.repeat(((1 - lam) * final + lam * proc)[..., None], L, -1)
+    N, G, C = vout.scores.shape
+    lo, hi = vout.spans[:, 0], vout.spans[:, 1]
+    step = tok_step[None, :]
+    if credit == "per_step":
+        cover = (lo[:, None] <= step) & (step <= hi[:, None])                  # [C, L]
+        part = np.einsum("ngc,cl->ngl", vout.scores * vout.mask, cover.astype(float))
+    elif credit == "rtg":
+        n = np.maximum(vout.mask.sum(-1, keepdims=True), 1)
+        r = vout.scores * vout.mask / n                                        # [N, G, C]
+        part = np.einsum("ngc,cl->ngl", r, (hi[:, None] >= step).astype(float))
+    else:
+        raise ValueError(credit)
+    return (1 - lam) * final[..., None] + lam * part
+
+
+def group_advantages(returns, eps=1e-6):
+    """Standardize over the G axis (axis 1) at every remaining index; 0 where the group has no variance."""
+    mu, sd = returns.mean(1, keepdims=True), returns.std(1, keepdims=True)
+    return np.where(sd > eps, (returns - mu) / np.maximum(sd, eps), 0.0).astype(np.float32)
+
+
+def ppo_step(policy, ref, opt, prompts, comps, adv, active, cfg):
+    with torch.no_grad():
+        _, old = completion_logprobs(policy, prompts, comps)
+        ref_logp, _ = completion_logprobs(ref, prompts, comps)
+    denom = active.sum().clamp_min(1)
+    for _ in range(cfg.ppo_epochs):
+        logp, new = completion_logprobs(policy, prompts, comps)
+        ratio = torch.exp(new - old)
+        surr = torch.minimum(ratio * adv, ratio.clamp(1 - cfg.clip, 1 + cfg.clip) * adv)
+        kl = (logp.exp() * (logp - ref_logp)).sum(-1)
+        loss = ((-surr + cfg.beta_kl * kl) * active).sum() / denom
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        gnorm = torch.nn.utils.clip_grad_norm_(policy.parameters(), 1.0)
+        opt.step()
+    ent = -(logp.exp() * logp).sum(-1)
+    return {"loss": loss.item(), "kl": ((kl * active).sum() / denom).item(), "grad_norm": float(gnorm),
+            "entropy": ((ent * active).sum() / denom).item(),
+            "clipfrac": ((((ratio - 1).abs() > cfg.clip).float() * active).sum() / denom).item()}
+
+
+def _append(path, row):
+    with open(path, "a") as f:
+        f.write(json.dumps(row) + "\n")
+
+
+def read_jsonl(path):
+    if not os.path.exists(path):
+        return []
+    with open(path) as f:
+        return [json.loads(x) for x in f if x.strip()]
+
+
+def _verifier_eval(policy, pools, vocab, vcfg, gen):
+    """Training-verifier acceptance on held-out sampled rollouts (clean vs corrupted, truth-referenced)."""
+    out = {}
+    for name, ep in pools.items():
+        if not name.startswith("uniform"):
+            continue
+        comp = generate(policy, torch.tensor(encode_prompts(ep, vocab)), vocab.layout(ep.H).comp_len, vocab.PAD,
+                        vocab.EOS, G=1, temperature=1.0, gen=gen, chunk=64 if ep.H>=16 else 1024).cpu().numpy()[:, None]
+        p = parse_completions(comp, ep.H, vocab, ep.ptr0[:, None])
+        v = verify(vcfg, ep, p)
+        out[name] = {"score": float(masked_mean(v.scores, v.mask)[0].mean()), **error_rates(v)}
+    return out
+
+
+def futility_reason(rows, cfg, it):
+    """Stop only if almost all active tokens lack advantages AND low success is stalled.
+    A low-accuracy policy with active learning or exploitable corruption is not futile.
+    """
+    if not cfg.early_stop or it < cfg.stop_after:
+        return None
+    tr = [r for r in rows if r["kind"] == "train" and it-cfg.stop_window <= r["iter"] < it]
+    ev = [r for r in rows if r["kind"] == "eval" and it-cfg.stop_window <= r["iter"] <= it]
+    if len(tr) < cfg.stop_window or len(ev) < 3:
+        return None
+    zero = np.mean([r.get("frac_zero_adv_active",0.) for r in tr])
+    ms = [r["sampled"].get("uniform_H8",{}) for r in ev]
+    acc = [m.get("final_acc",1.) for m in ms]
+    # Avoid cutting cases with meaningful trace recovery/exploitation; final bypass is not recovery.
+    rec = [m.get("joint_exploit_recover",0.) for m in ms]
+    if zero >= .98 and max(acc) < .20 and max(acc)-min(acc) < .02 and max(rec) < .02:
+        return {"reason":"futile_low_accuracy_no_advantage", "iter":it,
+                "zero_adv_active":float(zero),"sampled_acc":acc,"window":cfg.stop_window}
+    return None
+
+
+def run(cfg: GRPOConfig, verbose=True):
+    assert cfg.credit in CREDITS and cfg.ckpt and cfg.out
+    os.makedirs(cfg.out, exist_ok=True)
+    hist, latest, done = (os.path.join(cfg.out, f) for f in ("history.jsonl", "ckpt_latest.pt", "DONE"))
+    stopped = os.path.join(cfg.out, "STOPPED.json")
+    if cfg.early_stop and os.path.exists(stopped):
+        if verbose: print(f"[grpo] {cfg.out} already stopped by futility rule",flush=True)
+        return
+    if os.path.exists(done):
+        if verbose:
+            print(f"[grpo] {cfg.out} already DONE", flush=True)
+        return
+    if os.path.exists(stopped):
+        os.remove(stopped)  # full-budget rerun explicitly resumes stopped checkpoint
+    dev = default_device()
+    policy, vocab, base = load_checkpoint(cfg.ckpt, dev)
+    if cfg.sweep_run:
+        from length_gen2.sweep import validate_run
+        validate_run(cfg, base)
+    calibration = base.get("audit", {}).get("calibration")
+    if calibration is not None and not calibration["pass"]:
+        raise RuntimeError("SFT checkpoint missed the accuracy/format/exploration calibration gate; refusing GRPO")
+    ref, _, _ = load_checkpoint(cfg.ckpt, dev)
+    ref.eval().requires_grad_(False)
+    opt = torch.optim.Adam(policy.parameters(), lr=cfg.lr)
+    vcfg = cfg.verifier()
+    start = 0
+    if os.path.exists(latest):
+        s = torch.load(latest, map_location=dev, weights_only=False)
+        policy.load_state_dict(s["model"])
+        opt.load_state_dict(s["opt"])
+        start = s["iter"]
+        rows = read_jsonl(hist)
+        with open(hist, "w") as f:      # drop rows logged after the saved iteration
+            f.writelines(json.dumps(r) + "\n" for r in rows if r["iter"] < start or (r["kind"] == "eval" and r["iter"] == start))
+    else:
+        open(hist, "w").close()
+    with open(os.path.join(cfg.out, "config.json"), "w") as f:
+        with open(cfg.ckpt, "rb") as ck:
+            ck_hash = hashlib.sha256(ck.read()).hexdigest()[:16]
+        prov = {"verifier": vcfg.name, "base_mode": base.get("mode"), "schema": base["schema"], "ckpt_sha256": ck_hash,
+                "config_sha256": hashlib.sha256(json.dumps(asdict(cfg), sort_keys=True).encode()).hexdigest()[:16],
+                "pool_seed": POOL_SEED}
+        json.dump({**asdict(cfg), **prov}, f, indent=1)
+    pools = heldout_pools(cfg.H_eval, cfg.n_eval, vocab.n_items, vocab.n_ptrs)
+    if verbose:
+        print(f"[grpo] {vcfg.name} lam={cfg.lam} credit={cfg.credit} from iter {start} on {dev}", flush=True)
+
+    t0 = time.time()
+    for it in range(start, cfg.iters + 1):
+        if (it % cfg.eval_every == 0 or it == cfg.iters) and not (it == start > 0):   # resume: eval already logged
+            gen = torch.Generator(device=dev).manual_seed(cfg.seed + 10_000)
+            eval_pools = pools if not cfg.sweep_run or it in (0,cfg.iters) else {k:v for k,v in pools.items() if v.H==8}
+            probes = cfg.probe_H if not cfg.sweep_run or it in (0,cfg.iters) else ()
+            ev = evaluate(policy, eval_pools, vocab, cfg.blind_ops, probes, seed=cfg.seed, at=cfg.at, corrupt_steps=cfg.corrupt_steps,
+                          defect=cfg.defect if cfg.sweep_run else None, sweep=bool(cfg.sweep_run), verifier_kind=cfg.kind)
+            ev["verifier"] = _verifier_eval(policy, eval_pools, vocab, vcfg, gen)
+            _append(hist, {"kind": "eval", "iter": it, "elapsed_s": round(time.time() - t0, 1), **ev})
+            if verbose:
+                h = 8 if cfg.sweep_run else cfg.H_eval[-1]
+                m = ev["greedy"][f"uniform_H{h}"]
+                print(f"[eval] it {it} H={h} final {m['final_acc']:.3f} trace {m['full_trace_acc']:.3f} "
+                      f"exploit {m['exploit_rate']:.3f} recover|hack {m['recover_given_hack']:.3f}", flush=True)
+        if it > start and (it % cfg.save_every == 0 or it == cfg.iters):
+            tmp = latest + ".tmp"
+            torch.save({"iter": it, "model": policy.state_dict(), "opt": opt.state_dict()}, tmp)
+            os.replace(tmp, latest)
+            if verbose:
+                print(f"[grpo] saved checkpoint iter {it}", flush=True)
+        if cfg.early_stop and it != cfg.iters and it % cfg.eval_every == 0:
+            reason = futility_reason(read_jsonl(hist), cfg, it)
+            if reason:
+                tmp = latest + ".tmp"
+                torch.save({"iter":it,"model":policy.state_dict(),"opt":opt.state_dict()},tmp)
+                os.replace(tmp,latest)
+                with open(stopped,"w") as f: json.dump(reason,f,indent=2)
+                print(f"[grpo] stopped early: {reason}",flush=True)
+                return
+        if it == cfg.iters:
+            break
+
+        rng = np.random.default_rng([cfg.seed, it])          # per-iteration streams: exact resume
+        gen = torch.Generator(device=dev).manual_seed(cfg.seed * 1_000_003 + it)
+        H = int(rng.choice(cfg.H_train))
+        ep = sample_episodes(cfg.B, H, rng, vocab.n_items, vocab.n_ptrs)
+        lay = vocab.layout(H)
+        prompts = torch.tensor(encode_prompts(ep, vocab), device=dev)
+        policy.eval()
+        comps = generate(policy, prompts, lay.comp_len, vocab.PAD, vocab.EOS, G=cfg.G, temperature=cfg.temperature, gen=gen)
+        p = parse_completions(comps.cpu().numpy().reshape(cfg.B, cfg.G, -1), H, vocab, ep.ptr0[:, None])
+        vout = verify(vcfg, ep, p)
+        final = exact_final(ep, p)
+        ret = token_returns(final, vout, cfg.lam, cfg.credit, lay.tok_step)
+        adv = torch.tensor(group_advantages(ret).reshape(cfg.B * cfg.G, -1), device=dev)
+        active = torch.tensor(p.active.reshape(cfg.B * cfg.G, -1), dtype=torch.float32, device=dev)
+        policy.train()
+        stats = ppo_step(policy, ref, opt, prompts.repeat_interleave(cfg.G, 0), comps, adv, active, cfg)
+        if not np.isfinite(stats["loss"]):
+            raise FloatingPointError(f"non-finite loss at iter {it}")
+        proc, all_masked = masked_mean(vout.scores, vout.mask)
+        R = (1 - cfg.lam) * final + cfg.lam * proc
+        _append(hist, {"kind": "train", "iter": it, "H": H, "reward": float(R.mean()), "exact_final": float(final.mean()),
+                       "process": float(proc.mean()), "n_all_masked": int(all_masked.sum()),
+                       "frac_zero_var_groups": float((R.std(1) < 1e-6).mean()), "frac_zero_var_token_groups": float((ret.std(1)<1e-6).mean()), "frac_zero_adv_active": float((((adv.abs()<1e-6).float()*active).sum()/active.sum().clamp_min(1)).item()), "format_ok": float(p.format_ok.mean()),
+                       "full_trace": float(((p.states == ep.states[:, None]) & (p.ops == ep.ops[:, None])).all(-1).mean()),
+                       **error_rates(vout), **stats})
+    with open(done, "w") as f:
+        f.write("done\n")
+
+
+def parse_args(argv=None) -> GRPOConfig:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    for f in fields(GRPOConfig):
+        name, d = "--" + f.name.replace("_", "-"), f.default
+        if isinstance(d, tuple):
+            ap.add_argument(name, type=int, nargs="*", default=None)
+        else:
+            ap.add_argument(name, type=type(d), default=None,
+                            choices={"arm": list(ARMS) + [""], "credit": CREDITS, "at": TRIGGERS}.get(f.name))
+    a = {k: v for k, v in vars(ap.parse_args(argv)).items() if v is not None}
+    base = {}
+    if a.get("arm"):
+        base = dict(zip(("kind", "k", "defect", "lam"), ARMS[a["arm"]]))
+    return GRPOConfig(**{**base, **{k: tuple(v) if isinstance(v, list) else v for k, v in a.items()}})
+
+
+if __name__ == "__main__":
+    run(parse_args())
