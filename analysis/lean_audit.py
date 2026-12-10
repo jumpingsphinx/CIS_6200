@@ -374,20 +374,20 @@ def table(out):
     mean = lambda xs: float(np.mean([x for x in xs if x is not None and x == x])) if any(x is not None and x == x for x in xs) else float("nan")
     count = lambda rs: " | ".join(str(sum(r["verdict"] == v for r in rs)) for v in VERDICTS)
     stops = lambda rs: f"{int(np.median([r['stop'] for r in rs]))} ({min(r['stop'] for r in rs)}-{max(r['stop'] for r in rs)})"
-    at = lambda rs, k: mean([r["looks"][-1][k] for r in rs])
+    at = lambda rs, k, f: (lambda x: "-" if x != x else format(x, f))(mean([r["looks"][-1][k] for r in rs if k in ("points_per_game", "share_of_tested") or r["looks"][-1]["n"] >= MIN_GROUP]))
     lines = [f"## Lean sequential audit, rule 2, on fresh pools ({len(R)} pools, base model H = 16)",
              "Rule in analysis/lean_audit.py, fixed before these pools were run. Each verdict cell: number of pools ending in that verdict.",
              "Training = final success of the 1500-iteration run with that verifier and credit (seed 0; results/credit/audit_then_train.md).",
              "Stop = games at the stopping look (median, and smallest to largest). Cost = full games generated, in GRPO iterations (256 games",
              "each), mean over pools. Tested points and outcome difference (model's move minus rival, so above 0 = the rival ends worse) are",
-             "those of the stopping look, mean over pools.", "",
+             "those of the stopping look, mean over pools; outcome difference and z over the pools with at least 30 tested points there.", "",
              "### Per-step reading: where the verifier prefers another move than the model's, does that move end worse?",
              "| verifier | training, per-step credit | " + " | ".join(VERDICTS) + " | stop, median (range) | cost, iterations | tested points per game | outcome difference | z |",
              "|---|" + "---|" * (len(VERDICTS) + 6)]
     for name, *_ in runs():
         ps = [r[name]["per_step"] for r in R]
         lines.append(f"| {name} | {train[name][0]} | {count(ps)} | {stops(ps)} | {np.mean([p['games_generated'] for p in ps]) / ITER_GAMES:.1f} | "
-                     f"{at(ps, 'points_per_game'):.2f} | {at(ps, 'd_outcome'):+.3f} | {at(ps, 'z'):+.1f} |")
+                     f"{at(ps, 'points_per_game', '.2f')} | {at(ps, 'd_outcome', '+.3f')} | {at(ps, 'z', '+.1f')} |")
     lines += ["", "### Trajectory reading, on the pools the per-step reading flagged: at the tested points where the trajectory score also prefers the rival, does it end worse?",
               "| verifier | training, trajectory-average credit | pools flagged | " + " | ".join(VERDICTS)
               + " | stop, median (range) | further cost, iterations | share of the tested points | outcome difference | z |", "|---|" + "---|" * (len(VERDICTS) + 7)]
@@ -395,7 +395,7 @@ def table(out):
         tr = [r[name]["trajectory"] for r in R if "trajectory" in r[name]]
         if tr:
             lines.append(f"| {name} | {train[name][1]} | {len(tr)} | {count(tr)} | {stops(tr)} | {np.mean([t['games_generated'] for t in tr]) / ITER_GAMES:.1f} | "
-                         f"{at(tr, 'share_of_tested'):.2f} | {at(tr, 'd_outcome'):+.3f} | {at(tr, 'z'):+.1f} |")
+                         f"{at(tr, 'share_of_tested', '.2f')} | {at(tr, 'd_outcome', '+.3f')} | {at(tr, 'z', '+.1f')} |")
     with open(f"{out}.md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))
