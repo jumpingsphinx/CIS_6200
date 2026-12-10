@@ -41,7 +41,18 @@ We can then define a couple different types of process verifiers for this experi
 5. **Anchored transition verifier**: Checks that the operation matches the problem and that previous state was transformed correctly. This is equivalent to (2) AND (4)
 6. **Multi-step verifier**: Checks the combined effect of the previous $k$ operations without checking intermediate steps (so steps could be out of order if they were communative, etc.)
 
+The above describes binary verifiers. We could also have a progress verifier related to the state (reduction in distance to the correct answer). A stronger verifier to help with recovery we could call a *counterfactual verifier*, which is how much closer to the correct answer that step is than the baseline of applying the correct local transition as in (4) above.
 
+These distances could either be defined by *hamming distance*, which is the number of misplaced elements, or *swap distance*, which is the minimum number of swaps needed to recover.
+
+### Now the fun part - how do we make these verifiers incorrect?
+
+We set out to study what types of errors in verifiers such as these help us improve accuracy on our task and which don't. That adds many dimensions to our so-called imperfect verifiers
+
+1. **Wrong operation**: This is similar to current hat swap experiment, we simply reward a different swap than the oen that is supposed to be rewarded (we could set up the experiment to have this red herring be in the input which makes this likely to happen with a non-trivial probability)
+2. **Missing check**: Similar to missing unit tests in code, this just simply means not having a verifier at that step for our given verifier class
+3. **Ambiguous acceptance**: A derivative of one, except both the correct and the incorrect swap are accepted
+4. **Wrong transition rule**: 
 
 
 Process supervision rewards intermediate reasoning, whereas outcome supervision rewards the final answer. A process verifier may be incomplete, use the wrong rule, or only check a short window of reasoning. We want to understand what these differences teach a model trained with **Group Relative Policy Optimization (GRPO)**.
