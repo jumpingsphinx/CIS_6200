@@ -141,6 +141,9 @@ def flag_mask(cfg, pool, idx):
         return pool.switch[idx]
     if cfg.flag_group == "placed":
         return np.broadcast_to(np.asarray(error_profile(cfg, pool, idx)) > 0, (len(idx), cfg.H))
+    if cfg.flag_group == "audit":       # the group the audit's own network learned; cfg.flag_net is written by analysis/audit_gate.py
+        from analysis.audit_gate import group
+        return group(cfg.flag_net, pool)[idx]
     raise ValueError(cfg.flag_group)
 
 

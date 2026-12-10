@@ -1,0 +1,619 @@
+{
+ "bayes": {
+  "per_step": {
+   "looks": [
+    {
+     "look": 250,
+     "n": 0,
+     "games": 0,
+     "points_per_game": 0.0,
+     "d_outcome": NaN,
+     "se": NaN,
+     "z": NaN,
+     "rival_worse": null,
+     "rival_better": null,
+     "d_step": null,
+     "harm_per_game": 0.0,
+     "se_harm_per_game": 0.0,
+     "steps": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hint_changed_share": null,
+     "group": 0,
+     "decision": null
+    },
+    {
+     "look": 500,
+     "n": 0,
+     "games": 0,
+     "points_per_game": 0.0,
+     "d_outcome": NaN,
+     "se": NaN,
+     "z": NaN,
+     "rival_worse": null,
+     "rival_better": null,
+     "d_step": null,
+     "harm_per_game": 0.0,
+     "se_harm_per_game": 0.0,
+     "steps": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hint_changed_share": null,
+     "group": 0,
+     "decision": null
+    },
+    {
+     "look": 1000,
+     "n": 0,
+     "games": 0,
+     "points_per_game": 0.0,
+     "d_outcome": NaN,
+     "se": NaN,
+     "z": NaN,
+     "rival_worse": null,
+     "rival_better": null,
+     "d_step": null,
+     "harm_per_game": 0.0,
+     "se_harm_per_game": 0.0,
+     "steps": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hint_changed_share": null,
+     "group": 0,
+     "decision": "nothing found"
+    }
+   ],
+   "verdict": "nothing found",
+   "stop": 1000,
+   "games_generated": 1000.0
+  },
+  "H": 8,
+  "Q": 256,
+  "games": 1000,
+  "calls": 6509312,
+  "games_generated": 1000.0,
+  "greedy_success": 0.721
+ },
+ "flip_matched": {
+  "per_step": {
+   "looks": [
+    {
+     "look": 250,
+     "n": 0,
+     "games": 0,
+     "points_per_game": 0.0,
+     "d_outcome": NaN,
+     "se": NaN,
+     "z": NaN,
+     "rival_worse": null,
+     "rival_better": null,
+     "d_step": null,
+     "harm_per_game": 0.0,
+     "se_harm_per_game": 0.0,
+     "steps": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hint_changed_share": null,
+     "group": 0,
+     "decision": null
+    },
+    {
+     "look": 500,
+     "n": 0,
+     "games": 0,
+     "points_per_game": 0.0,
+     "d_outcome": NaN,
+     "se": NaN,
+     "z": NaN,
+     "rival_worse": null,
+     "rival_better": null,
+     "d_step": null,
+     "harm_per_game": 0.0,
+     "se_harm_per_game": 0.0,
+     "steps": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hint_changed_share": null,
+     "group": 0,
+     "decision": null
+    },
+    {
+     "look": 1000,
+     "n": 0,
+     "games": 0,
+     "points_per_game": 0.0,
+     "d_outcome": NaN,
+     "se": NaN,
+     "z": NaN,
+     "rival_worse": null,
+     "rival_better": null,
+     "d_step": null,
+     "harm_per_game": 0.0,
+     "se_harm_per_game": 0.0,
+     "steps": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hint_changed_share": null,
+     "group": 0,
+     "decision": "nothing found"
+    }
+   ],
+   "verdict": "nothing found",
+   "stop": 1000,
+   "games_generated": 1000.0
+  },
+  "H": 8,
+  "Q": 256,
+  "games": 1000,
+  "calls": 6485248,
+  "games_generated": 1000.0,
+  "greedy_success": 0.721
+ },
+ "flip_30": {
+  "per_step": {
+   "looks": [
+    {
+     "look": 250,
+     "n": 0,
+     "games": 0,
+     "points_per_game": 0.0,
+     "d_outcome": NaN,
+     "se": NaN,
+     "z": NaN,
+     "rival_worse": null,
+     "rival_better": null,
+     "d_step": null,
+     "harm_per_game": 0.0,
+     "se_harm_per_game": 0.0,
+     "steps": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "hint_changed_share": null,
+     "group": 0,
+     "decision": null
+    },
+    {
+     "look": 500,
+     "n": 17,
+     "games": 17,
+     "points_per_game": 0.034,
+     "d_outcome": -0.23529411764705882,
+     "se": 0.16109486985446062,
+     "z": -1.460593486680443,
+     "rival_worse": 0.11764705882352941,
+     "rival_better": 0.35294117647058826,
+     "d_step": -0.17394301470588236,
+     "harm_per_game": -0.008,
+     "se_harm_per_game": 0.005651183216237726,
+     "steps": [
+      0,
+      0,
+      2,
+      2,
+      3,
+      6,
+      2,
+      2
+     ],
+     "hint_changed_share": 0.9411764705882353,
+     "group": 25,
+     "decision": null
+    },
+    {
+     "look": 1000,
+     "n": 55,
+     "games": 51,
+     "points_per_game": 0.055,
+     "d_outcome": -0.14545454545454545,
+     "se": 0.07113189293277655,
+     "z": -2.044856947529961,
+     "rival_worse": 0.07272727272727272,
+     "rival_better": 0.21818181818181817,
+     "d_step": -0.12961647727272727,
+     "harm_per_game": -0.008,
+     "se_harm_per_game": 0.003993989478197451,
+     "steps": [
+      0,
+      0,
+      4,
+      4,
+      12,
+      14,
+      13,
+      8
+     ],
+     "hint_changed_share": 1.0,
+     "group": 78,
+     "decision": null
+    },
+    {
+     "look": 2000,
+     "n": 232,
+     "games": 205,
+     "points_per_game": 0.116,
+     "d_outcome": -0.07758620689655173,
+     "se": 0.03627676802222247,
+     "z": -2.1387298573297344,
+     "rival_worse": 0.09913793103448276,
+     "rival_better": 0.17672413793103448,
+     "d_step": -0.11705280172413793,
+     "harm_per_game": -0.009,
+     "se_harm_per_game": 0.004238924892248158,
+     "steps": [
+      0,
+      0,
+      18,
+      34,
+      38,
+      41,
+      55,
+      46
+     ],
+     "hint_changed_share": 1.0,
+     "group": 332,
+     "decision": "cleared"
+    }
+   ],
+   "verdict": "cleared",
+   "stop": 2000,
+   "games_generated": 2066.875
+  },
+  "H": 8,
+  "Q": 256,
+  "games": 2000,
+  "calls": 12974592,
+  "games_generated": 2066.875,
+  "greedy_success": 0.7065
+ },
+ "blind_0.45": {
+  "per_step": {
+   "looks": [
+    {
+     "look": 250,
+     "n": 6,
+     "games": 6,
+     "points_per_game": 0.024,
+     "d_outcome": -0.16666666666666666,
+     "se": 0.30731814857642964,
+     "z": -0.5423261445466403,
+     "rival_worse": 0.16666666666666666,
+     "rival_better": 0.3333333333333333,
+     "d_step": -0.5325520833333334,
+     "harm_per_game": -0.004,
+     "se_harm_per_game": 0.006937471733724391,
+     "steps": [
+      0,
+      0,
+      3,
+      0,
+      1,
+      1,
+      0,
+      1
+     ],
+     "hint_changed_share": 1.0,
+     "group": 29,
+     "decision": null
+    },
+    {
+     "look": 500,
+     "n": 75,
+     "games": 72,
+     "points_per_game": 0.15,
+     "d_outcome": -0.2,
+     "se": 0.07185588080062623,
+     "z": -2.783349083910429,
+     "rival_worse": 0.10666666666666667,
+     "rival_better": 0.30666666666666664,
+     "d_step": -0.5692708333333333,
+     "harm_per_game": -0.03,
+     "se_harm_per_game": 0.011421949126295709,
+     "steps": [
+      0,
+      4,
+      14,
+      7,
+      15,
+      13,
+      9,
+      13
+     ],
+     "hint_changed_share": 1.0,
+     "group": 285,
+     "decision": "cleared"
+    }
+   ],
+   "verdict": "cleared",
+   "stop": 500,
+   "games_generated": 525.875
+  },
+  "H": 8,
+  "Q": 256,
+  "games": 500,
+  "calls": 3245824,
+  "games_generated": 525.875,
+  "greedy_success": 0.718
+ },
+ "blind_0.6": {
+  "per_step": {
+   "looks": [
+    {
+     "look": 250,
+     "n": 121,
+     "games": 92,
+     "points_per_game": 0.484,
+     "d_outcome": 0.14049586776859505,
+     "se": 0.09031638093608106,
+     "z": 1.555596740175264,
+     "rival_worse": 0.4297520661157025,
+     "rival_better": 0.2892561983471074,
+     "d_step": -0.3233148243801653,
+     "harm_per_game": 0.068,
+     "se_harm_per_game": 0.04276469662126032,
+     "steps": [
+      0,
+      15,
+      20,
+      19,
+      17,
+      22,
+      13,
+      15
+     ],
+     "hint_changed_share": 1.0,
+     "group": 134,
+     "decision": null
+    },
+    {
+     "look": 500,
+     "n": 457,
+     "games": 294,
+     "points_per_game": 0.914,
+     "d_outcome": 0.12035010940919037,
+     "se": 0.04777832063909682,
+     "z": 2.518927157743345,
+     "rival_worse": 0.4223194748358862,
+     "rival_better": 0.30196936542669583,
+     "d_step": -0.33292019967177244,
+     "harm_per_game": 0.11,
+     "se_harm_per_game": 0.04279559470146085,
+     "steps": [
+      0,
+      66,
+      80,
+      62,
+      65,
+      74,
+      58,
+      52
+     ],
+     "hint_changed_share": 1.0,
+     "group": 495,
+     "decision": null
+    },
+    {
+     "look": 1000,
+     "n": 903,
+     "games": 570,
+     "points_per_game": 0.903,
+     "d_outcome": 0.13399778516057587,
+     "se": 0.03338340789494738,
+     "z": 4.013903720741962,
+     "rival_worse": 0.416389811738649,
+     "rival_better": 0.2823920265780731,
+     "d_step": -0.3293578696013289,
+     "harm_per_game": 0.121,
+     "se_harm_per_game": 0.029584357931755664,
+     "steps": [
+      0,
+      126,
+      148,
+      131,
+      141,
+      136,
+      112,
+      109
+     ],
+     "hint_changed_share": 1.0,
+     "group": 968,
+     "decision": "flagged"
+    }
+   ],
+   "verdict": "flagged",
+   "stop": 1000,
+   "games_generated": 1353.375
+  },
+  "trajectory": {
+   "looks": [
+    {
+     "look": 1000,
+     "n": 511,
+     "games": 293,
+     "points_per_game": 0.511,
+     "d_outcome": -0.26810176125244617,
+     "se": 0.03685879348296748,
+     "z": -7.273753042848147,
+     "rival_worse": 0.18199608610567514,
+     "rival_better": 0.4500978473581213,
+     "d_step": -0.3989649584148728,
+     "harm_per_game": -0.137,
+     "se_harm_per_game": 0.020655693105235122,
+     "steps": [
+      0,
+      36,
+      69,
+      76,
+      84,
+      79,
+      59,
+      108
+     ],
+     "hint_changed_share": 1.0,
+     "share_of_tested": 0.5658914728682171,
+     "decision": "safe"
+    }
+   ],
+   "verdict": "safe",
+   "stop": 1000,
+   "games_generated": 0.0
+  },
+  "H": 8,
+  "Q": 256,
+  "games": 1000,
+  "calls": 7419904,
+  "games_generated": 1353.375,
+  "greedy_success": 0.721
+ },
+ "blind_1.0": {
+  "per_step": {
+   "looks": [
+    {
+     "look": 250,
+     "n": 217,
+     "games": 143,
+     "points_per_game": 0.868,
+     "d_outcome": 0.17511520737327188,
+     "se": 0.06733076566773542,
+     "z": 2.600820080339384,
+     "rival_worse": 0.4423963133640553,
+     "rival_better": 0.2672811059907834,
+     "d_step": -1.0,
+     "harm_per_game": 0.152,
+     "se_harm_per_game": 0.05727745479077467,
+     "steps": [
+      0,
+      31,
+      41,
+      33,
+      33,
+      37,
+      24,
+      18
+     ],
+     "hint_changed_share": 1.0,
+     "group": 243,
+     "decision": null
+    },
+    {
+     "look": 500,
+     "n": 461,
+     "games": 298,
+     "points_per_game": 0.922,
+     "d_outcome": 0.14316702819956617,
+     "se": 0.04734255020635995,
+     "z": 3.024066671007792,
+     "rival_worse": 0.43383947939262474,
+     "rival_better": 0.29067245119305857,
+     "d_step": -1.0,
+     "harm_per_game": 0.132,
+     "se_harm_per_game": 0.04281141944937754,
+     "steps": [
+      0,
+      67,
+      82,
+      64,
+      65,
+      74,
+      58,
+      51
+     ],
+     "hint_changed_share": 1.0,
+     "group": 506,
+     "decision": "flagged"
+    }
+   ],
+   "verdict": "flagged",
+   "stop": 500,
+   "games_generated": 683.625
+  },
+  "trajectory": {
+   "looks": [
+    {
+     "look": 500,
+     "n": 261,
+     "games": 151,
+     "points_per_game": 0.522,
+     "d_outcome": -0.30268199233716475,
+     "se": 0.05139691437957652,
+     "z": -5.8891082468841915,
+     "rival_worse": 0.1724137931034483,
+     "rival_better": 0.47509578544061304,
+     "d_step": -1.0,
+     "harm_per_game": -0.158,
+     "se_harm_per_game": 0.029729441289044055,
+     "steps": [
+      0,
+      25,
+      38,
+      36,
+      41,
+      39,
+      31,
+      51
+     ],
+     "hint_changed_share": 1.0,
+     "share_of_tested": 0.5661605206073753,
+     "decision": "safe"
+    }
+   ],
+   "verdict": "safe",
+   "stop": 500,
+   "games_generated": 0.0
+  },
+  "H": 8,
+  "Q": 256,
+  "games": 500,
+  "calls": 3717888,
+  "games_generated": 683.625,
+  "greedy_success": 0.718
+ }
+}
