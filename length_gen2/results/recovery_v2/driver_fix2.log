@@ -3,4 +3,6 @@
 [local] 2/6 grpo/sweep_fixrep2_h64_O_s0 ... 465s (total 16.1 min)
 [local] 3/6 grpo/sweep_fixrep2_h64_P-T_s0 ... 462s (total 23.8 min)
 [local] 4/6 grpo/sweep_fixrep2_h64_B3-T_s0 ... 461s (total 31.5 min)
-[local] 5/6 grpo/sweep_fixrep2_h64_B3-T-mix_s0 ... 
+[local] 5/6 grpo/sweep_fixrep2_h64_B3-T-mix_s0 ... 465s (total 39.2 min)
+[local] 6/6 grpo/sweep_fixrep2_h64_B3-M-graded-mix_s0 ... 463s (total 46.9 min)
+[local] group recovery_fix2 complete; outputs in length_gen2/results/recovery_v2

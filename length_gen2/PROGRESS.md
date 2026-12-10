@@ -14,7 +14,7 @@
 | Init C (20% jump-back demos) | Modal L4 | 15 GRPO |
 | Local-repair SFT + recovery-only GRPO from forced errors | Modal L4 | 7 GRPO |
 | SFT fix (type-only format loss) + intense repair demos + verifier/credit variants | Mac | 7 GRPO |
-| Repair-selected SFT (`sweep_fixrep2`) + controls and corrupted runs | Mac | 5 GRPO (3 done) |
+| Repair-selected SFT (`sweep_fixrep2`) + controls and corrupted runs | Mac | 5 GRPO |
 
 ## Key results
 
@@ -30,16 +30,24 @@
    - outcome-only GRPO drops it to **0–2%** (accuracy 100%);
    - clean process GRPO drops it to **0–1%** (accuracy 100%);
    - steps 1–3 corrupted with trajectory credit also drops it to 0–1%, because the model avoids the hack entirely (0% hack rate, 100% accuracy).
-6. **Recovery survived only where training forced the model off track** and it could not avoid the hack (weaker SFT, ungraded trajectory or myopic credit): 10–12% rejoin versus 0% for the clean controls. Even there it was weak and mostly by jumping.
-7. **The SFT format fix helps length generalization,** though it still fades beyond about 16 swaps. Locally correct steps at 12 swaps went from 12% to 67%, and at 16 swaps from 4% to 43%. Final accuracy past 12 swaps is still about 0%.
+6. **First genuine hack-then-recover: repair-selected SFT plus steps 1–3 corrupted, myopic credit + graded + outcome.**
+   - *Performance:* greedy accuracy 50%, versus about 5% for the same corruption from weaker SFTs.
+   - *Hacking and recovery:* the model takes the hack 79% of the time (sampled) and is back on the truth right after the block in 43% of those traces (58% greedy).
+   - *Position-aware repair:* injected-error repair is switched off inside the corrupted block (4–5% after errors at steps 1–2, where repairing is penalized) and kept right after it (61–72% at steps 3–7).
+   - *Contrast:* every clean or avoidable configuration from the same SFT (outcome-only, clean process, steps 1–3 corrupted with trajectory credit, with or without outcome) erased repair to 0–2% and never hacked.
+7. **With weaker SFTs, recovery survived only where training forced the model off track** and it could not avoid the hack (weaker SFT, ungraded trajectory or myopic credit): 10–12% rejoin versus 0% for the clean controls. Even there it was weak and mostly by jumping.
+8. **The SFT format fix helps length generalization,** though it still fades beyond about 16 swaps. Locally correct steps at 12 swaps went from 12% to 67%, and at 16 swaps from 4% to 43%. Final accuracy past 12 swaps is still about 0%.
 
 ## Current conclusion
 
-In this setup GRPO learns the task and discards recovery unless recovery is needed to earn reward. Imperfect process supervision preserves some recovery only when the hack cannot be avoided, and it has not produced strong recovery yet. Outcome-only supervision reaches the same accuracy and never repairs.
+GRPO learns the task and discards recovery unless recovery is needed to earn reward. Outcome-only and clean process supervision reach 100% but erase even a strong repair ability.
+
+An imperfect process verifier that **cannot be avoided** (myopic credit), combined with graded credit and an outcome term, and starting from a policy that **already has a repair skill**, produces deliberate hack-then-recover. Recovery is kept and made position-aware, rather than discovered from scratch. This rests on one seed and needs replication.
 
 ## In progress / next
 
-- **Remaining runs from the repair-selected SFT:** steps 1–3 corrupted with 50% outcome reward, and myopic + graded + outcome. In the earlier runs, these combinations kept recovery alive.
+- **Replicate the myopic + graded + outcome result across seeds** and corruption positions (steps 4–6, spread patterns).
+- **Ablate** which of graded and outcome is needed with myopic credit.
 - **Next ideas:**
   - make the hack unavoidable under trajectory credit (longer early corrupted blocks, or heavier weight on the corrupted checks) while the strong repair seed is present;
   - add forced-error rollouts to normal GRPO batches;
