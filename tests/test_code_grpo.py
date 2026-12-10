@@ -67,6 +67,60 @@ def test_arms():
     print(f"PASS arms ({n_checked} tasks)")
 
 
+def test_gate():
+    """Gating: at the flagged steps the credit is the trusted end result, everywhere else it is unchanged; and
+    with no gate the advantages are exactly the old call's."""
+    from bench import advantages, group_weight
+    prim, B, G, H = "rotate", 8, 8, 4
+    tasks = grpo.make_pool(40, H, 0, prim)[:B]
+    rng = np.random.default_rng(0)
+    cfg = grpo.Config(blind_prim=prim, arm="wrong", credit="per_step")
+    ts, rows, other = [], [], []
+    for t in tasks:                     # scripted completions: each step in its other reading with probability 0.3
+        for _ in range(G):
+            rd = (rng.random(H) < 0.3).astype(int)
+            ts.append(t), other.append(rd), rows.append(chain.score_rollout(t, chain.program(t, list(rd))))
+    v = np.array([grpo.reward_verdicts(t, r, cfg, rng) for t, r in zip(ts, rows)], float).reshape(B, G, H)
+    win = np.array([chain.verdicts(t, r, "complete")[-1] for t, r in zip(ts, rows)], float).reshape(B, G)
+    other = np.array(other, float).reshape(B, G, H)
+    flagged = np.array([grpo.flagged_steps(t, [prim]) for t in tasks])
+    assert flagged.any(1).all() and not flagged.all()
+    assert all((grpo.flagged_steps(t, [prim]) == [s["prim"] == prim for s in t["steps"]]).all() for t in tasks)
+
+    assert grpo.gated_prims(cfg) == []
+    for credit in ("per_step", "end_only"):
+        cfg.credit = credit
+        assert (grpo.credit_advantages(v, win, flagged, cfg) == advantages(v, credit, cfg.estimator)).all()
+    cfg.credit = "per_step"
+    A0 = grpo.credit_advantages(v, win, flagged, cfg)
+
+    cfg.flag_credit, cfg.flag_prims = "outcome", prim
+    assert grpo.gated_prims(cfg) == [prim]
+    A1 = grpo.credit_advantages(v, win, flagged, cfg)
+    m = np.broadcast_to(flagged[:, None, :], A1.shape)
+    assert A1.shape == (B, G, H) and (A1[~m] == A0[~m]).all()
+    assert (A1[m] == np.broadcast_to(group_weight(win, cfg.estimator)[..., None], A1.shape)[m]).all()
+
+    # what it changes: at the blind steps the wrong suite rewards the other reading, the gate punishes it
+    push = lambda A: float((A * (other - other.mean(1, keepdims=True)))[m].sum())
+    assert push(A0) > 0 > push(A1), (push(A0), push(A1))
+
+    for bad in (dict(flag_credit="outcome"), dict(flag_prims=prim), dict(flag_credit="outcome", flag_prims="nope")):
+        try:
+            grpo.gated_prims(grpo.Config(**bad))
+            raise AssertionError(bad)
+        except ValueError:
+            pass
+    try:
+        grpo.credit_advantages(v, win, flagged, grpo.Config(flag_credit="future", flag_prims=prim))
+        raise AssertionError("unknown flag_credit accepted")
+    except ValueError:
+        pass
+    c = grpo.parse_config(["--flag-credit", "outcome", "--flag-prims", "floor_div,rotate"])
+    assert grpo.gated_prims(c) == ["floor_div", "rotate"] and grpo.gated_prims(grpo.parse_config([])) == []
+    print(f"PASS gate (push toward the other reading at blind steps: {push(A0):+.1f} without, {push(A1):+.1f} with)")
+
+
 class _FakePolicy:
     def save_pretrained(self, path):
         import os
@@ -112,4 +166,5 @@ if __name__ == "__main__":
     test_spans()
     test_token_advantages()
     test_arms()
+    test_gate()
     test_resume_point()
