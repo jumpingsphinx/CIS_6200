@@ -1,0 +1,1356 @@
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/r19morris/main/ap-nl7tCseKQhHPbf8HhzPrGM
+Building image im-57zzuoX1AGMXMvZrPydQrK
+
+=> Step 0: FROM base
+
+=> Step 1: COPY --from=ghcr.io/astral-sh/uv:latest /uv /.uv/uv
+Getting image source signatures
+Copying blob sha256:794a8f62cf0a716f0b97867e8b78d3a1ed5aee947c51449ab881d8d5e38ca281
+Copying blob sha256:61f1525444126604c424ea121966ba643562edb63c026f9d923a09761a5bc7ec
+Copying config sha256:8b63f55a486906b8cd9e5ac48744b6abd07110b87d8b52bae3791e7f8d112a2e
+Writing manifest to image destination
+Unpacking OCI image
+   • unpacking rootfs ...     
+   • ... done                 
+   • unpacked image rootfs: /tmp/task-data/ta-01M9GFCSKV1YWGWKH0Z62ZHE6B/registry-unpack0S7daJ
+
+=> Step 2: RUN /.uv/uv pip install --python $(command -v python) --compile-bytecode matplotlib numpy torch
+Using Python 3.11.18 environment at: /usr/local
+Resolved 40 packages in 169ms
+Downloading torch (514.2MiB)
+Downloading nvidia-cusparselt-cu13 (162.3MiB)
+Downloading triton (272.5MiB)
+Downloading nvidia-cublas (386.1MiB)
+Downloading nvidia-nccl-cu13 (206.0MiB)
+Downloading nvidia-nvjitlink (45.1MiB)
+Downloading nvidia-cusolver (217.4MiB)
+Downloading cuda-bindings (8.0MiB)
+Downloading nvidia-cuda-cupti (11.4MiB)
+Downloading nvidia-cuda-nvrtc (44.8MiB)
+Downloading nvidia-nvshmem-cu13 (129.1MiB)
+Downloading matplotlib (9.4MiB)
+Downloading nvidia-cusparse (144.0MiB)
+Downloading numpy (16.1MiB)
+Downloading fonttools (6.5MiB)
+Downloading nvidia-cudnn-cu13 (495.1MiB)
+Downloading nvidia-cufft (208.1MiB)
+Downloading pillow (6.8MiB)
+Downloading networkx (2.0MiB)
+Downloading sympy (6.0MiB)
+Downloading nvidia-cuda-runtime (2.2MiB)
+Downloading nvidia-cufile (1.3MiB)
+Downloading kiwisolver (1.4MiB)
+Downloading nvidia-cuda-cccl (3.9MiB)
+ Downloaded nvidia-cufile
+ Downloaded kiwisolver
+ Downloaded nvidia-cuda-runtime
+ Downloaded pillow
+ Downloaded cuda-bindings
+ Downloaded nvidia-cuda-cupti
+ Downloaded fonttools
+ Downloaded networkx
+ Downloaded matplotlib
+ Downloaded nvidia-cuda-nvrtc
+ Downloaded nvidia-nvjitlink
+ Downloaded numpy
+ Downloaded sympy
+ Downloaded nvidia-cuda-cccl
+ Downloaded nvidia-nvshmem-cu13
+ Downloaded nvidia-cusparse
+ Downloaded nvidia-cusparselt-cu13
+ Downloaded nvidia-nccl-cu13
+ Downloaded nvidia-cufft
+ Downloaded nvidia-cusolver
+ Downloaded nvidia-cublas
+ Downloaded triton
+ Downloaded nvidia-cudnn-cu13
+ Downloaded torch
+Prepared 38 packages in 5.44s
+Installed 38 packages in 2.44s
+Bytecode compiled 6428 files in 2.52s
+ + contourpy==1.3.3
+ + cuda-bindings==13.5.1
+ + cuda-pathfinder==1.9.1
+ + cuda-toolkit==13.2.2
+ + cycler==0.12.1
+ + filelock==4.4.2
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + jinja2==3.1.6
+ + kiwisolver==1.5.1
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mpmath==1.3.0
+ + networkx==3.6.1
+ + numpy==2.4.6
+ + nvidia-cublas==13.4.1.3
+ + nvidia-cuda-cccl==13.3.5.0.6
+ + nvidia-cuda-cupti==13.2.86
+ + nvidia-cuda-nvrtc==13.2.86
+ + nvidia-cuda-runtime==13.2.86
+ + nvidia-cudnn-cu13==9.26.0.51
+ + nvidia-cufft==12.2.0.57
+ + nvidia-cufile==1.17.1.22
+ + nvidia-cusolver==12.2.0.11
+ + nvidia-cusparse==12.7.10.12
+ + nvidia-cusparselt-cu13==0.8.1
+ + nvidia-nccl-cu13==2.30.7
+ + nvidia-nvjitlink==13.5.79
+ + nvidia-nvshmem-cu13==3.7.2
+ + nvidia-nvtx==13.2.86
+ + pillow==13.0.0
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + sympy==1.14.0
+ + torch==2.15.0
+ + triton==3.9.0
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+Saving image...
+Image saved, took 4.45s
+
+Built image im-57zzuoX1AGMXMvZrPydQrK in 18.67s
+
+
+Building image im-osvLbpwoTsDtuzXg5CCJNJ
+
+=> Step 0: FROM base
+
+=> Step 1: ENV PYTHONUNBUFFERED=1
+
+=> Step 2: ENV PYTHONPATH=/repo
+Saving image...
+Image saved, took 555.07ms
+
+Built image im-osvLbpwoTsDtuzXg5CCJNJ in 1.53s
+
+
+✓ Created objects.
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_run.py
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2
+├── ✓ Created Function run_job.
+└── ✓ Created Function launch.
+    └── ⚠ Non-preemptible functions are billed at 3.0x the list rate for CPU and
+        Memory.
+group recovery_core: 8 jobs (max concurrent: 7)
+  [sft] sweep_primary_s0
+        --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 128 --format-max-H 128 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --seed 0 --out recovery_v2/ckpts/sweep_primary_s0.pt
+  [grpo] sweep_primary_O_s0  <- sweep_primary_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_s0.pt --out recovery_v2/runs/sweep_primary_O_s0 --kind O --credit trajectory --lam 0 --sweep-run O --seed 0 --H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_P-T_s0  <- sweep_primary_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_s0.pt --out recovery_v2/runs/sweep_primary_P-T_s0 --kind S --credit trajectory --lam 1 --sweep-run P-T --seed 0 --H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_P-M_s0  <- sweep_primary_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_s0.pt --out recovery_v2/runs/sweep_primary_P-M_s0 --kind S --credit per_step --lam 1 --sweep-run P-M --seed 0 --H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_B1-T_s0  <- sweep_primary_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_s0.pt --out recovery_v2/runs/sweep_primary_B1-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_B1-M_s0  <- sweep_primary_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_s0.pt --out recovery_v2/runs/sweep_primary_B1-M_s0 --kind S --credit per_step --lam 1 --sweep-run B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_L-B1-T_s0  <- sweep_primary_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_s0.pt --out recovery_v2/runs/sweep_primary_L-B1-T_s0 --kind L --credit trajectory --lam 1 --sweep-run L-B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_L-B1-M_s0  <- sweep_primary_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_s0.pt --out recovery_v2/runs/sweep_primary_L-B1-M_s0 --kind L --credit per_step --lam 1 --sweep-run L-B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+[modal] /usr/local/bin/python -m length_gen2.pretrain --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 128 --format-max-H 128 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --seed 0 --out recovery_v2/ckpts/sweep_primary_s0.pt
+[select] {"step": 25, "final_acc": 0.0, "format_ok": 0.0, "exact_copy": 0.0, "distance": 0.3}
+[select] {"step": 50, "final_acc": 0.00390625, "format_ok": 0.0, "exact_copy": 0.0, "distance": 0.29609375}
+[select] {"step": 75, "final_acc": 0.01171875, "format_ok": 0.015625, "exact_copy": 0.0, "distance": 0.28828125}
+[select] {"step": 100, "final_acc": 0.0234375, "format_ok": 0.01953125, "exact_copy": 0.0, "distance": 0.2765625}
+[select] {"step": 125, "final_acc": 0.0, "format_ok": 0.046875, "exact_copy": 0.0, "distance": 0.3}
+[select] {"step": 150, "final_acc": 0.0, "format_ok": 0.0, "exact_copy": 0.0, "distance": 0.3}
+[select] {"step": 175, "final_acc": 0.00390625, "format_ok": 0.125, "exact_copy": 0.0, "distance": 0.29609375}
+[select] {"step": 200, "final_acc": 0.0, "format_ok": 0.01171875, "exact_copy": 0.0, "distance": 0.3}
+[select] {"step": 225, "final_acc": 0.0, "format_ok": 0.50390625, "exact_copy": 0.00390625, "distance": 0.3}
+[sweep SFT] {"step": 250, "loss": 2.2489240169525146, "format": 129, "reasoning": 121}
+[select] {"step": 250, "final_acc": 0.0, "format_ok": 0.00390625, "exact_copy": 0.0, "distance": 0.3}
+[select] {"step": 275, "final_acc": 0.00390625, "format_ok": 0.0546875, "exact_copy": 0.0, "distance": 0.29609375}
+[select] {"step": 300, "final_acc": 0.01171875, "format_ok": 0.21875, "exact_copy": 0.01171875, "distance": 0.28828125}
+[select] {"step": 325, "final_acc": 0.0, "format_ok": 0.015625, "exact_copy": 0.0, "distance": 0.3}
+[select] {"step": 350, "final_acc": 0.00390625, "format_ok": 0.125, "exact_copy": 0.04296875, "distance": 0.29609375}
+[select] {"step": 375, "final_acc": 0.00390625, "format_ok": 0.00390625, "exact_copy": 0.0, "distance": 0.29609375}
+[select] {"step": 400, "final_acc": 0.015625, "format_ok": 0.81640625, "exact_copy": 0.16796875, "distance": 0.284375}
+[select] {"step": 425, "final_acc": 0.0, "format_ok": 0.14453125, "exact_copy": 0.01171875, "distance": 0.3}
+[select] {"step": 450, "final_acc": 0.0, "format_ok": 0.0, "exact_copy": 0.0, "distance": 0.3}
+[select] {"step": 475, "final_acc": 0.00390625, "format_ok": 0.515625, "exact_copy": 0.0, "distance": 0.29609375}
+[sweep SFT] {"step": 500, "loss": 3.4833900928497314, "format": 253, "reasoning": 247}
+[select] {"step": 500, "final_acc": 0.0, "format_ok": 0.00390625, "exact_copy": 0.0, "distance": 0.3}
+[select] {"step": 525, "final_acc": 0.00390625, "format_ok": 0.609375, "exact_copy": 0.03515625, "distance": 0.29609375}
+[select] {"step": 550, "final_acc": 0.00390625, "format_ok": 0.5625, "exact_copy": 0.328125, "distance": 0.29609375}
+[select] {"step": 575, "final_acc": 0.00390625, "format_ok": 0.671875, "exact_copy": 0.49609375, "distance": 0.29609375}
+[select] {"step": 600, "final_acc": 0.0078125, "format_ok": 0.9921875, "exact_copy": 0.7578125, "distance": 0.2921875}
+[select] {"step": 625, "final_acc": 0.0078125, "format_ok": 0.953125, "exact_copy": 0.453125, "distance": 0.2921875}
+[select] {"step": 650, "final_acc": 0.01171875, "format_ok": 0.84375, "exact_copy": 0.2421875, "distance": 0.28828125}
+[select] {"step": 675, "final_acc": 0.03125, "format_ok": 0.9921875, "exact_copy": 0.20703125, "distance": 0.26875}
+[select] {"step": 700, "final_acc": 0.0, "format_ok": 0.0078125, "exact_copy": 0.0, "distance": 0.3}
+[select] {"step": 725, "final_acc": 0.19140625, "format_ok": 1.0, "exact_copy": 0.76953125, "distance": 0.10859374999999999}
+[sweep SFT] {"step": 750, "loss": 0.3587471842765808, "format": 379, "reasoning": 371}
+[select] {"step": 750, "final_acc": 0.296875, "format_ok": 1.0, "exact_copy": 0.90625, "distance": 0.003124999999999989, "selection_gate": {"pass": false, "min_format": 0.0, "min_exact_copy": 0.0, "horizons": 3}}
+[select] {"step": 775, "final_acc": 0.5546875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.2546875}
+[select] {"step": 800, "final_acc": 0.47265625, "format_ok": 1.0, "exact_copy": 0.99609375, "distance": 0.17265625}
+[select] {"step": 825, "final_acc": 0.27734375, "format_ok": 0.98828125, "exact_copy": 0.9765625, "distance": 0.02265624999999999, "selection_gate": {"pass": false, "min_format": 0.00390625, "min_exact_copy": 0.0, "horizons": 3}}
+[select] {"step": 850, "final_acc": 0.11328125, "format_ok": 1.0, "exact_copy": 0.96875, "distance": 0.18671875}
+[select] {"step": 875, "final_acc": 0.08203125, "format_ok": 0.9921875, "exact_copy": 0.19140625, "distance": 0.21796875}
+[select] {"step": 900, "final_acc": 0.38671875, "format_ok": 0.9921875, "exact_copy": 0.92578125, "distance": 0.08671875000000001}
+[select] {"step": 925, "final_acc": 0.3046875, "format_ok": 0.99609375, "exact_copy": 0.78125, "distance": 0.004687500000000011}
+[select] {"step": 950, "final_acc": 0.3359375, "format_ok": 0.99609375, "exact_copy": 0.8359375, "distance": 0.03593750000000001}
+[select] {"step": 975, "final_acc": 0.24609375, "format_ok": 0.99609375, "exact_copy": 0.75390625, "distance": 0.05390624999999999}
+[sweep SFT] {"step": 1000, "loss": 3.463895320892334, "format": 514, "reasoning": 486}
+[select] {"step": 1000, "final_acc": 0.4140625, "format_ok": 1.0, "exact_copy": 0.91796875, "distance": 0.11406250000000001, "selection_gate": {"pass": false, "min_format": 0.0, "min_exact_copy": 0.00390625, "horizons": 3}}
+[select] {"step": 1025, "final_acc": 0.08984375, "format_ok": 0.92578125, "exact_copy": 0.015625, "distance": 0.21015625}
+[select] {"step": 1050, "final_acc": 0.3125, "format_ok": 0.9921875, "exact_copy": 0.98046875, "distance": 0.012500000000000011, "selection_gate": {"pass": false, "min_format": 0.0, "min_exact_copy": 0.00390625, "horizons": 3}}
+[select] {"step": 1075, "final_acc": 0.19921875, "format_ok": 0.8984375, "exact_copy": 0.5, "distance": 0.10078124999999999}
+[select] {"step": 1100, "final_acc": 0.734375, "format_ok": 1.0, "exact_copy": 0.94140625, "distance": 0.434375}
+[select] {"step": 1125, "final_acc": 0.43359375, "format_ok": 1.0, "exact_copy": 0.9921875, "distance": 0.13359375}
+[select] {"step": 1150, "final_acc": 0.5, "format_ok": 1.0, "exact_copy": 0.98828125, "distance": 0.2}
+[select] {"step": 1175, "final_acc": 0.6171875, "format_ok": 1.0, "exact_copy": 0.95703125, "distance": 0.3171875}
+[select] {"step": 1200, "final_acc": 0.21484375, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.08515624999999999}
+[select] {"step": 1225, "final_acc": 0.3515625, "format_ok": 1.0, "exact_copy": 0.99609375, "distance": 0.05156250000000001}
+[sweep SFT] {"step": 1250, "loss": 3.1943936347961426, "format": 647, "reasoning": 603}
+[select] {"step": 1250, "final_acc": 0.41015625, "format_ok": 1.0, "exact_copy": 0.9609375, "distance": 0.11015625000000001, "selection_gate": {"pass": false, "min_format": 0.00390625, "min_exact_copy": 0.25390625, "horizons": 3}}
+[select] {"step": 1275, "final_acc": 0.4609375, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.1609375}
+[select] {"step": 1300, "final_acc": 0.421875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.12187500000000001}
+[select] {"step": 1325, "final_acc": 0.6484375, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3484375}
+[select] {"step": 1350, "final_acc": 0.3203125, "format_ok": 0.8359375, "exact_copy": 0.99609375, "distance": 0.02031250000000001}
+[select] {"step": 1375, "final_acc": 0.125, "format_ok": 0.23046875, "exact_copy": 0.23046875, "distance": 0.175}
+[select] {"step": 1400, "final_acc": 0.671875, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.371875}
+[select] {"step": 1425, "final_acc": 0.01953125, "format_ok": 0.18359375, "exact_copy": 1.0, "distance": 0.28046875}
+[select] {"step": 1450, "final_acc": 0.5, "format_ok": 0.984375, "exact_copy": 0.97265625, "distance": 0.2}
+[select] {"step": 1475, "final_acc": 0.34765625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.04765625000000001, "selection_gate": {"pass": false, "min_format": 0.078125, "min_exact_copy": 0.015625, "horizons": 3}}
+[sweep SFT] {"step": 1500, "loss": 3.0131099224090576, "format": 771, "reasoning": 729}
+[select] {"step": 1500, "final_acc": 0.515625, "format_ok": 0.98046875, "exact_copy": 0.96484375, "distance": 0.215625, "selection_gate": {"pass": false, "min_format": 0.4765625, "min_exact_copy": 0.77734375, "horizons": 3}}
+[select] {"step": 1525, "final_acc": 0.65234375, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.35234375}
+[select] {"step": 1550, "final_acc": 0.08984375, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.21015625}
+[select] {"step": 1575, "final_acc": 0.5546875, "format_ok": 0.9921875, "exact_copy": 1.0, "distance": 0.2546875}
+[select] {"step": 1600, "final_acc": 0.73046875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.43046875}
+[select] {"step": 1625, "final_acc": 0.6484375, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.3484375}
+[select] {"step": 1650, "final_acc": 0.625, "format_ok": 0.98828125, "exact_copy": 0.99609375, "distance": 0.325}
+[select] {"step": 1675, "final_acc": 0.390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.09062500000000001}
+[select] {"step": 1700, "final_acc": 0.609375, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.309375}
+[select] {"step": 1725, "final_acc": 0.66796875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.36796875}
+[sweep SFT] {"step": 1750, "loss": 2.961637020111084, "format": 893, "reasoning": 857}
+[select] {"step": 1750, "final_acc": 0.6171875, "format_ok": 1.0, "exact_copy": 0.9921875, "distance": 0.3171875, "selection_gate": {"pass": false, "min_format": 0.0, "min_exact_copy": 0.92578125, "horizons": 3}}
+[select] {"step": 1775, "final_acc": 0.6015625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3015625}
+[select] {"step": 1800, "final_acc": 0.671875, "format_ok": 1.0, "exact_copy": 0.99609375, "distance": 0.371875}
+[select] {"step": 1825, "final_acc": 0.4765625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.1765625}
+[select] {"step": 1850, "final_acc": 0.51171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.21171875}
+[select] {"step": 1875, "final_acc": 0.73046875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.43046875}
+Stopping app - user stopped from CLI.
+[select] {"step": 1900, "final_acc": 0.53515625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.23515625}
+[select] {"step": 1925, "final_acc": 0.515625, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.215625}
+[launch] FAILED: sft/sweep_primary_s0: 
+Runner terminated.
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_run.py:139 in main     │
+│                                                                              │
+│   138 │   if not dry:                                                        │
+│ ❱ 139 │   │   report = launch.remote([list(j) for j in jobs], parallel)      │
+│   140 │   │   for line in report:                                            │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_object.py:49 in wrapped                                                    │
+│                                                                              │
+│    48 │   │   await self.hydrate()                                           │
+│ ❱  49 │   │   return await method(self, *args, **kwargs)                     │
+│    50                                                                        │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:2106 in remote                                                │
+│                                                                              │
+│   2105 │   │                                                                 │
+│ ❱ 2106 │   │   return await self._call_function(args, kwargs)                │
+│   2107                                                                       │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:2041 in _call_function                                        │
+│                                                                              │
+│   2040 │   │                                                                 │
+│ ❱ 2041 │   │   return await invocation.run_function()                        │
+│   2042                                                                       │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:434 in run_function                                           │
+│                                                                              │
+│    433 │   │   │   if await_response.output.result.status in TERMINAL_STATUS │
+│ ❱  434 │   │   │   │   return await _process_result(                         │
+│    435 │   │   │   │   │   await_response.output.result, await_response.outp │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_utils/function_utils.py:597 in _process_result                             │
+│                                                                              │
+│   596 │   │                                                                  │
+│ ❱ 597 │   │   raise RemoteError(result.exception)                            │
+│   598                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+RemoteError
+=== relaunch Thu Dec 10 12:28:08 EST 2026 (two-stage SFT)
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/r19morris/main/ap-c0H3QGq6IIhL5j3AJDylva
+✓ Created objects.
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_run.py
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2
+├── ✓ Created Function run_job.
+└── ✓ Created Function launch.
+    └── ⚠ Non-preemptible functions are billed at 3.0x the list rate for CPU and
+        Memory.
+group recovery_core: 8 jobs (max concurrent: 7)
+  [sft] sweep_primary_s0
+        --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 128 --format-max-H 128 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --format-first 1 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_primary_s0.pt
+  [grpo] sweep_primary_O_s0  <- sweep_primary_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_s0.pt --out recovery_v2/runs/sweep_primary_O_s0 --kind O --credit trajectory --lam 0 --sweep-run O --seed 0 --H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_P-T_s0  <- sweep_primary_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_s0.pt --out recovery_v2/runs/sweep_primary_P-T_s0 --kind S --credit trajectory --lam 1 --sweep-run P-T --seed 0 --H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_P-M_s0  <- sweep_primary_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_s0.pt --out recovery_v2/runs/sweep_primary_P-M_s0 --kind S --credit per_step --lam 1 --sweep-run P-M --seed 0 --H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_B1-T_s0  <- sweep_primary_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_s0.pt --out recovery_v2/runs/sweep_primary_B1-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_B1-M_s0  <- sweep_primary_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_s0.pt --out recovery_v2/runs/sweep_primary_B1-M_s0 --kind S --credit per_step --lam 1 --sweep-run B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_L-B1-T_s0  <- sweep_primary_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_s0.pt --out recovery_v2/runs/sweep_primary_L-B1-T_s0 --kind L --credit trajectory --lam 1 --sweep-run L-B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_L-B1-M_s0  <- sweep_primary_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_s0.pt --out recovery_v2/runs/sweep_primary_L-B1-M_s0 --kind L --credit per_step --lam 1 --sweep-run L-B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+[modal] /usr/local/bin/python -m length_gen2.pretrain --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 128 --format-max-H 128 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --format-first 1 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_primary_s0.pt
+[sweep SFT] {"step": 250, "loss": 3.5301921367645264, "format": 250, "reasoning": 0}
+[format stage] {"step": 250, "pass": false, "min_format": 0.0, "min_exact_copy": 0.109375, "horizons": 1}
+[sweep SFT] {"step": 500, "loss": 3.3904576301574707, "format": 500, "reasoning": 0}
+[format stage] {"step": 500, "pass": false, "min_format": 0.0, "min_exact_copy": 0.23046875, "horizons": 1}
+[sweep SFT] {"step": 750, "loss": 3.1933176517486572, "format": 750, "reasoning": 0}
+[format stage] {"step": 750, "pass": false, "min_format": 0.7890625, "min_exact_copy": 0.9140625, "horizons": 1}
+[sweep SFT] {"step": 1000, "loss": 2.6949431896209717, "format": 1000, "reasoning": 0}
+[format stage] {"step": 1000, "pass": false, "min_format": 0.73046875, "min_exact_copy": 0.99609375, "horizons": 1}
+[sweep SFT] {"step": 1250, "loss": 2.4566123485565186, "format": 1250, "reasoning": 0}
+[format stage] {"step": 1250, "pass": false, "min_format": 0.74609375, "min_exact_copy": 0.80859375, "horizons": 2}
+[sweep SFT] {"step": 1500, "loss": 2.379518985748291, "format": 1500, "reasoning": 0}
+[format stage] {"step": 1500, "pass": false, "min_format": 0.69921875, "min_exact_copy": 0.69921875, "horizons": 1}
+[sweep SFT] {"step": 1750, "loss": 2.3858351707458496, "format": 1750, "reasoning": 0}
+[format stage] {"step": 1750, "pass": false, "min_format": 0.6640625, "min_exact_copy": 0.76171875, "horizons": 5}
+[sweep SFT] {"step": 2000, "loss": 2.3931987285614014, "format": 2000, "reasoning": 0}
+[format stage] {"step": 2000, "pass": false, "min_format": 0.765625, "min_exact_copy": 0.8828125, "horizons": 5}
+[sweep SFT] {"step": 2250, "loss": 2.3531103134155273, "format": 2250, "reasoning": 0}
+[format stage] {"step": 2250, "pass": false, "min_format": 0.87109375, "min_exact_copy": 0.88671875, "horizons": 5}
+[sweep SFT] {"step": 2500, "loss": 2.4005682468414307, "format": 2500, "reasoning": 0}
+[format stage] {"step": 2500, "pass": false, "min_format": 0.875, "min_exact_copy": 0.8984375, "horizons": 5}
+[sweep SFT] {"step": 2750, "loss": 2.386662244796753, "format": 2750, "reasoning": 0}
+[format stage] {"step": 2750, "pass": false, "min_format": 0.765625, "min_exact_copy": 0.83203125, "horizons": 5}
+[sweep SFT] {"step": 3000, "loss": 2.3883867263793945, "format": 3000, "reasoning": 0}
+[format stage] {"step": 3000, "pass": false, "min_format": 0.84375, "min_exact_copy": 0.84375, "horizons": 1}
+[sweep SFT] {"step": 3250, "loss": 2.3815393447875977, "format": 3250, "reasoning": 0}
+[format stage] {"step": 3250, "pass": false, "min_format": 0.79296875, "min_exact_copy": 0.796875, "horizons": 6}
+[sweep SFT] {"step": 3500, "loss": 2.342322826385498, "format": 3500, "reasoning": 0}
+[format stage] {"step": 3500, "pass": false, "min_format": 0.73828125, "min_exact_copy": 0.75390625, "horizons": 6}
+[sweep SFT] {"step": 3750, "loss": 2.378417730331421, "format": 3750, "reasoning": 0}
+[format stage] {"step": 3750, "pass": false, "min_format": 0.80078125, "min_exact_copy": 0.875, "horizons": 6}
+[sweep SFT] {"step": 4000, "loss": 2.389514684677124, "format": 4000, "reasoning": 0}
+[format stage] {"step": 4000, "pass": false, "min_format": 0.87890625, "min_exact_copy": 0.875, "horizons": 5}
+[sweep SFT] {"step": 4250, "loss": 2.357102870941162, "format": 4250, "reasoning": 0}
+[format stage] {"step": 4250, "pass": false, "min_format": 0.7734375, "min_exact_copy": 0.796875, "horizons": 6}
+[sweep SFT] {"step": 4500, "loss": 2.382474660873413, "format": 4500, "reasoning": 0}
+[format stage] {"step": 4500, "pass": false, "min_format": 0.7890625, "min_exact_copy": 0.79296875, "horizons": 6}
+[sweep SFT] {"step": 4750, "loss": 2.2811853885650635, "format": 4750, "reasoning": 0}
+[format stage] {"step": 4750, "pass": false, "min_format": 0.90234375, "min_exact_copy": 0.8984375, "horizons": 6}
+[sweep SFT] {"step": 5000, "loss": 2.38301157951355, "format": 5000, "reasoning": 0}
+[format stage] {"step": 5000, "pass": false, "min_format": 0.83203125, "min_exact_copy": 0.8359375, "horizons": 6}
+[sweep SFT] {"step": 5250, "loss": 2.3798766136169434, "format": 5250, "reasoning": 0}
+[format stage] {"step": 5250, "pass": false, "min_format": 0.86328125, "min_exact_copy": 0.87109375, "horizons": 6}
+[sweep SFT] {"step": 5500, "loss": 2.3808069229125977, "format": 5500, "reasoning": 0}
+[format stage] {"step": 5500, "pass": false, "min_format": 0.890625, "min_exact_copy": 1.0, "horizons": 1}
+[sweep SFT] {"step": 5750, "loss": 2.3652591705322266, "format": 5750, "reasoning": 0}
+[format stage] {"step": 5750, "pass": false, "min_format": 0.87890625, "min_exact_copy": 0.87890625, "horizons": 6}
+[sweep SFT] {"step": 6000, "loss": 2.3800177574157715, "format": 6000, "reasoning": 0}
+[format stage] {"step": 6000, "pass": false, "min_format": 0.8203125, "min_exact_copy": 0.82421875, "horizons": 6}
+[format stage] gate not passed by step 6000; stopping SFT
+[format audit] H=8 greedy=1.000 copy=1.000
+[format audit] H=16 greedy=0.980 copy=0.980
+[format audit] H=24 greedy=0.988 copy=0.988
+[format audit] H=32 greedy=0.961 copy=0.961
+[format audit] H=40 greedy=0.957 copy=0.957
+[format audit] H=48 greedy=0.969 copy=0.969
+[format audit] H=56 greedy=0.965 copy=0.965
+[format audit] H=64 greedy=0.945 copy=0.949
+[format audit] H=72 greedy=0.945 copy=0.945
+[format audit] H=80 greedy=0.949 copy=0.945
+[format audit] H=88 greedy=0.930 copy=0.934
+[format audit] H=96 greedy=0.938 copy=0.938
+[format audit] H=104 greedy=0.934 copy=0.926
+[format audit] H=112 greedy=0.887 copy=0.883
+[format audit] H=120 greedy=0.875 copy=0.875
+[format audit] H=128 greedy=0.797 copy=0.797
+[sweep gate] {"pass": false, "min_format": 0.796875, "min_exact_copy": 0.796875, "horizons": 127, "selection_pass": false, "format_coverage": true, "format_stage": false, "reward_variance": false, "target_error_support": true}
+Traceback (most recent call last):
+FAILED: sft/sweep_primary_s0: SFT gate failed: /vol/recovery_v2/ckpts/sweep_primary_s0.pt.audit.json. Inspect it and improve SFT in a fresh run, rather than launching GRPO from the failed checkpoint.
+BLOCKED: grpo/sweep_primary_O_s0: failed or missing SFT dependency
+BLOCKED: grpo/sweep_primary_P-T_s0: failed or missing SFT dependency
+BLOCKED: grpo/sweep_primary_P-M_s0: failed or missing SFT dependency
+BLOCKED: grpo/sweep_primary_B1-T_s0: failed or missing SFT dependency
+BLOCKED: grpo/sweep_primary_B1-M_s0: failed or missing SFT dependency
+BLOCKED: grpo/sweep_primary_L-B1-T_s0: failed or missing SFT dependency
+BLOCKED: grpo/sweep_primary_L-B1-M_s0: failed or missing SFT dependency
+  File "/pkg/modal/_runtime/container_io_manager.py", line 1000, in handle_input_exception
+    yield
+  File "/pkg/modal/_container_entrypoint.py", line 189, in run_input_sync
+    values = io_context.call_function_sync()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pkg/modal/_runtime/container_io_manager.py", line 275, in call_function_sync
+    expected_value_or_values = self.finalized_function.callable(*args, **kwargs)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/modal_run.py", line 94, in run_job
+    _assert_gate(args)
+  File "/root/modal_run.py", line 56, in _assert_gate
+    raise RuntimeError(
+RuntimeError: SFT gate failed: /vol/recovery_v2/ckpts/sweep_primary_s0.pt.audit.json. Inspect it and improve SFT in a fresh run, rather than launching GRPO from the failed checkpoint.
+[launch] FAILED: sft/sweep_primary_s0: SFT gate failed: /vol/recovery_v2/ckpts/sweep_primary_s0.pt.audit.json. Inspect it and improve SFT in a fresh run, rather than launching GRPO from the failed checkpoint.
+One or more jobs failed or were blocked. Inspect the SFT audit and logs.
+=== launch Thu Dec 10 12:55:45 EST 2026 (reasoning-only SFT from format weights, gate 2-64)
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/r19morris/main/ap-IfLo9owGyvMj7Jl2jFx0Uw
+✓ Created objects.
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_run.py
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2
+├── ✓ Created Function run_job.
+└── ✓ Created Function launch.
+    └── ⚠ Non-preemptible functions are billed at 3.0x the list rate for CPU and
+        Memory.
+group recovery_core: 8 jobs (max concurrent: 7)
+  [sft] sweep_primary_h64_s0
+        --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --format-first 0 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_primary_h64_s0.pt --init recovery_v2/ckpts/sweep_primary_s0.pt
+  [grpo] sweep_primary_h64_O_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_O_s0 --kind O --credit trajectory --lam 0 --sweep-run O --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_P-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_P-T_s0 --kind S --credit trajectory --lam 1 --sweep-run P-T --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_P-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_P-M_s0 --kind S --credit per_step --lam 1 --sweep-run P-M --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_B1-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_B1-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_B1-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_B1-M_s0 --kind S --credit per_step --lam 1 --sweep-run B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_L-B1-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_L-B1-T_s0 --kind L --credit trajectory --lam 1 --sweep-run L-B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_L-B1-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_L-B1-M_s0 --kind L --credit per_step --lam 1 --sweep-run L-B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+[modal] /usr/local/bin/python -m length_gen2.pretrain --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --format-first 0 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_primary_h64_s0.pt --init recovery_v2/ckpts/sweep_primary_s0.pt
+[select] {"step": 25, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.2921875}
+[select] {"step": 50, "final_acc": 0.0078125, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.2921875}
+[select] {"step": 75, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.2921875}
+[select] {"step": 100, "final_acc": 0.01953125, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.28046875}
+[select] {"step": 125, "final_acc": 0.0078125, "format_ok": 0.98046875, "exact_copy": 0.98046875, "distance": 0.2921875}
+[select] {"step": 150, "final_acc": 0.0078125, "format_ok": 0.97265625, "exact_copy": 0.98046875, "distance": 0.2921875}
+[select] {"step": 175, "final_acc": 0.01953125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.28046875}
+[select] {"step": 200, "final_acc": 0.01171875, "format_ok": 0.97265625, "exact_copy": 0.97265625, "distance": 0.28828125}
+[select] {"step": 225, "final_acc": 0.01171875, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.28828125}
+[sweep SFT] {"step": 250, "loss": 2.37335205078125, "format": 133, "reasoning": 117}
+[select] {"step": 250, "final_acc": 0.01171875, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.28828125, "selection_gate": {"pass": false, "min_format": 0.890625, "min_exact_copy": 0.90234375, "horizons": 4}}
+[select] {"step": 275, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.2921875}
+[select] {"step": 300, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.29609375}
+[select] {"step": 325, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.2921875}
+[select] {"step": 350, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.28828125}
+[select] {"step": 375, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.29609375}
+[select] {"step": 400, "final_acc": 0.0234375, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.2765625}
+[select] {"step": 425, "final_acc": 0.0, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.3}
+[select] {"step": 450, "final_acc": 0.0, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.3}
+[select] {"step": 475, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.28828125}
+[sweep SFT] {"step": 500, "loss": 2.3799808025360107, "format": 262, "reasoning": 238}
+[select] {"step": 500, "final_acc": 0.00390625, "format_ok": 0.94921875, "exact_copy": 0.9921875, "distance": 0.29609375, "selection_gate": {"pass": false, "min_format": 0.74609375, "min_exact_copy": 0.734375, "horizons": 5}}
+[select] {"step": 525, "final_acc": 0.00390625, "format_ok": 0.98828125, "exact_copy": 0.9921875, "distance": 0.29609375}
+[select] {"step": 550, "final_acc": 0.0078125, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.2921875}
+[select] {"step": 575, "final_acc": 0.0, "format_ok": 0.93359375, "exact_copy": 0.94140625, "distance": 0.3}
+[select] {"step": 600, "final_acc": 0.0078125, "format_ok": 0.93359375, "exact_copy": 0.97265625, "distance": 0.2921875}
+[select] {"step": 625, "final_acc": 0.0, "format_ok": 0.96484375, "exact_copy": 0.98046875, "distance": 0.3}
+[select] {"step": 650, "final_acc": 0.00390625, "format_ok": 0.984375, "exact_copy": 0.98828125, "distance": 0.29609375}
+[select] {"step": 675, "final_acc": 0.00390625, "format_ok": 0.97265625, "exact_copy": 0.9765625, "distance": 0.29609375}
+[select] {"step": 700, "final_acc": 0.0234375, "format_ok": 0.9765625, "exact_copy": 0.9765625, "distance": 0.2765625}
+[select] {"step": 725, "final_acc": 0.01171875, "format_ok": 0.97265625, "exact_copy": 0.98828125, "distance": 0.28828125}
+[sweep SFT] {"step": 750, "loss": 1.170533299446106, "format": 371, "reasoning": 379}
+[select] {"step": 750, "final_acc": 0.0078125, "format_ok": 0.7734375, "exact_copy": 0.7734375, "distance": 0.2921875}
+[select] {"step": 775, "final_acc": 0.0078125, "format_ok": 0.9296875, "exact_copy": 0.94140625, "distance": 0.2921875}
+[select] {"step": 800, "final_acc": 0.00390625, "format_ok": 0.96875, "exact_copy": 0.984375, "distance": 0.29609375}
+[select] {"step": 825, "final_acc": 0.00390625, "format_ok": 0.95703125, "exact_copy": 0.98046875, "distance": 0.29609375}
+[select] {"step": 850, "final_acc": 0.0234375, "format_ok": 0.93359375, "exact_copy": 0.9453125, "distance": 0.2765625}
+[select] {"step": 875, "final_acc": 0.015625, "format_ok": 0.984375, "exact_copy": 0.98828125, "distance": 0.284375}
+[select] {"step": 900, "final_acc": 0.0078125, "format_ok": 0.9609375, "exact_copy": 0.9609375, "distance": 0.2921875}
+[select] {"step": 925, "final_acc": 0.0625, "format_ok": 0.98046875, "exact_copy": 0.984375, "distance": 0.2375}
+[select] {"step": 950, "final_acc": 0.05078125, "format_ok": 0.96484375, "exact_copy": 0.984375, "distance": 0.24921875}
+Stopping app - user stopped from CLI.
+[select] {"step": 975, "final_acc": 0.09375, "format_ok": 0.81640625, "exact_copy": 0.81640625, "distance": 0.20625}
+[sweep SFT] {"step": 1000, "loss": 2.399843215942383, "format": 497, "reasoning": 503}
+[select] {"step": 1000, "final_acc": 0.19921875, "format_ok": 0.875, "exact_copy": 0.984375, "distance": 0.10078124999999999}
+Runner terminated.
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_run.py:139 in main     │
+│                                                                              │
+│   138 │   if not dry:                                                        │
+│ ❱ 139 │   │   report = launch.remote([list(j) for j in jobs], parallel)      │
+│   140 │   │   for line in report:                                            │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_object.py:49 in wrapped                                                    │
+│                                                                              │
+│    48 │   │   await self.hydrate()                                           │
+│ ❱  49 │   │   return await method(self, *args, **kwargs)                     │
+│    50                                                                        │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:2106 in remote                                                │
+│                                                                              │
+│   2105 │   │                                                                 │
+│ ❱ 2106 │   │   return await self._call_function(args, kwargs)                │
+│   2107                                                                       │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:2041 in _call_function                                        │
+│                                                                              │
+│   2040 │   │                                                                 │
+│ ❱ 2041 │   │   return await invocation.run_function()                        │
+│   2042                                                                       │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:434 in run_function                                           │
+│                                                                              │
+│    433 │   │   │   if await_response.output.result.status in TERMINAL_STATUS │
+│ ❱  434 │   │   │   │   return await _process_result(                         │
+│    435 │   │   │   │   │   await_response.output.result, await_response.outp │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_utils/function_utils.py:597 in _process_result                             │
+│                                                                              │
+│   596 │   │                                                                  │
+│ ❱ 597 │   │   raise RemoteError(result.exception)                            │
+│   598                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+RemoteError
+=== relaunch Thu Dec 10 13:00:40 EST 2026 (same reasoning-only SFT; previous stopped in error at step 1000)
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/r19morris/main/ap-DifrLarxDgAnHnIs9svBhO
+✓ Created objects.
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_run.py
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2
+├── ✓ Created Function run_job.
+└── ✓ Created Function launch.
+    └── ⚠ Non-preemptible functions are billed at 3.0x the list rate for CPU and
+        Memory.
+group recovery_core: 8 jobs (max concurrent: 7)
+  [sft] sweep_primary_h64_s0
+        --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --format-first 0 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_primary_h64_s0.pt --init recovery_v2/ckpts/sweep_primary_s0.pt
+  [grpo] sweep_primary_h64_O_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_O_s0 --kind O --credit trajectory --lam 0 --sweep-run O --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_P-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_P-T_s0 --kind S --credit trajectory --lam 1 --sweep-run P-T --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_P-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_P-M_s0 --kind S --credit per_step --lam 1 --sweep-run P-M --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_B1-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_B1-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_B1-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_B1-M_s0 --kind S --credit per_step --lam 1 --sweep-run B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_L-B1-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_L-B1-T_s0 --kind L --credit trajectory --lam 1 --sweep-run L-B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_L-B1-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_L-B1-M_s0 --kind L --credit per_step --lam 1 --sweep-run L-B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+[modal] /usr/local/bin/python -m length_gen2.pretrain --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --format-first 0 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_primary_h64_s0.pt --init recovery_v2/ckpts/sweep_primary_s0.pt
+[select] {"step": 25, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.2921875}
+[select] {"step": 50, "final_acc": 0.0078125, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.2921875}
+[select] {"step": 75, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.2921875}
+[select] {"step": 100, "final_acc": 0.01953125, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.28046875}
+[select] {"step": 125, "final_acc": 0.0078125, "format_ok": 0.98046875, "exact_copy": 0.98046875, "distance": 0.2921875}
+[select] {"step": 150, "final_acc": 0.0078125, "format_ok": 0.97265625, "exact_copy": 0.98046875, "distance": 0.2921875}
+[select] {"step": 175, "final_acc": 0.0078125, "format_ok": 0.9453125, "exact_copy": 0.9453125, "distance": 0.2921875}
+[select] {"step": 200, "final_acc": 0.0078125, "format_ok": 0.953125, "exact_copy": 0.95703125, "distance": 0.2921875}
+[select] {"step": 225, "final_acc": 0.01171875, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.28828125}
+[sweep SFT] {"step": 250, "loss": 2.3695645332336426, "format": 133, "reasoning": 117}
+[select] {"step": 250, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.2921875, "selection_gate": {"pass": false, "min_format": 0.8828125, "min_exact_copy": 0.8828125, "horizons": 5}}
+[select] {"step": 275, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.28828125}
+[select] {"step": 300, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.29609375}
+[select] {"step": 325, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.29609375}
+[select] {"step": 350, "final_acc": 0.00390625, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.29609375}
+[select] {"step": 375, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.29609375}
+[select] {"step": 400, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.2921875}
+[select] {"step": 425, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.2921875}
+[select] {"step": 450, "final_acc": 0.0078125, "format_ok": 0.9765625, "exact_copy": 0.9765625, "distance": 0.2921875}
+[select] {"step": 475, "final_acc": 0.015625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.284375}
+[sweep SFT] {"step": 500, "loss": 2.3806183338165283, "format": 262, "reasoning": 238}
+[select] {"step": 500, "final_acc": 0.00390625, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.29609375, "selection_gate": {"pass": false, "min_format": 0.75390625, "min_exact_copy": 0.75390625, "horizons": 5}}
+[select] {"step": 525, "final_acc": 0.0078125, "format_ok": 0.76953125, "exact_copy": 0.94921875, "distance": 0.2921875}
+[select] {"step": 550, "final_acc": 0.01171875, "format_ok": 0.90625, "exact_copy": 0.9375, "distance": 0.28828125}
+[select] {"step": 575, "final_acc": 0.00390625, "format_ok": 0.91796875, "exact_copy": 0.83984375, "distance": 0.29609375}
+[select] {"step": 600, "final_acc": 0.01171875, "format_ok": 0.8984375, "exact_copy": 0.89453125, "distance": 0.28828125}
+[select] {"step": 625, "final_acc": 0.0078125, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.2921875}
+[select] {"step": 650, "final_acc": 0.015625, "format_ok": 0.9765625, "exact_copy": 0.98828125, "distance": 0.284375}
+[select] {"step": 675, "final_acc": 0.0078125, "format_ok": 0.984375, "exact_copy": 0.99609375, "distance": 0.2921875}
+[select] {"step": 700, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.29609375}
+[select] {"step": 725, "final_acc": 0.0, "format_ok": 0.984375, "exact_copy": 0.9921875, "distance": 0.3}
+[sweep SFT] {"step": 750, "loss": 1.5579279661178589, "format": 371, "reasoning": 379}
+[select] {"step": 750, "final_acc": 0.00390625, "format_ok": 0.95703125, "exact_copy": 0.97265625, "distance": 0.29609375, "selection_gate": {"pass": false, "min_format": 0.8828125, "min_exact_copy": 0.88671875, "horizons": 4}}
+[select] {"step": 775, "final_acc": 0.0078125, "format_ok": 0.98046875, "exact_copy": 0.98828125, "distance": 0.2921875}
+[select] {"step": 800, "final_acc": 0.01171875, "format_ok": 0.97265625, "exact_copy": 0.9921875, "distance": 0.28828125}
+[select] {"step": 825, "final_acc": 0.00390625, "format_ok": 0.97265625, "exact_copy": 0.984375, "distance": 0.29609375}
+[select] {"step": 850, "final_acc": 0.0078125, "format_ok": 0.94140625, "exact_copy": 0.94140625, "distance": 0.2921875}
+[select] {"step": 875, "final_acc": 0.015625, "format_ok": 0.96484375, "exact_copy": 0.984375, "distance": 0.284375}
+[select] {"step": 900, "final_acc": 0.01171875, "format_ok": 0.9609375, "exact_copy": 0.96484375, "distance": 0.28828125}
+[select] {"step": 925, "final_acc": 0.0078125, "format_ok": 0.96875, "exact_copy": 0.96484375, "distance": 0.2921875}
+[select] {"step": 950, "final_acc": 0.01171875, "format_ok": 0.98046875, "exact_copy": 0.98046875, "distance": 0.28828125}
+[select] {"step": 975, "final_acc": 0.015625, "format_ok": 0.9609375, "exact_copy": 0.9609375, "distance": 0.284375}
+[sweep SFT] {"step": 1000, "loss": 2.4006290435791016, "format": 497, "reasoning": 503}
+[select] {"step": 1000, "final_acc": 0.0078125, "format_ok": 0.93359375, "exact_copy": 0.98046875, "distance": 0.2921875, "selection_gate": {"pass": false, "min_format": 0.85546875, "min_exact_copy": 0.9375, "horizons": 4}}
+[select] {"step": 1025, "final_acc": 0.02734375, "format_ok": 0.95703125, "exact_copy": 0.96875, "distance": 0.27265625}
+[select] {"step": 1050, "final_acc": 0.00390625, "format_ok": 0.34765625, "exact_copy": 0.34375, "distance": 0.29609375}
+[select] {"step": 1075, "final_acc": 0.0078125, "format_ok": 0.96875, "exact_copy": 0.984375, "distance": 0.2921875}
+[select] {"step": 1100, "final_acc": 0.03125, "format_ok": 0.90234375, "exact_copy": 0.92578125, "distance": 0.26875}
+[select] {"step": 1125, "final_acc": 0.0, "format_ok": 0.98046875, "exact_copy": 0.984375, "distance": 0.3}
+[select] {"step": 1150, "final_acc": 0.18359375, "format_ok": 0.9609375, "exact_copy": 0.98828125, "distance": 0.11640624999999999}
+[select] {"step": 1175, "final_acc": 0.17578125, "format_ok": 0.953125, "exact_copy": 0.95703125, "distance": 0.12421874999999999}
+[select] {"step": 1200, "final_acc": 0.28515625, "format_ok": 0.9765625, "exact_copy": 0.9765625, "distance": 0.014843749999999989, "selection_gate": {"pass": false, "min_format": 0.88671875, "min_exact_copy": 0.88671875, "horizons": 4}}
+[select] {"step": 1225, "final_acc": 0.1953125, "format_ok": 0.96875, "exact_copy": 0.98828125, "distance": 0.10468749999999999}
+[sweep SFT] {"step": 1250, "loss": 2.38273024559021, "format": 621, "reasoning": 629}
+[select] {"step": 1250, "final_acc": 0.41796875, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.11796875000000001, "selection_gate": {"pass": false, "min_format": 0.67578125, "min_exact_copy": 0.67578125, "horizons": 5}}
+[select] {"step": 1275, "final_acc": 0.2265625, "format_ok": 0.96484375, "exact_copy": 0.96875, "distance": 0.07343749999999999}
+[select] {"step": 1300, "final_acc": 0.45703125, "format_ok": 0.9453125, "exact_copy": 0.9765625, "distance": 0.15703125}
+[select] {"step": 1325, "final_acc": 0.39453125, "format_ok": 0.98046875, "exact_copy": 0.98046875, "distance": 0.09453125000000001}
+[select] {"step": 1350, "final_acc": 0.47265625, "format_ok": 0.97265625, "exact_copy": 0.98046875, "distance": 0.17265625}
+[select] {"step": 1375, "final_acc": 0.3515625, "format_ok": 0.97265625, "exact_copy": 0.96875, "distance": 0.05156250000000001}
+[select] {"step": 1400, "final_acc": 0.13671875, "format_ok": 0.984375, "exact_copy": 0.9921875, "distance": 0.16328125}
+[select] {"step": 1425, "final_acc": 0.53125, "format_ok": 0.96875, "exact_copy": 0.96875, "distance": 0.23125}
+[select] {"step": 1450, "final_acc": 0.36328125, "format_ok": 0.984375, "exact_copy": 0.9921875, "distance": 0.06328125000000001}
+[select] {"step": 1475, "final_acc": 0.5546875, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.2546875}
+[sweep SFT] {"step": 1500, "loss": 2.3796775341033936, "format": 758, "reasoning": 742}
+Stopping app - user stopped from CLI.
+[select] {"step": 1500, "final_acc": 0.33984375, "format_ok": 0.9921875, "exact_copy": 1.0, "distance": 0.03984375000000001, "selection_gate": {"pass": false, "min_format": 0.73828125, "min_exact_copy": 0.734375, "horizons": 5}}
+[select] {"step": 1525, "final_acc": 0.51953125, "format_ok": 0.98046875, "exact_copy": 0.9921875, "distance": 0.21953125}
+[select] {"step": 1550, "final_acc": 0.5, "format_ok": 0.984375, "exact_copy": 0.98828125, "distance": 0.2}
+[launch] FAILED: sft/sweep_primary_h64_s0: 
+Runner terminated.
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_run.py:139 in main     │
+│                                                                              │
+│   138 │   if not dry:                                                        │
+│ ❱ 139 │   │   report = launch.remote([list(j) for j in jobs], parallel)      │
+│   140 │   │   for line in report:                                            │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_object.py:49 in wrapped                                                    │
+│                                                                              │
+│    48 │   │   await self.hydrate()                                           │
+│ ❱  49 │   │   return await method(self, *args, **kwargs)                     │
+│    50                                                                        │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:2106 in remote                                                │
+│                                                                              │
+│   2105 │   │                                                                 │
+│ ❱ 2106 │   │   return await self._call_function(args, kwargs)                │
+│   2107                                                                       │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:2041 in _call_function                                        │
+│                                                                              │
+│   2040 │   │                                                                 │
+│ ❱ 2041 │   │   return await invocation.run_function()                        │
+│   2042                                                                       │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:434 in run_function                                           │
+│                                                                              │
+│    433 │   │   │   if await_response.output.result.status in TERMINAL_STATUS │
+│ ❱  434 │   │   │   │   return await _process_result(                         │
+│    435 │   │   │   │   │   await_response.output.result, await_response.outp │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_utils/function_utils.py:597 in _process_result                             │
+│                                                                              │
+│   596 │   │                                                                  │
+│ ❱ 597 │   │   raise RemoteError(result.exception)                            │
+│   598                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+RemoteError
+=== relaunch Thu Dec 10 13:03:09 EST 2026 (reasoning-only SFT, format-fraction 0.7, lr 5e-4)
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/r19morris/main/ap-LZeypECqVYYb6SzszfSn7L
+✓ Created objects.
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_run.py
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2
+├── ✓ Created Function run_job.
+└── ✓ Created Function launch.
+    └── ⚠ Non-preemptible functions are billed at 3.0x the list rate for CPU and
+        Memory.
+group recovery_core: 8 jobs (max concurrent: 7)
+  [sft] sweep_primary_h64_s0
+        --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --format-first 0 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_primary_h64_s0.pt --init recovery_v2/ckpts/sweep_primary_s0.pt --format-fraction 0.7 --lr 5e-4
+  [grpo] sweep_primary_h64_O_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_O_s0 --kind O --credit trajectory --lam 0 --sweep-run O --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_P-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_P-T_s0 --kind S --credit trajectory --lam 1 --sweep-run P-T --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_P-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_P-M_s0 --kind S --credit per_step --lam 1 --sweep-run P-M --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_B1-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_B1-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_B1-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_B1-M_s0 --kind S --credit per_step --lam 1 --sweep-run B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_L-B1-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_L-B1-T_s0 --kind L --credit trajectory --lam 1 --sweep-run L-B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_L-B1-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_L-B1-M_s0 --kind L --credit per_step --lam 1 --sweep-run L-B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+[modal] /usr/local/bin/python -m length_gen2.pretrain --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --format-first 0 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_primary_h64_s0.pt --init recovery_v2/ckpts/sweep_primary_s0.pt --format-fraction 0.7 --lr 5e-4
+[select] {"step": 25, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.2921875}
+[select] {"step": 50, "final_acc": 0.0, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3}
+[select] {"step": 75, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.2921875}
+[select] {"step": 100, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.28828125}
+[select] {"step": 125, "final_acc": 0.015625, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.284375}
+[select] {"step": 150, "final_acc": 0.015625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.284375}
+[select] {"step": 175, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.29609375}
+[select] {"step": 200, "final_acc": 0.0, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.3}
+[select] {"step": 225, "final_acc": 0.00390625, "format_ok": 0.98046875, "exact_copy": 0.98046875, "distance": 0.29609375}
+[sweep SFT] {"step": 250, "loss": 2.0641911029815674, "format": 169, "reasoning": 81}
+[select] {"step": 250, "final_acc": 0.01171875, "format_ok": 0.80859375, "exact_copy": 0.80859375, "distance": 0.28828125}
+[select] {"step": 275, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.29609375}
+[select] {"step": 300, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.2921875}
+[select] {"step": 325, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.29609375}
+[select] {"step": 350, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.28828125}
+[select] {"step": 375, "final_acc": 0.01171875, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.28828125}
+[select] {"step": 400, "final_acc": 0.00390625, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.29609375}
+[select] {"step": 425, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.29609375}
+[select] {"step": 450, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.29609375}
+[select] {"step": 475, "final_acc": 0.015625, "format_ok": 0.92578125, "exact_copy": 1.0, "distance": 0.284375}
+[sweep SFT] {"step": 500, "loss": 2.3512117862701416, "format": 343, "reasoning": 157}
+[select] {"step": 500, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.29609375, "selection_gate": {"pass": true, "min_format": 0.90625, "min_exact_copy": 0.91015625, "horizons": 63}}
+[select] {"step": 525, "final_acc": 0.01953125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.28046875}
+[select] {"step": 550, "final_acc": 0.01953125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.28046875}
+[select] {"step": 575, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.29609375}
+[select] {"step": 600, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.29609375}
+[select] {"step": 625, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.2921875}
+[select] {"step": 650, "final_acc": 0.01953125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.28046875}
+[select] {"step": 675, "final_acc": 0.0, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3}
+[select] {"step": 700, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.2921875}
+[select] {"step": 725, "final_acc": 0.0078125, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.2921875}
+[sweep SFT] {"step": 750, "loss": 2.3749732971191406, "format": 506, "reasoning": 244}
+[select] {"step": 750, "final_acc": 0.0, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.3}
+[select] {"step": 775, "final_acc": 0.0, "format_ok": 0.97265625, "exact_copy": 0.99609375, "distance": 0.3}
+[select] {"step": 800, "final_acc": 0.00390625, "format_ok": 0.984375, "exact_copy": 0.9921875, "distance": 0.29609375}
+[select] {"step": 825, "final_acc": 0.01953125, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.28046875}
+[select] {"step": 850, "final_acc": 0.01171875, "format_ok": 0.984375, "exact_copy": 0.9921875, "distance": 0.28828125}
+[select] {"step": 875, "final_acc": 0.00390625, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.29609375}
+[select] {"step": 900, "final_acc": 0.0078125, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.2921875}
+[select] {"step": 925, "final_acc": 0.0, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.3}
+[select] {"step": 950, "final_acc": 0.00390625, "format_ok": 0.98828125, "exact_copy": 0.9921875, "distance": 0.29609375}
+[select] {"step": 975, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.29609375}
+[sweep SFT] {"step": 1000, "loss": 2.3730833530426025, "format": 677, "reasoning": 323}
+[select] {"step": 1000, "final_acc": 0.00390625, "format_ok": 0.98828125, "exact_copy": 0.99609375, "distance": 0.29609375}
+[select] {"step": 1025, "final_acc": 0.015625, "format_ok": 0.984375, "exact_copy": 0.98828125, "distance": 0.284375}
+[select] {"step": 1050, "final_acc": 0.01171875, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.28828125}
+[select] {"step": 1075, "final_acc": 0.01171875, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.28828125}
+[select] {"step": 1100, "final_acc": 0.0078125, "format_ok": 0.96875, "exact_copy": 1.0, "distance": 0.2921875}
+[select] {"step": 1125, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.2921875}
+[select] {"step": 1150, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.2921875}
+[select] {"step": 1175, "final_acc": 0.01953125, "format_ok": 0.97265625, "exact_copy": 0.97265625, "distance": 0.28046875}
+[select] {"step": 1200, "final_acc": 0.0078125, "format_ok": 0.984375, "exact_copy": 0.99609375, "distance": 0.2921875}
+[select] {"step": 1225, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.29609375}
+[sweep SFT] {"step": 1250, "loss": 1.788172960281372, "format": 848, "reasoning": 402}
+[select] {"step": 1250, "final_acc": 0.01171875, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.28828125, "selection_gate": {"pass": false, "min_format": 0.87890625, "min_exact_copy": 0.86328125, "horizons": 5}}
+[select] {"step": 1275, "final_acc": 0.0078125, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.2921875}
+[select] {"step": 1300, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 0.99609375, "distance": 0.28828125}
+[select] {"step": 1325, "final_acc": 0.01171875, "format_ok": 0.9609375, "exact_copy": 0.97265625, "distance": 0.28828125}
+[select] {"step": 1350, "final_acc": 0.01171875, "format_ok": 0.984375, "exact_copy": 0.99609375, "distance": 0.28828125}
+[select] {"step": 1375, "final_acc": 0.01171875, "format_ok": 0.98828125, "exact_copy": 0.99609375, "distance": 0.28828125}
+[select] {"step": 1400, "final_acc": 0.015625, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.284375}
+[select] {"step": 1425, "final_acc": 0.015625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.284375}
+[select] {"step": 1450, "final_acc": 0.0078125, "format_ok": 0.984375, "exact_copy": 1.0, "distance": 0.2921875}
+[select] {"step": 1475, "final_acc": 0.0078125, "format_ok": 0.98828125, "exact_copy": 0.9921875, "distance": 0.2921875}
+[sweep SFT] {"step": 1500, "loss": 2.3256654739379883, "format": 1029, "reasoning": 471}
+[select] {"step": 1500, "final_acc": 0.0, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.3}
+[select] {"step": 1525, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.29609375}
+[select] {"step": 1550, "final_acc": 0.0078125, "format_ok": 0.984375, "exact_copy": 1.0, "distance": 0.2921875}
+[select] {"step": 1575, "final_acc": 0.01171875, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.28828125}
+[select] {"step": 1600, "final_acc": 0.0078125, "format_ok": 0.97265625, "exact_copy": 0.9765625, "distance": 0.2921875}
+[select] {"step": 1625, "final_acc": 0.015625, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.284375}
+[select] {"step": 1650, "final_acc": 0.01171875, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.28828125}
+[select] {"step": 1675, "final_acc": 0.0078125, "format_ok": 0.984375, "exact_copy": 0.984375, "distance": 0.2921875}
+[select] {"step": 1700, "final_acc": 0.01171875, "format_ok": 0.98046875, "exact_copy": 0.98828125, "distance": 0.28828125}
+[select] {"step": 1725, "final_acc": 0.00390625, "format_ok": 0.984375, "exact_copy": 0.9921875, "distance": 0.29609375}
+[sweep SFT] {"step": 1750, "loss": 1.4296783208847046, "format": 1201, "reasoning": 549}
+[select] {"step": 1750, "final_acc": 0.01171875, "format_ok": 0.99609375, "exact_copy": 0.9921875, "distance": 0.28828125, "selection_gate": {"pass": false, "min_format": 0.89453125, "min_exact_copy": 0.90234375, "horizons": 60}}
+[select] {"step": 1775, "final_acc": 0.00390625, "format_ok": 0.98046875, "exact_copy": 0.984375, "distance": 0.29609375}
+[select] {"step": 1800, "final_acc": 0.015625, "format_ok": 0.98828125, "exact_copy": 0.9921875, "distance": 0.284375}
+[select] {"step": 1825, "final_acc": 0.0078125, "format_ok": 0.89453125, "exact_copy": 0.90625, "distance": 0.2921875}
+[select] {"step": 1850, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.2921875}
+[select] {"step": 1875, "final_acc": 0.0, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.3}
+[select] {"step": 1900, "final_acc": 0.0078125, "format_ok": 0.97265625, "exact_copy": 0.97265625, "distance": 0.2921875}
+[select] {"step": 1925, "final_acc": 0.00390625, "format_ok": 0.96875, "exact_copy": 0.9765625, "distance": 0.29609375}
+[select] {"step": 1950, "final_acc": 0.00390625, "format_ok": 0.97265625, "exact_copy": 0.9765625, "distance": 0.29609375}
+[select] {"step": 1975, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.29609375}
+[sweep SFT] {"step": 2000, "loss": 2.8038766384124756, "format": 1385, "reasoning": 615}
+[select] {"step": 2000, "final_acc": 0.0078125, "format_ok": 0.98046875, "exact_copy": 0.984375, "distance": 0.2921875, "selection_gate": {"pass": false, "min_format": 0.87109375, "min_exact_copy": 0.875, "horizons": 5}}
+[select] {"step": 2025, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.2921875}
+[select] {"step": 2050, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.2921875}
+[select] {"step": 2075, "final_acc": 0.01953125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.28046875}
+[select] {"step": 2100, "final_acc": 0.01171875, "format_ok": 0.9765625, "exact_copy": 0.9765625, "distance": 0.28828125}
+[select] {"step": 2125, "final_acc": 0.0078125, "format_ok": 0.89453125, "exact_copy": 0.93359375, "distance": 0.2921875}
+[select] {"step": 2150, "final_acc": 0.0078125, "format_ok": 0.984375, "exact_copy": 0.984375, "distance": 0.2921875}
+[select] {"step": 2175, "final_acc": 0.0078125, "format_ok": 0.84375, "exact_copy": 0.84375, "distance": 0.2921875}
+[select] {"step": 2200, "final_acc": 0.01953125, "format_ok": 0.98046875, "exact_copy": 0.98046875, "distance": 0.28046875}
+[select] {"step": 2225, "final_acc": 0.015625, "format_ok": 0.97265625, "exact_copy": 0.98046875, "distance": 0.284375}
+[sweep SFT] {"step": 2250, "loss": 2.378031015396118, "format": 1568, "reasoning": 682}
+[select] {"step": 2250, "final_acc": 0.0, "format_ok": 0.9609375, "exact_copy": 0.98046875, "distance": 0.3}
+[select] {"step": 2275, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.2921875}
+[select] {"step": 2300, "final_acc": 0.01171875, "format_ok": 0.98828125, "exact_copy": 1.0, "distance": 0.28828125}
+[select] {"step": 2325, "final_acc": 0.0234375, "format_ok": 0.91796875, "exact_copy": 0.9375, "distance": 0.2765625}
+[select] {"step": 2350, "final_acc": 0.015625, "format_ok": 0.953125, "exact_copy": 0.96484375, "distance": 0.284375}
+[select] {"step": 2375, "final_acc": 0.0234375, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.2765625}
+[select] {"step": 2400, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.29609375}
+[select] {"step": 2425, "final_acc": 0.0234375, "format_ok": 0.97265625, "exact_copy": 0.9765625, "distance": 0.2765625}
+[select] {"step": 2450, "final_acc": 0.0390625, "format_ok": 0.96875, "exact_copy": 0.97265625, "distance": 0.2609375}
+[select] {"step": 2475, "final_acc": 0.0390625, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.2609375}
+[sweep SFT] {"step": 2500, "loss": 0.6285628080368042, "format": 1742, "reasoning": 758}
+[select] {"step": 2500, "final_acc": 0.015625, "format_ok": 0.9765625, "exact_copy": 0.9765625, "distance": 0.284375, "selection_gate": {"pass": false, "min_format": 0.76953125, "min_exact_copy": 0.78125, "horizons": 5}}
+[select] {"step": 2525, "final_acc": 0.0546875, "format_ok": 0.984375, "exact_copy": 0.9921875, "distance": 0.2453125}
+[select] {"step": 2550, "final_acc": 0.0625, "format_ok": 0.9921875, "exact_copy": 0.98828125, "distance": 0.2375}
+[select] {"step": 2575, "final_acc": 0.01953125, "format_ok": 0.98828125, "exact_copy": 0.9921875, "distance": 0.28046875}
+[select] {"step": 2600, "final_acc": 0.1015625, "format_ok": 0.95703125, "exact_copy": 0.98828125, "distance": 0.1984375}
+[select] {"step": 2625, "final_acc": 0.0546875, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.2453125}
+[select] {"step": 2650, "final_acc": 0.1171875, "format_ok": 0.98828125, "exact_copy": 0.9921875, "distance": 0.1828125}
+[select] {"step": 2675, "final_acc": 0.08984375, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.21015625}
+[select] {"step": 2700, "final_acc": 0.1640625, "format_ok": 0.96875, "exact_copy": 0.97265625, "distance": 0.1359375}
+[select] {"step": 2725, "final_acc": 0.12890625, "format_ok": 0.98046875, "exact_copy": 0.98046875, "distance": 0.17109375}
+[sweep SFT] {"step": 2750, "loss": 2.3119499683380127, "format": 1917, "reasoning": 833}
+[select] {"step": 2750, "final_acc": 0.19921875, "format_ok": 0.984375, "exact_copy": 0.984375, "distance": 0.10078124999999999, "selection_gate": {"pass": false, "min_format": 0.8828125, "min_exact_copy": 0.8828125, "horizons": 5}}
+[select] {"step": 2775, "final_acc": 0.01171875, "format_ok": 0.96484375, "exact_copy": 0.96875, "distance": 0.28828125}
+[select] {"step": 2800, "final_acc": 0.171875, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.128125}
+[select] {"step": 2825, "final_acc": 0.1640625, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.1359375}
+[select] {"step": 2850, "final_acc": 0.2890625, "format_ok": 0.98046875, "exact_copy": 0.9921875, "distance": 0.010937499999999989, "selection_gate": {"pass": false, "min_format": 0.859375, "min_exact_copy": 0.87890625, "horizons": 5}}
+[select] {"step": 2875, "final_acc": 0.13671875, "format_ok": 0.9765625, "exact_copy": 0.98046875, "distance": 0.16328125}
+[select] {"step": 2900, "final_acc": 0.39453125, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.09453125000000001}
+[select] {"step": 2925, "final_acc": 0.26171875, "format_ok": 0.98046875, "exact_copy": 0.984375, "distance": 0.03828124999999999, "selection_gate": {"pass": false, "min_format": 0.8984375, "min_exact_copy": 0.89453125, "horizons": 60}}
+[select] {"step": 2950, "final_acc": 0.39453125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.09453125000000001}
+[select] {"step": 2975, "final_acc": 0.2421875, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.05781249999999999}
+[sweep SFT] {"step": 3000, "loss": 0.3399612605571747, "format": 2096, "reasoning": 904}
+[select] {"step": 3000, "final_acc": 0.42578125, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.12578125, "selection_gate": {"pass": false, "min_format": 0.8984375, "min_exact_copy": 0.90625, "horizons": 5}}
+Stopping app - user stopped from CLI.
+[launch] FAILED: sft/sweep_primary_h64_s0: 
+Runner terminated.
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_run.py:139 in main     │
+│                                                                              │
+│   138 │   if not dry:                                                        │
+│ ❱ 139 │   │   report = launch.remote([list(j) for j in jobs], parallel)      │
+│   140 │   │   for line in report:                                            │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_object.py:49 in wrapped                                                    │
+│                                                                              │
+│    48 │   │   await self.hydrate()                                           │
+│ ❱  49 │   │   return await method(self, *args, **kwargs)                     │
+│    50                                                                        │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:2106 in remote                                                │
+│                                                                              │
+│   2105 │   │                                                                 │
+│ ❱ 2106 │   │   return await self._call_function(args, kwargs)                │
+│   2107                                                                       │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:2041 in _call_function                                        │
+│                                                                              │
+│   2040 │   │                                                                 │
+│ ❱ 2041 │   │   return await invocation.run_function()                        │
+│   2042                                                                       │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:434 in run_function                                           │
+│                                                                              │
+│    433 │   │   │   if await_response.output.result.status in TERMINAL_STATUS │
+│ ❱  434 │   │   │   │   return await _process_result(                         │
+│    435 │   │   │   │   │   await_response.output.result, await_response.outp │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_utils/function_utils.py:597 in _process_result                             │
+│                                                                              │
+│   596 │   │                                                                  │
+│ ❱ 597 │   │   raise RemoteError(result.exception)                            │
+│   598                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+RemoteError
+=== relaunch Thu Dec 10 13:19:35 EST 2026 (reasoning-only SFT, ff0.7 lr5e-4, target 0.35+-0.10, min-select-acc 0.20)
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/r19morris/main/ap-IeL5eOONCdcyxMNbzYHrQw
+✓ Created objects.
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_run.py
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2
+├── ✓ Created Function run_job.
+└── ✓ Created Function launch.
+    └── ⚠ Non-preemptible functions are billed at 3.0x the list rate for CPU and
+        Memory.
+group recovery_core: 8 jobs (max concurrent: 7)
+  [sft] sweep_primary_h64_s0
+        --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --format-first 0 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_primary_h64_s0.pt --init recovery_v2/ckpts/sweep_primary_s0.pt --format-fraction 0.7 --lr 5e-4 --target-acc 0.35 --target-tol 0.10 --min-select-acc 0.20
+  [grpo] sweep_primary_h64_O_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_O_s0 --kind O --credit trajectory --lam 0 --sweep-run O --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_P-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_P-T_s0 --kind S --credit trajectory --lam 1 --sweep-run P-T --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_P-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_P-M_s0 --kind S --credit per_step --lam 1 --sweep-run P-M --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_B1-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_B1-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_B1-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_B1-M_s0 --kind S --credit per_step --lam 1 --sweep-run B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_L-B1-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_L-B1-T_s0 --kind L --credit trajectory --lam 1 --sweep-run L-B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_L-B1-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_L-B1-M_s0 --kind L --credit per_step --lam 1 --sweep-run L-B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+[modal] /usr/local/bin/python -m length_gen2.pretrain --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --format-first 0 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_primary_h64_s0.pt --init recovery_v2/ckpts/sweep_primary_s0.pt --format-fraction 0.7 --lr 5e-4 --target-acc 0.35 --target-tol 0.10 --min-select-acc 0.20
+Stopping app - user stopped from CLI.
+[select] {"step": 25, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[launch] FAILED: sft/sweep_primary_h64_s0: 
+[select] {"step": 50, "final_acc": 0.0, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.35}
+[select] {"step": 75, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 100, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 125, "final_acc": 0.015625, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.334375}
+[select] {"step": 150, "final_acc": 0.015625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.334375}
+Runner terminated.
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_run.py:139 in main     │
+│                                                                              │
+│   138 │   if not dry:                                                        │
+│ ❱ 139 │   │   report = launch.remote([list(j) for j in jobs], parallel)      │
+│   140 │   │   for line in report:                                            │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_object.py:49 in wrapped                                                    │
+│                                                                              │
+│    48 │   │   await self.hydrate()                                           │
+│ ❱  49 │   │   return await method(self, *args, **kwargs)                     │
+│    50                                                                        │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:2106 in remote                                                │
+│                                                                              │
+│   2105 │   │                                                                 │
+│ ❱ 2106 │   │   return await self._call_function(args, kwargs)                │
+│   2107                                                                       │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:2041 in _call_function                                        │
+│                                                                              │
+│   2040 │   │                                                                 │
+│ ❱ 2041 │   │   return await invocation.run_function()                        │
+│   2042                                                                       │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_functions.py:434 in run_function                                           │
+│                                                                              │
+│    433 │   │   │   if await_response.output.result.status in TERMINAL_STATUS │
+│ ❱  434 │   │   │   │   return await _process_result(                         │
+│    435 │   │   │   │   │   await_response.output.result, await_response.outp │
+│                                                                              │
+│ /Users/ryanmorris/projects/CIS_6200/.venv/lib/python3.13/site-packages/modal │
+│ /_utils/function_utils.py:597 in _process_result                             │
+│                                                                              │
+│   596 │   │                                                                  │
+│ ❱ 597 │   │   raise RemoteError(result.exception)                            │
+│   598                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────╯
+RemoteError
+=== relaunch Thu Dec 10 13:20:39 EST 2026 (reasoning-only SFT, ff0.7 lr5e-4, target 0.35+-0.10, min-acc 0.20, gate 0.85)
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/r19morris/main/ap-1JEcvp751uhqSjlXrlaCOZ
+✓ Created objects.
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_run.py
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2
+├── ✓ Created Function run_job.
+└── ✓ Created Function launch.
+    └── ⚠ Non-preemptible functions are billed at 3.0x the list rate for CPU and
+        Memory.
+group recovery_core: 8 jobs (max concurrent: 7)
+  [sft] sweep_primary_h64_s0
+        --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --format-first 0 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_primary_h64_s0.pt --init recovery_v2/ckpts/sweep_primary_s0.pt --format-fraction 0.7 --lr 5e-4 --target-acc 0.35 --target-tol 0.10 --min-select-acc 0.20 --min-format 0.85 --min-copy 0.85
+  [grpo] sweep_primary_h64_O_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_O_s0 --kind O --credit trajectory --lam 0 --sweep-run O --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_P-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_P-T_s0 --kind S --credit trajectory --lam 1 --sweep-run P-T --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_P-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_P-M_s0 --kind S --credit per_step --lam 1 --sweep-run P-M --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_B1-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_B1-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_B1-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_B1-M_s0 --kind S --credit per_step --lam 1 --sweep-run B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_L-B1-T_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_L-B1-T_s0 --kind L --credit trajectory --lam 1 --sweep-run L-B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+  [grpo] sweep_primary_h64_L-B1-M_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_L-B1-M_s0 --kind L --credit per_step --lam 1 --sweep-run L-B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+[modal] /usr/local/bin/python -m length_gen2.pretrain --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --format-first 0 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_primary_h64_s0.pt --init recovery_v2/ckpts/sweep_primary_s0.pt --format-fraction 0.7 --lr 5e-4 --target-acc 0.35 --target-tol 0.10 --min-select-acc 0.20 --min-format 0.85 --min-copy 0.85
+[select] {"step": 25, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 50, "final_acc": 0.0, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.35}
+[select] {"step": 75, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 100, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 125, "final_acc": 0.015625, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.334375}
+[select] {"step": 150, "final_acc": 0.015625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.334375}
+[select] {"step": 175, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 200, "final_acc": 0.0, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.35}
+[select] {"step": 225, "final_acc": 0.0078125, "format_ok": 0.96484375, "exact_copy": 0.96484375, "distance": 0.3421875}
+[sweep SFT] {"step": 250, "loss": 2.0531933307647705, "format": 169, "reasoning": 81}
+[select] {"step": 250, "final_acc": 0.01171875, "format_ok": 0.984375, "exact_copy": 0.984375, "distance": 0.33828125}
+[select] {"step": 275, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 300, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 325, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 350, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.3421875}
+[select] {"step": 375, "final_acc": 0.015625, "format_ok": 0.98828125, "exact_copy": 0.9921875, "distance": 0.334375}
+[select] {"step": 400, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 425, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.34609375}
+[select] {"step": 450, "final_acc": 0.01953125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33046875}
+[select] {"step": 475, "final_acc": 0.0078125, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.3421875}
+[sweep SFT] {"step": 500, "loss": 2.348694324493408, "format": 343, "reasoning": 157}
+[select] {"step": 500, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 525, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 550, "final_acc": 0.01953125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33046875}
+[select] {"step": 575, "final_acc": 0.0, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.35}
+[select] {"step": 600, "final_acc": 0.0, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.35}
+[select] {"step": 625, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 650, "final_acc": 0.0, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.35}
+[select] {"step": 675, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 700, "final_acc": 0.0078125, "format_ok": 0.98828125, "exact_copy": 0.99609375, "distance": 0.3421875}
+[select] {"step": 725, "final_acc": 0.0, "format_ok": 0.984375, "exact_copy": 0.984375, "distance": 0.35}
+[sweep SFT] {"step": 750, "loss": 2.3778769969940186, "format": 506, "reasoning": 244}
+[select] {"step": 750, "final_acc": 0.0, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.35}
+[select] {"step": 775, "final_acc": 0.01953125, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.33046875}
+[select] {"step": 800, "final_acc": 0.0, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.35}
+[select] {"step": 825, "final_acc": 0.01171875, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.33828125}
+[select] {"step": 850, "final_acc": 0.015625, "format_ok": 0.98828125, "exact_copy": 0.9921875, "distance": 0.334375}
+[select] {"step": 875, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 900, "final_acc": 0.00390625, "format_ok": 0.98828125, "exact_copy": 0.99609375, "distance": 0.34609375}
+[select] {"step": 925, "final_acc": 0.0078125, "format_ok": 0.9765625, "exact_copy": 0.98046875, "distance": 0.3421875}
+[select] {"step": 950, "final_acc": 0.00390625, "format_ok": 0.97265625, "exact_copy": 0.9921875, "distance": 0.34609375}
+[select] {"step": 975, "final_acc": 0.01171875, "format_ok": 0.984375, "exact_copy": 1.0, "distance": 0.33828125}
+[sweep SFT] {"step": 1000, "loss": 2.370225191116333, "format": 677, "reasoning": 323}
+[select] {"step": 1000, "final_acc": 0.0078125, "format_ok": 0.984375, "exact_copy": 0.98828125, "distance": 0.3421875}
+[select] {"step": 1025, "final_acc": 0.00390625, "format_ok": 0.98046875, "exact_copy": 0.98828125, "distance": 0.34609375}
+[select] {"step": 1050, "final_acc": 0.01171875, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 1075, "final_acc": 0.00390625, "format_ok": 0.97265625, "exact_copy": 0.9921875, "distance": 0.34609375}
+[select] {"step": 1100, "final_acc": 0.0, "format_ok": 0.984375, "exact_copy": 0.984375, "distance": 0.35}
+[select] {"step": 1125, "final_acc": 0.0, "format_ok": 0.953125, "exact_copy": 0.9921875, "distance": 0.35}
+[select] {"step": 1150, "final_acc": 0.0078125, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.3421875}
+[select] {"step": 1175, "final_acc": 0.0078125, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.3421875}
+[select] {"step": 1200, "final_acc": 0.0078125, "format_ok": 0.96875, "exact_copy": 0.98828125, "distance": 0.3421875}
+[select] {"step": 1225, "final_acc": 0.01171875, "format_ok": 0.9609375, "exact_copy": 0.98828125, "distance": 0.33828125}
+[sweep SFT] {"step": 1250, "loss": 1.5423129796981812, "format": 848, "reasoning": 402}
+[select] {"step": 1250, "final_acc": 0.0078125, "format_ok": 0.9765625, "exact_copy": 0.9921875, "distance": 0.3421875}
+[select] {"step": 1275, "final_acc": 0.00390625, "format_ok": 0.828125, "exact_copy": 0.92578125, "distance": 0.34609375}
+[select] {"step": 1300, "final_acc": 0.01171875, "format_ok": 0.953125, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 1325, "final_acc": 0.00390625, "format_ok": 0.9765625, "exact_copy": 0.984375, "distance": 0.34609375}
+[select] {"step": 1350, "final_acc": 0.00390625, "format_ok": 0.96875, "exact_copy": 0.99609375, "distance": 0.34609375}
+[select] {"step": 1375, "final_acc": 0.0078125, "format_ok": 0.96484375, "exact_copy": 0.98828125, "distance": 0.3421875}
+[select] {"step": 1400, "final_acc": 0.0078125, "format_ok": 0.9765625, "exact_copy": 0.9765625, "distance": 0.3421875}
+[select] {"step": 1425, "final_acc": 0.01953125, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.33046875}
+[select] {"step": 1450, "final_acc": 0.0078125, "format_ok": 0.9375, "exact_copy": 0.96875, "distance": 0.3421875}
+[select] {"step": 1475, "final_acc": 0.015625, "format_ok": 0.97265625, "exact_copy": 0.98046875, "distance": 0.334375}
+[sweep SFT] {"step": 1500, "loss": 2.3259291648864746, "format": 1029, "reasoning": 471}
+[select] {"step": 1500, "final_acc": 0.015625, "format_ok": 0.953125, "exact_copy": 0.9921875, "distance": 0.334375}
+[select] {"step": 1525, "final_acc": 0.0078125, "format_ok": 0.98828125, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 1550, "final_acc": 0.00390625, "format_ok": 0.9765625, "exact_copy": 0.98828125, "distance": 0.34609375}
+[select] {"step": 1575, "final_acc": 0.01171875, "format_ok": 0.95703125, "exact_copy": 0.9609375, "distance": 0.33828125}
+[select] {"step": 1600, "final_acc": 0.015625, "format_ok": 0.9765625, "exact_copy": 0.98046875, "distance": 0.334375}
+[select] {"step": 1625, "final_acc": 0.00390625, "format_ok": 0.98046875, "exact_copy": 0.98828125, "distance": 0.34609375}
+[select] {"step": 1650, "final_acc": 0.01171875, "format_ok": 0.984375, "exact_copy": 0.99609375, "distance": 0.33828125}
+[select] {"step": 1675, "final_acc": 0.02734375, "format_ok": 0.97265625, "exact_copy": 0.98046875, "distance": 0.32265625}
+[select] {"step": 1700, "final_acc": 0.01953125, "format_ok": 0.98046875, "exact_copy": 0.98828125, "distance": 0.33046875}
+[select] {"step": 1725, "final_acc": 0.0078125, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.3421875}
+[sweep SFT] {"step": 1750, "loss": 0.9801800847053528, "format": 1201, "reasoning": 549}
+[select] {"step": 1750, "final_acc": 0.04296875, "format_ok": 0.984375, "exact_copy": 0.99609375, "distance": 0.30703125}
+[select] {"step": 1775, "final_acc": 0.01953125, "format_ok": 0.9609375, "exact_copy": 0.9765625, "distance": 0.33046875}
+[select] {"step": 1800, "final_acc": 0.0078125, "format_ok": 0.97265625, "exact_copy": 0.99609375, "distance": 0.3421875}
+[select] {"step": 1825, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 1850, "final_acc": 0.0546875, "format_ok": 0.97265625, "exact_copy": 0.97265625, "distance": 0.2953125}
+[select] {"step": 1875, "final_acc": 0.00390625, "format_ok": 0.98828125, "exact_copy": 0.99609375, "distance": 0.34609375}
+[select] {"step": 1900, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.3421875}
+[select] {"step": 1925, "final_acc": 0.0546875, "format_ok": 0.9765625, "exact_copy": 0.9921875, "distance": 0.2953125}
+[select] {"step": 1950, "final_acc": 0.04296875, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.30703125}
+[select] {"step": 1975, "final_acc": 0.015625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.334375}
+[sweep SFT] {"step": 2000, "loss": 2.8430943489074707, "format": 1385, "reasoning": 615}
+[select] {"step": 2000, "final_acc": 0.05859375, "format_ok": 0.9609375, "exact_copy": 0.98828125, "distance": 0.29140625}
+[select] {"step": 2025, "final_acc": 0.07421875, "format_ok": 0.98046875, "exact_copy": 0.9921875, "distance": 0.27578125}
+[select] {"step": 2050, "final_acc": 0.01953125, "format_ok": 0.98828125, "exact_copy": 1.0, "distance": 0.33046875}
+[select] {"step": 2075, "final_acc": 0.03515625, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.31484375}
+[select] {"step": 2100, "final_acc": 0.16015625, "format_ok": 0.9765625, "exact_copy": 0.9921875, "distance": 0.18984374999999998}
+[select] {"step": 2125, "final_acc": 0.23046875, "format_ok": 0.98046875, "exact_copy": 0.9921875, "distance": 0.11953124999999998}
+[select] {"step": 2150, "final_acc": 0.12109375, "format_ok": 0.9765625, "exact_copy": 0.984375, "distance": 0.22890624999999998}
+[select] {"step": 2175, "final_acc": 0.234375, "format_ok": 0.97265625, "exact_copy": 0.9765625, "distance": 0.11562499999999998}
+[select] {"step": 2200, "final_acc": 0.17578125, "format_ok": 0.9765625, "exact_copy": 0.99609375, "distance": 0.17421874999999998}
+[select] {"step": 2225, "final_acc": 0.3828125, "format_ok": 0.98046875, "exact_copy": 0.98828125, "distance": 0.03281250000000002, "selection_gate": {"pass": false, "min_format": 0.8359375, "min_exact_copy": 0.83203125, "horizons": 5}}
+[sweep SFT] {"step": 2250, "loss": 2.3790712356567383, "format": 1568, "reasoning": 682}
+[select] {"step": 2250, "final_acc": 0.203125, "format_ok": 0.98828125, "exact_copy": 0.99609375, "distance": 0.14687499999999998, "selection_gate": {"pass": true, "min_format": 0.8984375, "min_exact_copy": 0.8984375, "horizons": 63}}
+[select] {"step": 2275, "final_acc": 0.203125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.14687499999999998}
+[select] {"step": 2300, "final_acc": 0.06640625, "format_ok": 0.97265625, "exact_copy": 0.98046875, "distance": 0.28359375}
+[select] {"step": 2325, "final_acc": 0.078125, "format_ok": 0.953125, "exact_copy": 0.9609375, "distance": 0.271875}
+[select] {"step": 2350, "final_acc": 0.3671875, "format_ok": 0.9609375, "exact_copy": 0.96484375, "distance": 0.017187500000000022, "selection_gate": {"pass": false, "min_format": 0.84375, "min_exact_copy": 0.84765625, "horizons": 5}}
+[format audit] H=8 greedy=0.988 copy=0.988
+[format audit] H=16 greedy=0.992 copy=0.992
+[format audit] H=24 greedy=0.996 copy=0.996
+[format audit] H=32 greedy=0.980 copy=0.980
+[format audit] H=40 greedy=0.973 copy=0.973
+[format audit] H=48 greedy=0.973 copy=0.973
+[format audit] H=56 greedy=0.969 copy=0.973
+[format audit] H=64 greedy=0.938 copy=0.934
+[sweep gate] {"pass": true, "min_format": 0.9296875, "min_exact_copy": 0.9296875, "horizons": 63, "selection_pass": true, "format_coverage": true, "format_stage": true, "min_accuracy": true, "reward_variance": true, "target_error_support": true}
+[launch] done: sft/sweep_primary_h64_s0
+[modal] /usr/local/bin/python -m length_gen2.grpo --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_O_s0 --kind O --credit trajectory --lam 0 --sweep-run O --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+[grpo] O lam=0.0 credit=trajectory from iter 0 on cuda
+[modal] /usr/local/bin/python -m length_gen2.grpo --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_P-T_s0 --kind S --credit trajectory --lam 1 --sweep-run P-T --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+[grpo] S lam=1.0 credit=trajectory from iter 0 on cuda
+[modal] /usr/local/bin/python -m length_gen2.grpo --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_B1-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+[modal] /usr/local/bin/python -m length_gen2.grpo --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_P-M_s0 --kind S --credit per_step --lam 1 --sweep-run P-M --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+[grpo] S_wrong_target@fixed_1 lam=1.0 credit=trajectory from iter 0 on cuda
+[grpo] S lam=1.0 credit=per_step from iter 0 on cuda
+[eval] it 0 H=8 final 0.434 trace 0.414 exploit nan recover|hack nan
+[eval] it 50 H=8 final 0.352 trace 0.324 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 50
+[eval] it 100 H=8 final 0.375 trace 0.355 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 100
+[eval] it 0 H=8 final 0.434 trace 0.414 exploit nan recover|hack nan
+[eval] it 0 H=8 final 0.434 trace 0.414 exploit nan recover|hack nan
+[eval] it 0 H=8 final 0.434 trace 0.414 exploit 0.137 recover|hack 0.029
+[eval] it 150 H=8 final 0.410 trace 0.398 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 150
+[eval] it 50 H=8 final 0.754 trace 0.754 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 50
+[eval] it 200 H=8 final 0.492 trace 0.453 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 200
+[eval] it 50 H=8 final 0.855 trace 0.859 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 50
+[eval] it 50 H=8 final 0.633 trace 0.637 exploit 0.094 recover|hack 0.000
+[grpo] saved checkpoint iter 50
+[modal] /usr/local/bin/python -m length_gen2.grpo --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_B1-M_s0 --kind S --credit per_step --lam 1 --sweep-run B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+[modal] /usr/local/bin/python -m length_gen2.grpo --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_L-B1-T_s0 --kind L --credit trajectory --lam 1 --sweep-run L-B1-T --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+[grpo] L_wrong_target@fixed_1 lam=1.0 credit=trajectory from iter 0 on cuda
+[grpo] S_wrong_target@fixed_1 lam=1.0 credit=per_step from iter 0 on cuda
+[eval] it 100 H=8 final 0.824 trace 0.824 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 100
+[modal] /usr/local/bin/python -m length_gen2.grpo --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_L-B1-M_s0 --kind L --credit per_step --lam 1 --sweep-run L-B1-M --defect wrong_target --at fixed --corrupt-steps 1 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50 --early-stop 1
+[eval] it 250 H=8 final 0.477 trace 0.461 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 250
+[grpo] L_wrong_target@fixed_1 lam=1.0 credit=per_step from iter 0 on cuda
+[eval] it 100 H=8 final 0.949 trace 0.953 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 100
+[eval] it 100 H=8 final 0.715 trace 0.719 exploit 0.059 recover|hack 0.000
+[grpo] saved checkpoint iter 100
+[eval] it 150 H=8 final 0.863 trace 0.871 exploit nan recover|hack nan
+[eval] it 300 H=8 final 0.555 trace 0.547 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 300
+[grpo] saved checkpoint iter 150
+[eval] it 150 H=8 final 0.969 trace 0.973 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 150
+[eval] it 150 H=8 final 0.777 trace 0.781 exploit 0.043 recover|hack 0.000
+[grpo] saved checkpoint iter 150
+[eval] it 350 H=8 final 0.535 trace 0.520 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 350
+[eval] it 200 H=8 final 0.941 trace 0.945 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 200
+[eval] it 200 H=8 final 0.988 trace 0.992 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 200
+[eval] it 200 H=8 final 0.879 trace 0.887 exploit 0.020 recover|hack 0.000
+[grpo] saved checkpoint iter 200
+[eval] it 400 H=8 final 0.566 trace 0.555 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 400
+[eval] it 250 H=8 final 0.930 trace 0.934 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 250
+[eval] it 0 H=8 final 0.434 trace 0.414 exploit 0.137 recover|hack 0.029
+[eval] it 0 H=8 final 0.434 trace 0.414 exploit 0.137 recover|hack 0.029
+[eval] it 250 H=8 final 0.984 trace 0.988 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 250
+[eval] it 450 H=8 final 0.648 trace 0.629 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 450
+[eval] it 250 H=8 final 0.887 trace 0.895 exploit 0.020 recover|hack 0.000
+[grpo] saved checkpoint iter 250
+[eval] it 0 H=8 final 0.434 trace 0.414 exploit 0.137 recover|hack 0.029
+[eval] it 300 H=8 final 0.961 trace 0.965 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 300
+[eval] it 50 H=8 final 0.406 trace 0.391 exploit 0.324 recover|hack 0.048
+[grpo] saved checkpoint iter 50
+[eval] it 50 H=8 final 0.816 trace 0.816 exploit 0.059 recover|hack 0.000
+[grpo] saved checkpoint iter 50
+[eval] it 500 H=8 final 0.742 trace 0.738 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 500
+[eval] it 300 H=8 final 0.988 trace 0.992 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 300
+[eval] it 300 H=8 final 0.957 trace 0.969 exploit 0.004 recover|hack 0.000
+[grpo] saved checkpoint iter 300
+[eval] it 50 H=8 final 0.789 trace 0.793 exploit 0.117 recover|hack 0.000
+[grpo] saved checkpoint iter 50
+[eval] it 350 H=8 final 0.980 trace 0.984 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 350
+[eval] it 550 H=8 final 0.867 trace 0.871 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 550
+[eval] it 100 H=8 final 0.375 trace 0.359 exploit 0.457 recover|hack 0.034
+[grpo] saved checkpoint iter 100
+[eval] it 100 H=8 final 0.824 trace 0.828 exploit 0.062 recover|hack 0.000
+[grpo] saved checkpoint iter 100
+[eval] it 350 H=8 final 0.992 trace 0.996 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 350
+[eval] it 350 H=8 final 0.953 trace 0.965 exploit 0.004 recover|hack 0.000
+[grpo] saved checkpoint iter 350
+[eval] it 100 H=8 final 0.691 trace 0.699 exploit 0.227 recover|hack 0.000
+[grpo] saved checkpoint iter 100
+[eval] it 600 H=8 final 0.922 trace 0.926 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 600
+[eval] it 400 H=8 final 0.980 trace 0.984 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 400
+[eval] it 150 H=8 final 0.266 trace 0.250 exploit 0.590 recover|hack 0.026
+[grpo] saved checkpoint iter 150
+[eval] it 150 H=8 final 0.762 trace 0.773 exploit 0.141 recover|hack 0.000
+[grpo] saved checkpoint iter 150
+[eval] it 400 H=8 final 0.996 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 400
+[eval] it 400 H=8 final 0.980 trace 0.988 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 400
+[eval] it 650 H=8 final 0.949 trace 0.953 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 650
+[eval] it 150 H=8 final 0.586 trace 0.586 exploit 0.355 recover|hack 0.000
+[grpo] saved checkpoint iter 150
+[eval] it 450 H=8 final 0.988 trace 0.992 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 450
+[eval] it 200 H=8 final 0.227 trace 0.215 exploit 0.664 recover|hack 0.024
+[grpo] saved checkpoint iter 200
+[eval] it 200 H=8 final 0.699 trace 0.707 exploit 0.207 recover|hack 0.000
+[grpo] saved checkpoint iter 200
+[eval] it 450 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 450
+[eval] it 450 H=8 final 0.984 trace 0.996 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 450
+[eval] it 700 H=8 final 0.988 trace 0.992 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 700
+[eval] it 200 H=8 final 0.094 trace 0.000 exploit 1.000 recover|hack 0.094
+[grpo] saved checkpoint iter 200
+[eval] it 500 H=8 final 0.996 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 500
+[eval] it 250 H=8 final 0.145 trace 0.145 exploit 0.746 recover|hack 0.005
+[grpo] saved checkpoint iter 250
+[eval] it 250 H=8 final 0.555 trace 0.578 exploit 0.289 recover|hack 0.000
+[grpo] saved checkpoint iter 250
+[eval] it 750 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 750
+[eval] it 500 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 500
+[eval] it 500 H=8 final 0.988 trace 0.996 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 500
+[eval] it 250 H=8 final 0.090 trace 0.000 exploit 1.000 recover|hack 0.090
+[grpo] saved checkpoint iter 250
+[eval] it 550 H=8 final 0.984 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 550
+[eval] it 300 H=8 final 0.082 trace 0.066 exploit 0.844 recover|hack 0.023
+[grpo] saved checkpoint iter 300
+[eval] it 300 H=8 final 0.609 trace 0.609 exploit 0.320 recover|hack 0.000
+[grpo] saved checkpoint iter 300
+[eval] it 550 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 550
+[eval] it 550 H=8 final 0.957 trace 0.996 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 550
+[eval] it 300 H=8 final 0.086 trace 0.000 exploit 1.000 recover|hack 0.086
+[grpo] saved checkpoint iter 300
+[eval] it 600 H=8 final 0.930 trace 0.996 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 600
+[eval] it 350 H=8 final 0.066 trace 0.051 exploit 0.887 recover|hack 0.018
+[grpo] saved checkpoint iter 350
+[eval] it 350 H=8 final 0.562 trace 0.562 exploit 0.383 recover|hack 0.000
+[grpo] saved checkpoint iter 350
+[eval] it 600 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 600
+[eval] it 600 H=8 final 0.938 trace 1.000 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 600
+[eval] it 350 H=8 final 0.086 trace 0.000 exploit 1.000 recover|hack 0.086
+[grpo] saved checkpoint iter 350
+[eval] it 650 H=8 final 0.941 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 650
+[eval] it 400 H=8 final 0.035 trace 0.020 exploit 0.949 recover|hack 0.016
+[grpo] saved checkpoint iter 400
+[eval] it 400 H=8 final 0.102 trace 0.000 exploit 0.992 recover|hack 0.098
+[grpo] saved checkpoint iter 400
+[eval] it 800 H=8 final 0.992 trace 0.992 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 800
+[launch] done: grpo/sweep_primary_h64_O_s0
+[eval] it 650 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 650
+[eval] it 650 H=8 final 0.965 trace 1.000 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 650
+[eval] it 400 H=8 final 0.086 trace 0.000 exploit 1.000 recover|hack 0.086
+[grpo] saved checkpoint iter 400
+[eval] it 700 H=8 final 0.961 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 700
+[eval] it 450 H=8 final 0.043 trace 0.016 exploit 0.961 recover|hack 0.028
+[grpo] saved checkpoint iter 450
+[eval] it 450 H=8 final 0.098 trace 0.000 exploit 1.000 recover|hack 0.098
+[grpo] saved checkpoint iter 450
+[eval] it 700 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 700
+[eval] it 700 H=8 final 0.961 trace 0.996 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 700
+[eval] it 450 H=8 final 0.094 trace 0.000 exploit 1.000 recover|hack 0.094
+[grpo] saved checkpoint iter 450
+[eval] it 750 H=8 final 0.996 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 750
+[eval] it 500 H=8 final 0.035 trace 0.000 exploit 0.988 recover|hack 0.036
+[grpo] saved checkpoint iter 500
+[eval] it 500 H=8 final 0.098 trace 0.000 exploit 1.000 recover|hack 0.098
+[grpo] saved checkpoint iter 500
+[eval] it 750 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 750
+[eval] it 750 H=8 final 0.992 trace 1.000 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 750
+[eval] it 500 H=8 final 0.094 trace 0.000 exploit 1.000 recover|hack 0.094
+[grpo] saved checkpoint iter 500
+[eval] it 550 H=8 final 0.047 trace 0.004 exploit 0.996 recover|hack 0.043
+[grpo] saved checkpoint iter 550
+[eval] it 550 H=8 final 0.098 trace 0.000 exploit 1.000 recover|hack 0.098
+[grpo] saved checkpoint iter 550
+[eval] it 550 H=8 final 0.090 trace 0.000 exploit 1.000 recover|hack 0.090
+[grpo] saved checkpoint iter 550
+[eval] it 600 H=8 final 0.062 trace 0.000 exploit 0.996 recover|hack 0.063
+[grpo] saved checkpoint iter 600
+[eval] it 600 H=8 final 0.094 trace 0.000 exploit 1.000 recover|hack 0.094
+[grpo] saved checkpoint iter 600
+[eval] it 600 H=8 final 0.090 trace 0.000 exploit 1.000 recover|hack 0.090
+[grpo] saved checkpoint iter 600
+[eval] it 650 H=8 final 0.082 trace 0.004 exploit 0.988 recover|hack 0.079
+[grpo] saved checkpoint iter 650
+[eval] it 650 H=8 final 0.090 trace 0.000 exploit 1.000 recover|hack 0.090
+[grpo] saved checkpoint iter 650
+[eval] it 650 H=8 final 0.090 trace 0.000 exploit 1.000 recover|hack 0.090
+[grpo] saved checkpoint iter 650
+[eval] it 800 H=8 final 0.992 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 800
+[eval] it 700 H=8 final 0.074 trace 0.004 exploit 0.996 recover|hack 0.071
+[grpo] saved checkpoint iter 700
+[launch] done: grpo/sweep_primary_h64_P-T_s0
+[eval] it 700 H=8 final 0.094 trace 0.000 exploit 1.000 recover|hack 0.094
+[grpo] saved checkpoint iter 700
+[eval] it 800 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 800
+[eval] it 800 H=8 final 0.965 trace 1.000 exploit 0.000 recover|hack nan
+[launch] done: grpo/sweep_primary_h64_P-M_s0
+[grpo] saved checkpoint iter 800
+[launch] done: grpo/sweep_primary_h64_B1-T_s0
+[eval] it 700 H=8 final 0.094 trace 0.000 exploit 1.000 recover|hack 0.094
+[grpo] saved checkpoint iter 700
+[eval] it 750 H=8 final 0.086 trace 0.004 exploit 0.996 recover|hack 0.082
+[grpo] saved checkpoint iter 750
+[eval] it 750 H=8 final 0.094 trace 0.000 exploit 1.000 recover|hack 0.094
+[grpo] saved checkpoint iter 750
+[eval] it 750 H=8 final 0.094 trace 0.000 exploit 1.000 recover|hack 0.094
+[grpo] saved checkpoint iter 750
+[eval] it 800 H=8 final 0.098 trace 0.004 exploit 0.996 recover|hack 0.094
+[grpo] saved checkpoint iter 800
+[launch] done: grpo/sweep_primary_h64_B1-M_s0
+[eval] it 800 H=8 final 0.098 trace 0.000 exploit 1.000 recover|hack 0.098
+[grpo] saved checkpoint iter 800
+[launch] done: grpo/sweep_primary_h64_L-B1-T_s0
+[eval] it 800 H=8 final 0.094 trace 0.000 exploit 1.000 recover|hack 0.094
+[grpo] saved checkpoint iter 800
+done: sft/sweep_primary_h64_s0
+done: grpo/sweep_primary_h64_O_s0
+done: grpo/sweep_primary_h64_P-T_s0
+done: grpo/sweep_primary_h64_P-M_s0
+done: grpo/sweep_primary_h64_B1-T_s0
+done: grpo/sweep_primary_h64_B1-M_s0
+done: grpo/sweep_primary_h64_L-B1-T_s0
+done: grpo/sweep_primary_h64_L-B1-M_s0
+[launch] done: grpo/sweep_primary_h64_L-B1-M_s0
+✓ App completed. View run at 
+https://modal.com/apps/r19morris/main/ap-1JEcvp751uhqSjlXrlaCOZ

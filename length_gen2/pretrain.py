@@ -110,6 +110,12 @@ class PretrainConfig:
     format_token_budget: int = 8192
     full_gate_every: int = 250
     sweep_min_variance: float = 0.10
+    format_first: int = 0           # 1 = format/copy-only stage until the all-length gate passes
+    format_first_max: int = 6000    # stage-1 step budget; past it the SFT stops and the gate fails
+    format_short_boost: int = 1     # each format cycle visits H = 2..format_short_max this many times
+    format_short_max: int = 16
+    min_select_acc: float = 0.0     # checkpoints below this greedy target-H accuracy are never selected
+    init: str = ""                  # optional checkpoint to start from (same vocab and model shape)
 
 
 @torch.no_grad()

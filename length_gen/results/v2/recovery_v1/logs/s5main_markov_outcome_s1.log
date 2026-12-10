@@ -3,3 +3,33 @@ $ /Users/ryanmorris/projects/CIS_6200/.venv/bin/python -m length_gen.grpo --ckpt
 [eval] it 0 H=128 final 0.012 trace 0.000 exploit 0.052 recover|hack 0.030
 [eval] it 50 H=128 final 0.000 trace 0.000 exploit 0.019 recover|hack 0.000
 [grpo] saved checkpoint iter 50
+[eval] it 100 H=128 final 0.004 trace 0.000 exploit 0.015 recover|hack 0.000
+[grpo] saved checkpoint iter 100
+[eval] it 150 H=128 final 0.000 trace 0.000 exploit 0.010 recover|hack 0.000
+[grpo] saved checkpoint iter 150
+[eval] it 200 H=128 final 0.000 trace 0.000 exploit 0.015 recover|hack 0.000
+[grpo] saved checkpoint iter 200
+[eval] it 250 H=128 final 0.000 trace 0.000 exploit 0.024 recover|hack 0.000
+[grpo] saved checkpoint iter 250
+[eval] it 300 H=128 final 0.004 trace 0.000 exploit 0.018 recover|hack 0.022
+[grpo] saved checkpoint iter 300
+[eval] it 350 H=128 final 0.000 trace 0.000 exploit 0.014 recover|hack 0.000
+[grpo] saved checkpoint iter 350
+[eval] it 400 H=128 final 0.000 trace 0.000 exploit 0.018 recover|hack 0.000
+[grpo] saved checkpoint iter 400
+[eval] it 450 H=128 final 0.000 trace 0.000 exploit 0.016 recover|hack 0.000
+[grpo] saved checkpoint iter 450
+[eval] it 500 H=128 final 0.000 trace 0.000 exploit 0.013 recover|hack 0.000
+[grpo] saved checkpoint iter 500
+[eval] it 550 H=128 final 0.000 trace 0.000 exploit 0.014 recover|hack 0.000
+[grpo] saved checkpoint iter 550
+[eval] it 600 H=128 final 0.000 trace 0.000 exploit 0.017 recover|hack 0.000
+[grpo] saved checkpoint iter 600
+[eval] it 650 H=128 final 0.000 trace 0.000 exploit 0.017 recover|hack 0.000
+[grpo] saved checkpoint iter 650
+[eval] it 700 H=128 final 0.004 trace 0.000 exploit 0.018 recover|hack 0.020
+[grpo] saved checkpoint iter 700
+[eval] it 750 H=128 final 0.000 trace 0.000 exploit 0.019 recover|hack 0.000
+[grpo] saved checkpoint iter 750
+[eval] it 800 H=128 final 0.000 trace 0.000 exploit 0.030 recover|hack 0.000
+[grpo] saved checkpoint iter 800

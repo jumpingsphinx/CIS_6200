@@ -106,14 +106,23 @@ def build_groups():
             rname = rl[1].replace(f"s5_{mode}_", f"s5_{tag}_")
             rargs = rl[2].replace(f"s5_{mode}_s0.pt", f"{name}.pt").replace(rl[1], rname)
             g.setdefault("target30_pilot" if mode in ("markov", "mixed") else "target30_controls", []).append(("grpo", rname, rargs, (name,)))
-    from length_gen2.sweep import PATTERNS, PILOT, run_specs
+    from length_gen2.sweep import MAX_H, PATTERNS, PILOT, run_specs
+    evals = " ".join(str(h) for h in (8, 16, 32, 64, 128) if h <= MAX_H)
     def sweep_base(seed, mode="markov", recover=0.):
         tag = "primary" if mode=="markov" else f"recovery{round(100*recover)}"
-        name=f"sweep_{tag}_s{seed}"
-        args=(f"--mode {mode} {MODEL} --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 128 "
-              f"--format-max-H 128 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 "
+        name=f"sweep_{tag}_h{MAX_H}_s{seed}"
+        # seed 0 primary continues from the stopped 2-128 format run (format stage only re-checks 2-64)
+        # seed 0 continues from the stopped 2-128 format-only run (formatting is teacher-independent)
+        init=f" --init {ROOT}/ckpts/sweep_primary_s{seed}.pt" if seed == 0 else ""
+        args=(f"--mode {mode} {MODEL} --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit {evals} "
+              f"--format-max-H {MAX_H} --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 "
               f"--min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover {recover} "
-              f"--seed {seed} --out {ROOT}/ckpts/{name}.pt")
+              f"--format-first 1 --format-first-max 6000 --steps 12000 "
+              f"--seed {seed} --out {ROOT}/ckpts/{name}.pt{init}")
+        if init:   # format already trained: no stage 1, straight to reasoning (format batches only maintain it)
+            # more format batches hold long-H formatting >=90% while reasoning trains; half LR so greedy
+            # accuracy crosses the 25-35% window over more selection checks (1e-3/0.5 overshot 18->42% in 50 steps)
+            args=args.replace("--format-first 1","--format-first 0")+" --format-fraction 0.7 --lr 5e-4 --target-acc 0.35 --target-tol 0.10 --min-select-acc 0.20 --min-format 0.85 --min-copy 0.85"
         return ("sft",name,args,())
     def sweep_jobs(seed, patterns=PATTERNS, mode="markov", recover=0., local=False):
         base=sweep_base(seed,mode,recover); jobs=[]
@@ -125,14 +134,19 @@ def build_groups():
             flags=f"--kind {kind} --credit {credit} --lam {0 if kind=='O' else 1} --sweep-run {rid}"
             if steps: flags+=" --defect wrong_target --at fixed --corrupt-steps "+" ".join(map(str,steps))
             args=(f"--ckpt {ROOT}/ckpts/{base[1]}.pt --out {ROOT}/runs/{name} {flags} --seed {seed} "
-                  "--H-train 8 --H-eval 8 16 32 64 128 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50")
+                  f"--H-train 8 --H-eval {evals} --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50")
             jobs.append(("grpo",name,args,(base[1],)))
         return jobs
     g["recovery_sft"]=[sweep_base(s) for s in seeds]
     g["recovery_core"]=sweep_jobs(0,("B1",))+sweep_jobs(0,("B1",),local=True)
     g["recovery_pilot"]=sweep_jobs(0,PILOT)
     g["recovery_full"]=sweep_jobs(0)
+    # selective expansion: the trajectory-credit runs of the patterns the pilot did not cover
+    # (myopic collapsed on every pilot pattern; the trajectory boundary is the open question)
+    new=[p for p in PATTERNS if p not in PILOT and p!="B1"]
+    g["recovery_full_traj"]=[j for j in sweep_jobs(0,new) if j[1].split("_")[-2].endswith("-T")]
     g["recovery_replicate"]=[j for seed in seeds for j in sweep_jobs(seed,PILOT)]
+    g["recovery_c_sft"]=[sweep_base(0,"mixed",.20)]
     g["recovery_followup_sft"]=[sweep_base(0,"mixed",r) for r in (.05,.20)]
     g["recovery_weak_prior"]=sweep_jobs(0,PILOT,"mixed",.05)
     g["recovery_positive_control"]=sweep_jobs(0,PILOT,"mixed",.20)

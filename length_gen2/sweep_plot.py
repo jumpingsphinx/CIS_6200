@@ -116,7 +116,7 @@ def main(argv=None):
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--runs-dir",default="length_gen2/results/recovery_v2/runs")
     ap.add_argument("--out-dir",default="length_gen2/results/recovery_v2/figs/sweep")
-    ap.add_argument("--init",default="primary")
+    ap.add_argument("--init",default="primary_h64")
     a=ap.parse_args(argv)
     groups=figure_data(load(a.runs_dir),a.init)
     if not groups: raise SystemExit("No recovery sweep histories found")

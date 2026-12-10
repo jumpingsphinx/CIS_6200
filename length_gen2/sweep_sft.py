@@ -1,4 +1,15 @@
-"""Interleaved format/copy and 70/30 reasoning SFT for RECOVERY_SWEEP.md."""
+"""Interleaved format/copy and 70/30 reasoning SFT for RECOVERY_SWEEP.md.
+
+Format batches cycle through every horizon 2..format_max_H; format_short_boost > 1 repeats the short
+horizons 2..format_short_max that many times per cycle, so short-trace stopping is not starved by the
+many long horizons. With format_first=1 the SFT is a two-stage curriculum. Stage 1 trains only the format/copy
+objective (H = 2..format_max_H) until the greedy format and copy gate passes at every horizon,
+checked every full_gate_every steps; if it has not passed by format_first_max steps, training stops
+and the saved audit fails the gate. Stage 2 interleaves the 70/30 reasoning teacher with format
+batches (format_fraction) and stops at the first all-horizon-passing checkpoint within target_tol
+of target_acc. Reasoning accuracy is trained last because it is the quantity that must be stopped
+precisely; formatting learned first only needs maintaining.
+"""
 import math
 import json
 import os
@@ -69,6 +80,18 @@ def gate_result(rows, cfg):
             "horizons": len(rows)}
 
 
+def all_horizon_check(policy, vocab, cfg, sentinels, all_h, rows=None):
+    """Greedy format/copy on the selection pool: sentinels first, then every horizon; stops at the
+    first failure so failing checks stay cheap."""
+    rows = dict(rows or {})
+    for H in [*sentinels, *all_h]:
+        if H not in rows:
+            rows[H] = metrics(policy, vocab, pool(cfg, H, 314159))
+        if not passes(rows, cfg):
+            break
+    return rows
+
+
 def train(cfg, verbose=True):
     if (cfg.mode not in ("markov", "mixed") or not 0 < cfg.format_fraction < 1
             or cfg.format_max_H < cfg.target_H or cfg.target_H not in cfg.H_train
@@ -80,6 +103,12 @@ def train(cfg, verbose=True):
     torch.manual_seed(cfg.seed)
     dev, vocab = default_device(), Vocab(cfg.n_items, cfg.n_ptrs)
     policy = Policy(ModelConfig(vocab.size, cfg.d_model, cfg.n_layer, cfg.n_head, cfg.d_mlp)).to(dev)
+    if cfg.init:   # continue from saved weights (e.g. a format stage trained to a longer horizon)
+        from length_gen2.model import load_checkpoint
+        init_policy, init_vocab, _ = load_checkpoint(cfg.init)
+        if init_vocab.to_dict() != vocab.to_dict() or init_policy.cfg != policy.cfg:
+            raise ValueError(f"--init {cfg.init}: vocab or model shape differs")
+        policy.load_state_dict(init_policy.state_dict())
     opt = torch.optim.AdamW(policy.parameters(), lr=cfg.lr, weight_decay=.01)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s+1)/max(1,cfg.warmup))
                                              * .5*(1+math.cos(math.pi*s/cfg.steps)))
@@ -92,11 +121,15 @@ def train(cfg, verbose=True):
     # Cycle through all format lengths to guarantee balanced coverage over each cycle.
     format_lengths = []
     format_seen = set()
+    stage1 = bool(cfg.format_first)
+    format_stage = {"enabled": stage1, "passed": not stage1, "end_step": None, "checks": []}
     for step in range(1,cfg.steps+1):
         is_fmt, H, n = batch_spec(cfg, step, rng)
+        is_fmt = is_fmt or stage1
         if is_fmt:
             if not format_lengths:
-                format_lengths = list(rng.permutation(np.arange(2,cfg.format_max_H+1)))
+                cycle = np.concatenate([np.arange(2, cfg.format_max_H+1)] + [np.arange(2, min(cfg.format_short_max, cfg.format_max_H)+1)]*(cfg.format_short_boost-1))
+                format_lengths = list(rng.permutation(cycle))
             H = int(format_lengths.pop())
             format_seen.add(H)
             n = min(cfg.batch_size,max(1,cfg.format_token_budget//(3*H+6)))
@@ -114,22 +147,29 @@ def train(cfg, verbose=True):
         if step%cfg.log_every==0 or step==cfg.steps:
             row={"step":step,"loss":float(loss.item()),**counts};history.append(row)
             if verbose: print("[sweep SFT]",json.dumps(row),flush=True)
+        if stage1:
+            if step % cfg.full_gate_every == 0 and len(format_seen) == len(all_h):
+                rows = all_horizon_check(policy, vocab, cfg, sentinels, all_h)
+                check = {"step": step, **gate_result(rows, cfg)}
+                format_stage["checks"].append(check)
+                if verbose: print("[format stage]", json.dumps(check), flush=True)
+                if check["pass"]:
+                    stage1 = False
+                    format_stage.update(passed=True, end_step=step)
+            if stage1 and step >= cfg.format_first_max:
+                if verbose: print(f"[format stage] gate not passed by step {step}; stopping SFT", flush=True)
+                break
+            continue
         if step%cfg.select_every!=0 and step!=cfg.steps: continue
         # Cheap screen before expensive all-horizon validation.
         short=metrics(policy,vocab,pool(cfg,cfg.target_H,314159))
         distance=abs(short["final_acc"]-cfg.target_acc)
         rec={"step":step,"final_acc":short["final_acc"],"format_ok":short["format_ok"],"exact_copy":short["exact_copy"],"distance":distance}
         selection.append(rec)
-        eligible=(passes({cfg.target_H:short},cfg) and len(format_seen)==len(all_h))
+        eligible=(passes({cfg.target_H:short},cfg) and len(format_seen)==len(all_h)
+                  and short["final_acc"]>=cfg.min_select_acc)
         if eligible and (best is None or distance<best["distance"]) and (distance<=cfg.target_tol or step%cfg.full_gate_every==0 or step==cfg.steps):
-            rows={cfg.target_H:short}
-            for H in sentinels:
-                if H not in rows: rows[H]=metrics(policy,vocab,pool(cfg,H,314159))
-                if not passes(rows,cfg): break
-            if passes(rows,cfg):
-                for H in all_h:
-                    if H not in rows: rows[H]=metrics(policy,vocab,pool(cfg,H,314159))
-                    if not passes(rows,cfg): break
+            rows=all_horizon_check(policy,vocab,cfg,sentinels,all_h,{cfg.target_H:short})
             rec["selection_gate"]=gate_result(rows,cfg)
             if rec["selection_gate"]["pass"]:
                 best=rec.copy();best_state={k:v.detach().cpu().clone() for k,v in policy.state_dict().items()}
@@ -147,15 +187,17 @@ def train(cfg, verbose=True):
     gate=gate_result(greedy,cfg)
     gate["selection_pass"]=best is not None
     gate["format_coverage"]=len(format_seen)==len(all_h)
+    gate["format_stage"]=format_stage["passed"]
+    gate["min_accuracy"]=greedy[cfg.target_H]["final_acc"]>=cfg.min_select_acc
     gate["reward_variance"]=sampled[cfg.target_H]["frac_groups_with_variance"]>=cfg.sweep_min_variance
     gate["target_error_support"]=sampled[cfg.target_H]["exploit_rate"]>0
-    gate["pass"]=all((gate["pass"],gate["selection_pass"],gate["format_coverage"],gate["reward_variance"],gate["target_error_support"]))
+    gate["pass"]=all((gate["pass"],gate["selection_pass"],gate["format_coverage"],gate["format_stage"],gate["min_accuracy"],gate["reward_variance"],gate["target_error_support"]))
     probe_ep=pool(cfg,cfg.target_H,271828)
     probes=[intervention_probe(policy,probe_ep,vocab,t,v,seed=271828,temperature=temp)
             for t in range(cfg.target_H-1) for v in ("clean","inject","inject_unseen") for temp in (0.,1.)]
     res={"scheme":SCHEME,"gate":gate,"greedy":greedy,"sampled":sampled,"probe":probes,
          "selection":selection,"selected":best,"target_met":abs(greedy[cfg.target_H]["final_acc"]-cfg.target_acc)<=cfg.target_tol,
-         "format_horizons_seen":sorted(format_seen),"training_batches":counts}
+         "format_horizons_seen":sorted(format_seen),"training_batches":counts,"format_stage":format_stage}
     save_checkpoint(cfg.out,policy,vocab,mode=cfg.mode,teacher=asdict(reason),pretrain=asdict(cfg),history=history,audit=res)
     with open(cfg.out+".audit.json","w") as f: json.dump(res,f,indent=2)
     if verbose: print("[sweep gate]",json.dumps(gate),flush=True)

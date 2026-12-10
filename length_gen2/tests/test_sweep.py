@@ -92,4 +92,45 @@ class TestSweep(unittest.TestCase):
             self.assertFalse(audit["gate"]["pass"])
             self.assertTrue(Path(cfg.out+".audit.json").is_file())
 
+    def test_teacher_shows_local_steps_after_offtrack_prefix(self):
+        # The primary SFT must contain (off-track prefix -> locally consistent next step) examples.
+        cfg=PretrainConfig(sweep=1,H_train=tuple(range(2,9)))
+        g=group(5);ep=sample_episodes(5000,8,np.random.default_rng(5))
+        ops,states,_,_=teacher(ep,reasoning_teacher(cfg),np.random.default_rng(6))
+        prev=np.concatenate([ep.s0[:,None],states[:,:-1]],1)
+        off=prev!=np.concatenate([ep.s0[:,None],ep.states[:,:-1]],1)
+        local=states==g.table[prev,ops]
+        self.assertGreater(off.mean(),.4)                        # ~59% of 8-swap steps follow an off-track prefix
+        self.assertAlmostEqual((off&local).sum()/off.sum(),.70,delta=.02)
+        self.assertEqual(((states==ep.states)&off&local).sum(),0) # no recovery: a local step stays off track
+
+    def test_format_first_curriculum(self):
+        tiny=dict(sweep=1,H_train=(2,3),format_max_H=3,target_H=3,target_acc=.3,min_format=.9,min_copy=.9,
+                  batch_size=4,n_audit=4,G_audit=2,d_model=16,n_layer=1,n_head=2,d_mlp=32,select_every=2,
+                  full_gate_every=4,warmup=1,log_every=2,format_first=1)
+        good={"format_ok":1.,"exact_copy":1.,"final_acc":.3,"frac_groups_with_variance":1.,"exploit_rate":.1}
+        with tempfile.TemporaryDirectory() as d:
+            # Stage 1 passes at its first check (step 4); reasoning starts after, selection stops on target.
+            cfg=PretrainConfig(**tiny,steps=40,format_first_max=20,out=str(Path(d)/"a.pt"))
+            with patch("length_gen2.sweep_sft.metrics",return_value=dict(good)):
+                _,audit=train(cfg,False)
+            fs=audit["format_stage"]
+            self.assertTrue(fs["passed"]); self.assertEqual(fs["end_step"],4)
+            self.assertGreater(audit["selected"]["step"],4)
+            self.assertGreater(audit["training_batches"]["reasoning"],0)
+            self.assertTrue(audit["gate"]["pass"])
+            # A passing but too-inaccurate model is never selected, so the gate fails.
+            cfg=PretrainConfig(**tiny,steps=12,format_first_max=8,min_select_acc=.5,out=str(Path(d)/"c.pt"))
+            with patch("length_gen2.sweep_sft.metrics",return_value=dict(good)):
+                _,audit=train(cfg,False)
+            self.assertIsNone(audit["selected"]); self.assertFalse(audit["gate"]["min_accuracy"])
+            self.assertFalse(audit["gate"]["pass"])
+            # A model that never formats stops at the stage-1 budget without reasoning batches and fails.
+            cfg=PretrainConfig(**tiny,steps=40,format_first_max=8,out=str(Path(d)/"b.pt"))
+            _,audit=train(cfg,False)
+            self.assertFalse(audit["format_stage"]["passed"])
+            self.assertEqual(audit["training_batches"]["reasoning"],0)
+            self.assertEqual(sum(audit["training_batches"].values()),8)
+            self.assertFalse(audit["gate"]["pass"])
+
 if __name__=="__main__": unittest.main()
