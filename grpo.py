@@ -51,7 +51,7 @@ class GRPOConfig:
     estimator: str = "grpo"    # group weight: grpo | reinforce | mean_baseline | rloo | maxrl (bench.group_weight)
     gamma: float = 1.0          # discount of the later verdicts under to_go / future credit
     flag_credit: str = ""       # credit at flagged steps instead of `credit` (bench.credit_advantages)
-    flag_group: str = "switch"  # switch | placed | audit (the audit's own network, flag_net)
+    flag_group: str = "switch"  # switch | placed | audit (the audit's own network, flag_net) | last (the last step only)
     flag_net: str = ""         # flag_group='audit': the network file from analysis/audit_gate.py
     save_every: int = 0       # > 0: save the policy every this many iterations (and at the end) into save_dir
     save_dir: str = ""          # checkpoints land in <save_dir>/it<iteration>.pt, loadable with load_base
