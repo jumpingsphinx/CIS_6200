@@ -8,6 +8,9 @@ A small tweak is that the model gets no "hand holding" on its reasoning trace be
 
 ## The Initial Model (Hat Swap Task)
 
+The motivation of the hat swap task is it is something with a small vocabulary (number of permutations), has an easy strategy to solving (can just track the swaps in order), yet is not easy for a small transformer to generate in one token. We use a sequence of 5 hats, as when the hat problem is extended to 5 hats as $S_5$ is not able to be solved by a simple transformer (cite this).
+
+
 We train a custom decoder-only transformer with 2.7M parameters. For this transformer, the hidden dimension is 192, there are 6 transformer blocks, and 6 attention heads.
 
 Key to the toy hat swap task is that the vocabulary is custom to represent permutations and swaps. Below is a defintion of the vocabulary we are using for this task
@@ -27,7 +30,16 @@ We will consider these to be different initializations
 - B.  One-step competence: Teach the model to apply one swap, then one output, then the </thinking> token, then its output. So it won't get generalization from multiple swaps from the SFT. That said, for B we will train with prefix including previous swaps, this way multi step traces are possible for the pretrained model. 
 - C.  Recovery SFT: Demonstrate correct recovery from incorrect prefix. E.g., an input of ABCDE 12 34 <think> 12 ABCDE (this is an incorrect prefix because the swap was not applied), and an output of 34 BADC </thinking>, which completes the trace with one additional swap added, then applies both that swap and the missing one that was not applied before. SFT like in C is meant to be a baseline, to show whether we can only get recovery when it is already a behavior in the pretrained model.
 
+## Process Verifiers
 
+We can then define a couple different types of process verifiers for this experiment
+
+1. **Outcome verifier**: this only checks what comes after the `END_THINK` token
+2. **Swap-token verifier**: checks that the selected swap was repeated in the trace, but not rather it was executed correctly. Requires the swap token to be in the expected position in the output trace
+3. **State-token verifier**: checks intermediate answer for absolute correctness, but ignores how the model arrived there. (This is how our current verifier works)
+4. **Local transition verifier**: Checks whether generated operation was performed correctly on the previous generated state. (e.g., given copying the swap into the trace, did it correctly apply the swap)
+5. **Anchored transition verifier**: Checks that the operation matches the problem and that previous state was transformed correctly. This is equivalent to (2) AND (4)
+6. **Multi-step verifier**: Checks the combined effect of the previous $k$ operations without checking intermediate steps (so steps could be out of order if they were communative, etc.)
 
 
 
