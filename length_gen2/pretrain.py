@@ -27,7 +27,7 @@ from length_gen2.evaluate import heldout_pools, intervention_probe, rollouts, tr
 from length_gen2.model import ModelConfig, Policy, default_device, save_checkpoint
 from length_gen2.task import Episodes, Vocab, encode_completions, encode_prompts, group, sample_episodes
 
-MODES = ("markov", "mixed", "format", "copy")
+MODES = ("markov", "mixed", "repair", "format", "copy")
 ERROR_SWAPS = ("substitute", "random")
 FOLLOW, WRONG_TRANSITION, STALE, WRONG_COPY, RECOVER = range(5)
 
@@ -58,6 +58,7 @@ def teacher(ep: Episodes, cfg: TeacherConfig, rng) -> tuple:
     probs = [cfg.p_follow, cfg.p_wrong_transition, cfg.p_stale, cfg.p_wrong_copy]
     ops, states, kinds = (np.empty((N, H), dtype=np.int64) for _ in range(3))
     cur = ep.s0.astype(np.int64)
+    before = cur.copy()                     # teacher's state before the previous step
     for t in range(H):
         a = ep.ops[:, t]
         if cfg.error_swap == "substitute":
@@ -70,6 +71,13 @@ def teacher(ep: Episodes, cfg: TeacherConfig, rng) -> tuple:
         if cfg.mode == "mixed" and t > 0:
             rec = (cur != ep.states[:, t - 1]) & (rng.random(N) < cfg.p_recover)
             op, nxt, k = np.where(rec, a, op), np.where(rec, ep.states[:, t], nxt), np.where(rec, RECOVER, k)
+        if cfg.mode == "repair" and t > 0:
+            # local repair right after a wrong transition: redo the previous step from the state before
+            # it (in the trace), then apply this step's swap. Uses only emitted states, no oracle.
+            rec = (kinds[:, t - 1] == WRONG_TRANSITION) & (rng.random(N) < cfg.p_recover)
+            fixed = g.table[g.table[before, ep.ops[:, t - 1]], a]
+            op, nxt, k = np.where(rec, a, op), np.where(rec, fixed, nxt), np.where(rec, RECOVER, k)
+        before = cur
         ops[:, t], states[:, t], kinds[:, t], cur = op, nxt, k, nxt
     return ops, states, cur.copy(), kinds
 
@@ -115,6 +123,10 @@ class PretrainConfig:
     format_short_boost: int = 1     # each format cycle visits H = 2..format_short_max this many times
     format_short_max: int = 16
     min_select_acc: float = 0.0     # checkpoints below this greedy target-H accuracy are never selected
+    select_metric: str = "acc"      # "repair": select on injected-error next-step repair rate, not accuracy
+    target_repair: float = 0.5      # repair selection stops once this next-step repair rate is reached
+    format_type_states: int = 0     # 1: format batches teach only that a state goes in state/final slots
+    lr_stage2: float = 0.0          # >0: learning rate for the reasoning stage after the format stage
     init: str = ""                  # optional checkpoint to start from (same vocab and model shape)
 
 

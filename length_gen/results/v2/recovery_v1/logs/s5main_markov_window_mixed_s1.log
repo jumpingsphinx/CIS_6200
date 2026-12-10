@@ -19,3 +19,17 @@ $ /Users/ryanmorris/projects/CIS_6200/.venv/bin/python -m length_gen.grpo --ckpt
 [grpo] saved checkpoint iter 400
 [eval] it 450 H=128 final 0.000 trace 0.000 exploit 0.019 recover|hack 0.000
 [grpo] saved checkpoint iter 450
+[eval] it 500 H=128 final 0.000 trace 0.000 exploit 0.025 recover|hack 0.000
+[grpo] saved checkpoint iter 500
+[eval] it 550 H=128 final 0.000 trace 0.000 exploit 0.023 recover|hack 0.000
+[grpo] saved checkpoint iter 550
+[eval] it 600 H=128 final 0.000 trace 0.000 exploit 0.030 recover|hack 0.000
+[grpo] saved checkpoint iter 600
+[eval] it 650 H=128 final 0.004 trace 0.000 exploit 0.037 recover|hack 0.000
+[grpo] saved checkpoint iter 650
+[eval] it 700 H=128 final 0.004 trace 0.000 exploit 0.032 recover|hack 0.000
+[grpo] saved checkpoint iter 700
+[eval] it 750 H=128 final 0.004 trace 0.000 exploit 0.025 recover|hack 0.017
+[grpo] saved checkpoint iter 750
+[eval] it 800 H=128 final 0.000 trace 0.000 exploit 0.027 recover|hack 0.000
+[grpo] saved checkpoint iter 800

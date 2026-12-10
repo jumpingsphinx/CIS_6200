@@ -1,0 +1,6 @@
+[local] group recovery_fix2: 6 jobs, 0 already done
+[local] 1/6 sft/sweep_fixrep2_h64_s0 ... 501s (total 8.3 min)
+[local] 2/6 grpo/sweep_fixrep2_h64_O_s0 ... 465s (total 16.1 min)
+[local] 3/6 grpo/sweep_fixrep2_h64_P-T_s0 ... 462s (total 23.8 min)
+[local] 4/6 grpo/sweep_fixrep2_h64_B3-T_s0 ... 461s (total 31.5 min)
+[local] 5/6 grpo/sweep_fixrep2_h64_B3-T-mix_s0 ... 

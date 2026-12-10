@@ -43,10 +43,12 @@ class VerifierConfig:
     at: str = "ops"                      # defect trigger: blind swaps, or a fixed step (begin / end)
     mix: str = "SLW"                     # M only: window check types to draw from
     corrupt_steps: tuple = ()             # 1-indexed fixed positions
+    graded: bool = False                 # S only: uncorrupted checks score closeness 1 - d(s_hat, s*)/d_max
 
     def __post_init__(self):
         assert self.kind in KINDS and self.defect in DEFECTS and self.k >= 1 and self.at in TRIGGERS, self
         assert self.positions is None or self.kind == "S", "partial-state checks apply to S only"
+        assert not self.graded or self.kind == "S", "graded progress applies to S only"
         assert self.mix and set(self.mix) <= set("SLW"), self
         if self.at == "fixed" and (not self.corrupt_steps or min(self.corrupt_steps) < 1 or len(set(self.corrupt_steps)) != len(self.corrupt_steps)):
             raise ValueError("fixed corruption needs unique positive 1-indexed positions")
@@ -57,7 +59,7 @@ class VerifierConfig:
         n += f"part{''.join(map(str, self.positions))}" if self.positions else ""
         if self.defect != "none":
             n += f"_{self.defect}" + ("" if self.at == "ops" else f"@{self.at}")
-        return n + ("_" + "-".join(map(str, self.corrupt_steps)) if self.at == "fixed" else "")
+        return n + ("_graded" if self.graded else "") + ("_" + "-".join(map(str, self.corrupt_steps)) if self.at == "fixed" else "")
 
 
 @dataclass
@@ -189,6 +191,10 @@ def verify(cfg: VerifierConfig, ep: Episodes, p: Parsed) -> VerifierOut:
     elif cfg.defect == "missing":
         mask = ~triggered
         scores = scores & mask
+    if cfg.graded:   # partial credit for being close to the truth on uncorrupted steps (Cayley distance)
+        sh = p.states
+        close = np.where(sh >= 0, 1 - g.dist[np.maximum(sh, 0), ep.states[:, None]] / g.dist.max(), 0.0)
+        scores = np.where(triggered, scores, close)
     return VerifierOut(scores.astype(np.float32), mask, spans, triggered, clean, truth)
 
 

@@ -1,0 +1,134 @@
+$ /Users/ryanmorris/projects/CIS_6200/.venv/bin/python -m length_gen2.pretrain --mode repair --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-first 1 --format-type-states 1 --format-first-max 6000 --steps 12000 --format-fraction 0.7 --lr-stage2 5e-4 --target-H 8 --target-acc 0.35 --target-tol 0.10 --min-select-acc 0.20 --min-format 0.85 --min-copy 0.85 --n-audit 256 --select-every 25 --p-recover 1.0 --seed 0 --out length_gen2/results/recovery_v2/ckpts/sweep_fixrep_h64_s0.pt
+[sweep SFT] {"step": 250, "loss": 0.9314926266670227, "format": 250, "reasoning": 0}
+[format stage] {"step": 250, "pass": false, "min_format": 0.0, "min_exact_copy": 0.0, "horizons": 1}
+[sweep SFT] {"step": 500, "loss": 0.8053227066993713, "format": 500, "reasoning": 0}
+[format stage] {"step": 500, "pass": false, "min_format": 0.0078125, "min_exact_copy": 0.00390625, "horizons": 2}
+[sweep SFT] {"step": 750, "loss": 0.525565505027771, "format": 750, "reasoning": 0}
+[format stage] {"step": 750, "pass": false, "min_format": 0.6015625, "min_exact_copy": 0.00390625, "horizons": 2}
+[sweep SFT] {"step": 1000, "loss": 0.11006380617618561, "format": 1000, "reasoning": 0}
+[format stage] {"step": 1000, "pass": false, "min_format": 0.1015625, "min_exact_copy": 1.0, "horizons": 1}
+[sweep SFT] {"step": 1250, "loss": 0.0148373544216156, "format": 1250, "reasoning": 0}
+[format stage] {"step": 1250, "pass": false, "min_format": 0.44140625, "min_exact_copy": 1.0, "horizons": 1}
+[sweep SFT] {"step": 1500, "loss": 0.0038049444556236267, "format": 1500, "reasoning": 0}
+[format stage] {"step": 1500, "pass": false, "min_format": 0.609375, "min_exact_copy": 0.5703125, "horizons": 5}
+[sweep SFT] {"step": 1750, "loss": 0.010090148076415062, "format": 1750, "reasoning": 0}
+[format stage] {"step": 1750, "pass": false, "min_format": 0.03125, "min_exact_copy": 1.0, "horizons": 1}
+[sweep SFT] {"step": 2000, "loss": 0.001469275914132595, "format": 2000, "reasoning": 0}
+[format stage] {"step": 2000, "pass": false, "min_format": 0.74609375, "min_exact_copy": 0.7109375, "horizons": 5}
+[sweep SFT] {"step": 2250, "loss": 0.0003820940328296274, "format": 2250, "reasoning": 0}
+[format stage] {"step": 2250, "pass": true, "min_format": 0.91796875, "min_exact_copy": 0.88671875, "horizons": 63}
+[select] {"step": 2275, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2300, "final_acc": 0.02734375, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.32265625}
+[select] {"step": 2325, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2350, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 2375, "final_acc": 0.015625, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.334375}
+[select] {"step": 2400, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2425, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 2450, "final_acc": 0.01953125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33046875}
+[select] {"step": 2475, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[sweep SFT] {"step": 2500, "loss": 0.0002725365338847041, "format": 2431, "reasoning": 69}
+[select] {"step": 2500, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2525, "final_acc": 0.01953125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33046875}
+[select] {"step": 2550, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2575, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 2600, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2625, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2650, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2675, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2700, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2725, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[sweep SFT] {"step": 2750, "loss": 0.0006987653905525804, "format": 2600, "reasoning": 150}
+[select] {"step": 2750, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2775, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2800, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2825, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2850, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2875, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 2900, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 2925, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 2950, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2975, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[sweep SFT] {"step": 3000, "loss": 0.0008014517952688038, "format": 2768, "reasoning": 232}
+[select] {"step": 3000, "final_acc": 0.01171875, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 3025, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 3050, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 3075, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 3100, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 3125, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 3150, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 0.99609375, "distance": 0.3421875}
+[select] {"step": 3175, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 3200, "final_acc": 0.00390625, "format_ok": 0.953125, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 3225, "final_acc": 0.0078125, "format_ok": 0.5625, "exact_copy": 0.9921875, "distance": 0.3421875}
+[sweep SFT] {"step": 3250, "loss": 0.004431959707289934, "format": 2933, "reasoning": 317}
+[select] {"step": 3250, "final_acc": 0.00390625, "format_ok": 0.85546875, "exact_copy": 0.9765625, "distance": 0.34609375}
+[select] {"step": 3275, "final_acc": 0.0078125, "format_ok": 0.61328125, "exact_copy": 0.60546875, "distance": 0.3421875}
+[select] {"step": 3300, "final_acc": 0.00390625, "format_ok": 0.8828125, "exact_copy": 0.8828125, "distance": 0.34609375}
+[select] {"step": 3325, "final_acc": 0.015625, "format_ok": 0.92578125, "exact_copy": 0.921875, "distance": 0.334375}
+[select] {"step": 3350, "final_acc": 0.015625, "format_ok": 0.96484375, "exact_copy": 0.9765625, "distance": 0.334375}
+[select] {"step": 3375, "final_acc": 0.0078125, "format_ok": 0.9921875, "exact_copy": 0.98828125, "distance": 0.3421875}
+[select] {"step": 3400, "final_acc": 0.02734375, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.32265625}
+[select] {"step": 3425, "final_acc": 0.01953125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.33046875}
+[select] {"step": 3450, "final_acc": 0.015625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.334375}
+[select] {"step": 3475, "final_acc": 0.03125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.31875}
+[sweep SFT] {"step": 3500, "loss": 0.000609790557064116, "format": 3111, "reasoning": 389}
+[select] {"step": 3500, "final_acc": 0.02734375, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.32265625}
+[select] {"step": 3525, "final_acc": 0.01953125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.33046875}
+[select] {"step": 3550, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 3575, "final_acc": 0.01953125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33046875}
+[select] {"step": 3600, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 3625, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.3421875}
+[select] {"step": 3650, "final_acc": 0.015625, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.334375}
+[select] {"step": 3675, "final_acc": 0.01171875, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.33828125}
+[select] {"step": 3700, "final_acc": 0.0234375, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3265625}
+[select] {"step": 3725, "final_acc": 0.01953125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33046875}
+[sweep SFT] {"step": 3750, "loss": 0.0027702273800969124, "format": 3288, "reasoning": 462}
+[select] {"step": 3750, "final_acc": 0.01953125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33046875}
+[select] {"step": 3775, "final_acc": 0.01953125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33046875}
+[select] {"step": 3800, "final_acc": 0.0234375, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3265625}
+[select] {"step": 3825, "final_acc": 0.0234375, "format_ok": 1.0, "exact_copy": 0.99609375, "distance": 0.3265625}
+[select] {"step": 3850, "final_acc": 0.0234375, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.3265625}
+[select] {"step": 3875, "final_acc": 0.015625, "format_ok": 1.0, "exact_copy": 0.99609375, "distance": 0.334375}
+[select] {"step": 3900, "final_acc": 0.0234375, "format_ok": 0.98046875, "exact_copy": 0.98046875, "distance": 0.3265625}
+[select] {"step": 3925, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 0.9921875, "distance": 0.3421875}
+[select] {"step": 3950, "final_acc": 0.0234375, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.3265625}
+[select] {"step": 3975, "final_acc": 0.015625, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.334375}
+[sweep SFT] {"step": 4000, "loss": 0.00524371862411499, "format": 3459, "reasoning": 541}
+[select] {"step": 4000, "final_acc": 0.015625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.334375}
+[select] {"step": 4025, "final_acc": 0.01171875, "format_ok": 0.984375, "exact_copy": 0.984375, "distance": 0.33828125}
+[select] {"step": 4050, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 4075, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 4100, "final_acc": 0.01171875, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 4125, "final_acc": 0.01953125, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.33046875}
+[select] {"step": 4150, "final_acc": 0.0234375, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3265625}
+[select] {"step": 4175, "final_acc": 0.01171875, "format_ok": 0.828125, "exact_copy": 0.828125, "distance": 0.33828125}
+[select] {"step": 4200, "final_acc": 0.01171875, "format_ok": 0.9453125, "exact_copy": 0.94921875, "distance": 0.33828125}
+[select] {"step": 4225, "final_acc": 0.01953125, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.33046875}
+[sweep SFT] {"step": 4250, "loss": 0.002220822498202324, "format": 3636, "reasoning": 614}
+[select] {"step": 4250, "final_acc": 0.0234375, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.3265625}
+[select] {"step": 4275, "final_acc": 0.01953125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33046875}
+[select] {"step": 4300, "final_acc": 0.03125, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.31875}
+[select] {"step": 4325, "final_acc": 0.0234375, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3265625}
+[select] {"step": 4350, "final_acc": 0.03515625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.31484375}
+[select] {"step": 4375, "final_acc": 0.06640625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.28359375}
+[select] {"step": 4400, "final_acc": 0.06640625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.28359375}
+[select] {"step": 4425, "final_acc": 0.13671875, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.21328124999999998}
+[select] {"step": 4450, "final_acc": 0.08203125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.26796875}
+[select] {"step": 4475, "final_acc": 0.109375, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.24062499999999998}
+[sweep SFT] {"step": 4500, "loss": 0.8637893199920654, "format": 3803, "reasoning": 697}
+[select] {"step": 4500, "final_acc": 0.109375, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.24062499999999998}
+[select] {"step": 4525, "final_acc": 0.16015625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.18984374999999998}
+[select] {"step": 4550, "final_acc": 0.1875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.16249999999999998}
+[select] {"step": 4575, "final_acc": 0.2109375, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.13906249999999998}
+[select] {"step": 4600, "final_acc": 0.234375, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.11562499999999998}
+[select] {"step": 4625, "final_acc": 0.17578125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.17421874999999998}
+[select] {"step": 4650, "final_acc": 0.22265625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.12734374999999998}
+[select] {"step": 4675, "final_acc": 0.28125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.06874999999999998, "selection_gate": {"pass": false, "min_format": 0.8203125, "min_exact_copy": 0.9140625, "horizons": 56}}
+[format audit] H=8 greedy=1.000 copy=1.000
+[format audit] H=16 greedy=0.984 copy=0.988
+[format audit] H=24 greedy=0.941 copy=0.977
+[format audit] H=32 greedy=0.977 copy=0.980
+[format audit] H=40 greedy=0.941 copy=0.977
+[format audit] H=48 greedy=0.953 copy=0.977
+[format audit] H=56 greedy=0.914 copy=0.961
+[format audit] H=64 greedy=0.883 copy=0.871
+[sweep gate] {"pass": true, "min_format": 0.8828125, "min_exact_copy": 0.87109375, "horizons": 63, "selection_pass": true, "format_coverage": true, "format_stage": true, "min_accuracy": true, "reward_variance": true, "target_error_support": true}

@@ -93,7 +93,7 @@ def all_horizon_check(policy, vocab, cfg, sentinels, all_h, rows=None):
 
 
 def train(cfg, verbose=True):
-    if (cfg.mode not in ("markov", "mixed") or not 0 < cfg.format_fraction < 1
+    if (cfg.mode not in ("markov", "mixed", "repair") or not 0 < cfg.format_fraction < 1
             or cfg.format_max_H < cfg.target_H or cfg.target_H not in cfg.H_train
             or max(cfg.H_train) > 8 or min(cfg.H_train) < 2
             or cfg.select_every < 1 or cfg.full_gate_every < 1 or cfg.n_audit < 1
@@ -140,7 +140,16 @@ def train(cfg, verbose=True):
         comp=torch.tensor(encode_completions(ops,states,final,vocab,ep.ptr0),device=dev)
         policy.train()
         logits=policy(torch.cat([prompt,comp],1))[:,prompt.shape[1]-1:-1]
-        loss=F.cross_entropy(logits.reshape(-1,vocab.size),comp.reshape(-1))
+        if is_fmt and cfg.format_type_states:
+            # format batches carry no state content: state/final slots are trained only to hold *some* state
+            # token (log of the total STATE probability), so long-H format training cannot teach "states are random"
+            lay=vocab.layout(H); typ=np.zeros(comp.shape[1],bool); typ[lay.state]=True; typ[lay.final]=True
+            logp=F.log_softmax(logits,-1)
+            tok=-logp.gather(-1,comp[...,None])[...,0]
+            st=-torch.logsumexp(logp[...,vocab.STATE:vocab.STATE+vocab.g.S],-1)
+            loss=torch.where(torch.tensor(typ,device=dev)[None],st,tok).mean()
+        else:
+            loss=F.cross_entropy(logits.reshape(-1,vocab.size),comp.reshape(-1))
         if not torch.isfinite(loss): raise FloatingPointError("nonfinite SFT loss")
         opt.zero_grad(set_to_none=True);loss.backward()
         torch.nn.utils.clip_grad_norm_(policy.parameters(),1.);opt.step();sched.step()
@@ -156,24 +165,34 @@ def train(cfg, verbose=True):
                 if check["pass"]:
                     stage1 = False
                     format_stage.update(passed=True, end_step=step)
+                    if cfg.lr_stage2 > 0:
+                        sched.base_lrs = [cfg.lr_stage2 for _ in sched.base_lrs]
             if stage1 and step >= cfg.format_first_max:
                 if verbose: print(f"[format stage] gate not passed by step {step}; stopping SFT", flush=True)
                 break
             continue
         if step%cfg.select_every!=0 and step!=cfg.steps: continue
         # Cheap screen before expensive all-horizon validation.
-        short=metrics(policy,vocab,pool(cfg,cfg.target_H,314159))
+        sel_pool=pool(cfg,cfg.target_H,314159)
+        short=metrics(policy,vocab,sel_pool)
         distance=abs(short["final_acc"]-cfg.target_acc)
-        rec={"step":step,"final_acc":short["final_acc"],"format_ok":short["format_ok"],"exact_copy":short["exact_copy"],"distance":distance}
+        rec={"step":step,"final_acc":short["final_acc"],"format_ok":short["format_ok"],"exact_copy":short["exact_copy"]}
+        hit=distance<=cfg.target_tol
+        if cfg.select_metric=="repair":
+            # next state back on truth right after an injected substitute error, averaged over error positions
+            rr=float(np.mean([intervention_probe(policy,sel_pool,vocab,t,"inject",seed=314159)["next_recompute"]
+                              for t in range(cfg.target_H-1)]))
+            rec["repair"]=rr; distance=max(0.,cfg.target_repair-rr); hit=rr>=cfg.target_repair
+        rec["distance"]=distance
         selection.append(rec)
         eligible=(passes({cfg.target_H:short},cfg) and len(format_seen)==len(all_h)
                   and short["final_acc"]>=cfg.min_select_acc)
-        if eligible and (best is None or distance<best["distance"]) and (distance<=cfg.target_tol or step%cfg.full_gate_every==0 or step==cfg.steps):
+        if eligible and (best is None or distance<best["distance"]) and (hit or step%cfg.full_gate_every==0 or step==cfg.steps):
             rows=all_horizon_check(policy,vocab,cfg,sentinels,all_h,{cfg.target_H:short})
             rec["selection_gate"]=gate_result(rows,cfg)
             if rec["selection_gate"]["pass"]:
                 best=rec.copy();best_state={k:v.detach().cpu().clone() for k,v in policy.state_dict().items()}
-                if distance<=cfg.target_tol: break
+                if hit: break
         if verbose: print("[select]",json.dumps(rec),flush=True)
     if best_state is not None: policy.load_state_dict(best_state)
     # Independent audit: all integer horizons, free greedy and temperature-1 sampling.

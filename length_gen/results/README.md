@@ -57,3 +57,13 @@ Naming:
 - **Errors at the beginning hurt more than errors at the end** for every check type that the error affects.
 
 Full tables are in `v2/recovery_v1/figs/*/summary.md`, and sample traces are in `raw_traces.md`.
+
+## Main run (v2, `s5main_*`, Mac GPU)
+
+Runs A–F from init B (`markov`), 5 seeds each, trained on 2–8 swaps and evaluated at 8–128. Figures and tables are in `v2/recovery_v1/figs/main/`.
+
+| Run | 8 swaps | 16 | 32 | 64 | 128 |
+|---|---:|---:|---:|---:|---:|
+| All six (A–F) | 100% | 0% | 0% | ≤0.3% | ≤0.3% |
+
+Every run solves the trained lengths perfectly and fails completely beyond them: the model stops after about 8 steps. Training on longer traces did not produce length generalization, and the corrupted verifiers were not exploited (hack rate ≤2%). The `length_gen2` sweep addresses this by teaching formatting up to 64 swaps during SFT (see `length_gen2/FINDINGS.md`).

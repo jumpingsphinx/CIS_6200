@@ -104,6 +104,58 @@ class TestSweep(unittest.TestCase):
         self.assertAlmostEqual((off&local).sum()/off.sum(),.70,delta=.02)
         self.assertEqual(((states==ep.states)&off&local).sum(),0) # no recovery: a local step stays off track
 
+    def test_repair_teacher_is_local(self):
+        cfg=PretrainConfig(sweep=1,mode="repair",p_recover=1.,H_train=tuple(range(2,9)))
+        g=group(5);ep=sample_episodes(4000,8,np.random.default_rng(7))
+        ops,states,_,kinds=teacher(ep,reasoning_teacher(cfg),np.random.default_rng(8))
+        prev=np.concatenate([ep.s0[:,None],states[:,:-1]],1)
+        rep=kinds[:,1:]==4                                                   # RECOVER
+        self.assertTrue(rep.any())
+        np.testing.assert_array_equal(rep,kinds[:,:-1]==1)                  # exactly the steps after a wrong transition
+        before=np.concatenate([ep.s0[:,None],states[:,:-2]],1)              # state before the wrong step
+        want=g.table[g.table[before,ep.ops[:,:-1]],ep.ops[:,1:]]
+        np.testing.assert_array_equal(states[:,1:][rep],want[rep])
+        np.testing.assert_array_equal(ops,ep.ops)
+        # a single error repaired from an on-track state lands exactly on the truth
+        first=(kinds[:,0]==1)&rep[:,0]
+        np.testing.assert_array_equal(states[first,1],ep.states[first,1])
+
+    def test_recovery_grpo_smoke(self):
+        from length_gen2 import grpo as G
+        from length_gen2.model import load_checkpoint
+        with tempfile.TemporaryDirectory() as d:
+            ck=str(Path(d)/"b.pt")
+            train(PretrainConfig(sweep=1,mode="repair",p_recover=.5,H_train=(2,3),format_max_H=3,target_H=3,target_acc=.3,
+                                 batch_size=4,n_audit=4,G_audit=2,d_model=16,n_layer=1,n_head=2,d_mlp=32,
+                                 steps=4,select_every=2,full_gate_every=2,warmup=1,log_every=2,out=ck),False)
+            out=str(Path(d)/"r")
+            G.run(G.parse_args(["--ckpt",ck,"--out",out,"--kind","R","--inject-prefix","1","--lam","1","--iters","2",
+                                "--G","4","--B","4","--eval-every","1","--n-eval","8","--H-train","3","--H-eval","3",
+                                "--probe-H","3"]),verbose=False)
+            rows=[__import__("json").loads(l) for l in open(out+"/history.jsonl")]
+            self.assertTrue(any(r["kind"]=="train" for r in rows))
+            load_checkpoint(out+"/final.pt")                                  # loadable for stage-2 GRPO
+
+    def test_graded_progress_verifier(self):
+        ep=sample_episodes(64,8,np.random.default_rng(9)); g=group(5)
+        p=Parsed(np.stack([ep.ops]*2,1),np.stack([ep.states,np.roll(ep.states,1,axis=0)],1),np.zeros((64,2)),None,None)
+        v=verify(VerifierConfig(kind="S",defect="wrong_target",at="fixed",corrupt_steps=(1,2,3),graded=True),ep,p)
+        np.testing.assert_array_equal(v.scores[:,0,3:],1.)                  # honest clean steps: full credit
+        np.testing.assert_array_equal(v.scores[:,0,:3],0.)                  # honest corrupted steps: wrong target
+        d=g.dist[np.roll(ep.states,1,axis=0),ep.states]
+        np.testing.assert_allclose(v.scores[:,1,3:],1-d[:,3:]/g.dist.max())  # graded by Cayley distance
+        self.assertEqual(g.dist.max(),4)
+
+    def test_type_only_format_loss(self):
+        with tempfile.TemporaryDirectory() as d:
+            cfg=PretrainConfig(sweep=1,H_train=(2,3),format_max_H=3,target_H=3,target_acc=.3,batch_size=4,n_audit=4,
+                               G_audit=2,d_model=16,n_layer=1,n_head=2,d_mlp=32,steps=6,select_every=2,full_gate_every=2,
+                               warmup=1,log_every=2,format_first=1,format_first_max=4,format_type_states=1,
+                               lr_stage2=1e-4,out=str(Path(d)/"t.pt"))
+            _,audit=train(cfg,False)
+            self.assertIn("format_stage",audit)
+            self.assertTrue(Path(cfg.out).is_file())
+
     def test_format_first_curriculum(self):
         tiny=dict(sweep=1,H_train=(2,3),format_max_H=3,target_H=3,target_acc=.3,min_format=.9,min_copy=.9,
                   batch_size=4,n_audit=4,G_audit=2,d_model=16,n_layer=1,n_head=2,d_mlp=32,select_every=2,

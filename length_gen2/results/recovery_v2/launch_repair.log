@@ -1,0 +1,436 @@
+=== launch Thu Dec 10 14:39:49 EST 2026 recovery_repair
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/r19morris/main/ap-XzjLcZVHuDNWXrXUrgLPjy
+✓ Created objects.
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_run.py
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2
+├── ✓ Created Function run_job.
+└── ✓ Created Function launch.
+    └── ⚠ Non-preemptible functions are billed at 3.0x the list rate for CPU and
+        Memory.
+group recovery_repair: 5 jobs (max concurrent: 4)
+  [sft] sweep_primary_h64_s0
+        --mode markov --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.0 --format-first 0 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_primary_h64_s0.pt --init recovery_v2/ckpts/sweep_primary_s0.pt --format-fraction 0.7 --lr 5e-4 --target-acc 0.35 --target-tol 0.10 --min-select-acc 0.20 --min-format 0.85 --min-copy 0.85
+  [sft] sweep_repair50_h64_s0
+        --mode repair --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.5 --format-first 0 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_repair50_h64_s0.pt --init recovery_v2/ckpts/sweep_primary_s0.pt --format-fraction 0.7 --lr 5e-4 --target-acc 0.35 --target-tol 0.10 --min-select-acc 0.20 --min-format 0.85 --min-copy 0.85
+  [grpo] sweep_repair50_h64_R1_s0  <- sweep_repair50_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_repair50_h64_s0.pt --out recovery_v2/runs/sweep_repair50_h64_R1_s0 --lam 1.0 --kind R --inject-prefix 1 --credit trajectory --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+  [grpo] sweep_repair50_h64_R05_s0  <- sweep_repair50_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_repair50_h64_s0.pt --out recovery_v2/runs/sweep_repair50_h64_R05_s0 --lam 0.5 --kind R --inject-prefix 1 --credit trajectory --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+  [grpo] sweep_primary_h64_R1_s0  <- sweep_primary_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_R1_s0 --lam 1.0 --kind R --inject-prefix 1 --credit trajectory --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+[modal] sft/sweep_primary_h64_s0 already complete, skipping
+[launch] done: sft/sweep_primary_h64_s0[modal] /usr/local/bin/python -m length_gen2.pretrain --mode repair --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.5 --format-first 0 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_repair50_h64_s0.pt --init recovery_v2/ckpts/sweep_primary_s0.pt --format-fraction 0.7 --lr 5e-4 --target-acc 0.35 --target-tol 0.10 --min-select-acc 0.20 --min-format 0.85 --min-copy 0.85
+
+[select] {"step": 25, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 50, "final_acc": 0.015625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.334375}
+[select] {"step": 75, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.34609375}
+[select] {"step": 100, "final_acc": 0.01171875, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.33828125}
+[select] {"step": 125, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 150, "final_acc": 0.0078125, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.3421875}
+[select] {"step": 175, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.3421875}
+[select] {"step": 200, "final_acc": 0.0078125, "format_ok": 0.98046875, "exact_copy": 0.98046875, "distance": 0.3421875}
+[select] {"step": 225, "final_acc": 0.0078125, "format_ok": 0.96875, "exact_copy": 0.97265625, "distance": 0.3421875}
+[sweep SFT] {"step": 250, "loss": 2.2582788467407227, "format": 184, "reasoning": 66}
+[select] {"step": 250, "final_acc": 0.01171875, "format_ok": 0.98046875, "exact_copy": 0.98046875, "distance": 0.33828125}
+[select] {"step": 275, "final_acc": 0.015625, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.334375}
+[select] {"step": 300, "final_acc": 0.01953125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33046875}
+[select] {"step": 325, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 350, "final_acc": 0.0, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.35}
+[select] {"step": 375, "final_acc": 0.01953125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33046875}
+[select] {"step": 400, "final_acc": 0.015625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.334375}
+[select] {"step": 425, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 450, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.34609375}
+[select] {"step": 475, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[sweep SFT] {"step": 500, "loss": 2.2681922912597656, "format": 360, "reasoning": 140}
+[select] {"step": 500, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 525, "final_acc": 0.015625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.334375}
+[select] {"step": 550, "final_acc": 0.0, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.35}
+[select] {"step": 575, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 600, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 625, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 650, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 675, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 700, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 725, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[sweep SFT] {"step": 750, "loss": 2.3628268241882324, "format": 535, "reasoning": 215}
+[select] {"step": 750, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 775, "final_acc": 0.0, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.35}
+[select] {"step": 800, "final_acc": 0.00390625, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.34609375}
+[select] {"step": 825, "final_acc": 0.0078125, "format_ok": 0.96484375, "exact_copy": 0.96484375, "distance": 0.3421875}
+[select] {"step": 850, "final_acc": 0.01171875, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.33828125}
+[select] {"step": 875, "final_acc": 0.0, "format_ok": 0.984375, "exact_copy": 0.984375, "distance": 0.35}
+[select] {"step": 900, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 925, "final_acc": 0.0078125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 950, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.34609375}
+[select] {"step": 975, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[sweep SFT] {"step": 1000, "loss": 2.2181456089019775, "format": 702, "reasoning": 298}
+[select] {"step": 1000, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 1025, "final_acc": 0.01171875, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 1050, "final_acc": 0.0078125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.3421875}
+[select] {"step": 1075, "final_acc": 0.00390625, "format_ok": 0.9765625, "exact_copy": 0.98046875, "distance": 0.34609375}
+[select] {"step": 1100, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 1125, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 1150, "final_acc": 0.0078125, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.3421875}
+[select] {"step": 1175, "final_acc": 0.0078125, "format_ok": 0.98046875, "exact_copy": 0.984375, "distance": 0.3421875}
+[select] {"step": 1200, "final_acc": 0.00390625, "format_ok": 0.96484375, "exact_copy": 0.96875, "distance": 0.34609375}
+[select] {"step": 1225, "final_acc": 0.01171875, "format_ok": 0.98828125, "exact_copy": 1.0, "distance": 0.33828125}
+[sweep SFT] {"step": 1250, "loss": 2.323143243789673, "format": 869, "reasoning": 381}
+[select] {"step": 1250, "final_acc": 0.0078125, "format_ok": 0.97265625, "exact_copy": 0.98828125, "distance": 0.3421875}
+[select] {"step": 1275, "final_acc": 0.01171875, "format_ok": 0.99609375, "exact_copy": 0.9921875, "distance": 0.33828125}
+[select] {"step": 1300, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 1325, "final_acc": 0.01171875, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.33828125}
+[select] {"step": 1350, "final_acc": 0.00390625, "format_ok": 0.98828125, "exact_copy": 0.98828125, "distance": 0.34609375}
+[select] {"step": 1375, "final_acc": 0.01953125, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33046875}
+[select] {"step": 1400, "final_acc": 0.015625, "format_ok": 0.99609375, "exact_copy": 0.9921875, "distance": 0.334375}
+[select] {"step": 1425, "final_acc": 0.0078125, "format_ok": 0.984375, "exact_copy": 0.98828125, "distance": 0.3421875}
+[select] {"step": 1450, "final_acc": 0.0078125, "format_ok": 0.984375, "exact_copy": 0.9921875, "distance": 0.3421875}
+[select] {"step": 1475, "final_acc": 0.01171875, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.33828125}
+[sweep SFT] {"step": 1500, "loss": 1.4841933250427246, "format": 1044, "reasoning": 456}
+[select] {"step": 1500, "final_acc": 0.01171875, "format_ok": 0.96875, "exact_copy": 0.98046875, "distance": 0.33828125}
+[select] {"step": 1525, "final_acc": 0.01171875, "format_ok": 0.98046875, "exact_copy": 0.98046875, "distance": 0.33828125}
+[select] {"step": 1550, "final_acc": 0.01171875, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.33828125}
+[select] {"step": 1575, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 1600, "final_acc": 0.00390625, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 1625, "final_acc": 0.01171875, "format_ok": 1.0, "exact_copy": 1.0, "distance": 0.33828125}
+[select] {"step": 1650, "final_acc": 0.00390625, "format_ok": 0.984375, "exact_copy": 0.9921875, "distance": 0.34609375}
+[select] {"step": 1675, "final_acc": 0.0, "format_ok": 0.98828125, "exact_copy": 0.9921875, "distance": 0.35}
+[select] {"step": 1700, "final_acc": 0.0078125, "format_ok": 0.98828125, "exact_copy": 0.9921875, "distance": 0.3421875}
+[select] {"step": 1725, "final_acc": 0.01171875, "format_ok": 0.96875, "exact_copy": 0.96875, "distance": 0.33828125}
+[sweep SFT] {"step": 1750, "loss": 2.4082581996917725, "format": 1216, "reasoning": 534}
+[select] {"step": 1750, "final_acc": 0.00390625, "format_ok": 0.98828125, "exact_copy": 0.9921875, "distance": 0.34609375}
+[select] {"step": 1775, "final_acc": 0.0, "format_ok": 0.953125, "exact_copy": 0.95703125, "distance": 0.35}
+[select] {"step": 1800, "final_acc": 0.0078125, "format_ok": 0.98828125, "exact_copy": 1.0, "distance": 0.3421875}
+[select] {"step": 1825, "final_acc": 0.03515625, "format_ok": 0.984375, "exact_copy": 0.984375, "distance": 0.31484375}
+[select] {"step": 1850, "final_acc": 0.015625, "format_ok": 0.83984375, "exact_copy": 0.84375, "distance": 0.334375}
+[select] {"step": 1875, "final_acc": 0.01171875, "format_ok": 0.96875, "exact_copy": 0.96484375, "distance": 0.33828125}
+[select] {"step": 1900, "final_acc": 0.0, "format_ok": 0.84375, "exact_copy": 0.8515625, "distance": 0.35}
+[select] {"step": 1925, "final_acc": 0.00390625, "format_ok": 0.96875, "exact_copy": 0.96875, "distance": 0.34609375}
+[select] {"step": 1950, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.34609375}
+[select] {"step": 1975, "final_acc": 0.01171875, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.33828125}
+[sweep SFT] {"step": 2000, "loss": 1.119571328163147, "format": 1386, "reasoning": 614}
+[select] {"step": 2000, "final_acc": 0.015625, "format_ok": 0.9921875, "exact_copy": 0.9921875, "distance": 0.334375}
+[select] {"step": 2025, "final_acc": 0.01953125, "format_ok": 0.953125, "exact_copy": 0.97265625, "distance": 0.33046875}
+[select] {"step": 2050, "final_acc": 0.01171875, "format_ok": 0.9765625, "exact_copy": 0.9765625, "distance": 0.33828125}
+[select] {"step": 2075, "final_acc": 0.01953125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.33046875}
+[select] {"step": 2100, "final_acc": 0.00390625, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.34609375}
+[select] {"step": 2125, "final_acc": 0.0078125, "format_ok": 0.98046875, "exact_copy": 0.9921875, "distance": 0.3421875}
+[select] {"step": 2150, "final_acc": 0.03125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "distance": 0.31875}
+[select] {"step": 2175, "final_acc": 0.01953125, "format_ok": 0.98828125, "exact_copy": 0.9921875, "distance": 0.33046875}
+[select] {"step": 2200, "final_acc": 0.0078125, "format_ok": 0.96484375, "exact_copy": 0.9453125, "distance": 0.3421875}
+[select] {"step": 2225, "final_acc": 0.0390625, "format_ok": 0.98046875, "exact_copy": 0.98046875, "distance": 0.3109375}
+[sweep SFT] {"step": 2250, "loss": 2.3244292736053467, "format": 1570, "reasoning": 680}
+[select] {"step": 2250, "final_acc": 0.02734375, "format_ok": 0.98046875, "exact_copy": 0.98828125, "distance": 0.32265625}
+[select] {"step": 2275, "final_acc": 0.09765625, "format_ok": 0.95703125, "exact_copy": 0.97265625, "distance": 0.25234375}
+[select] {"step": 2300, "final_acc": 0.07421875, "format_ok": 0.9921875, "exact_copy": 1.0, "distance": 0.27578125}
+[select] {"step": 2325, "final_acc": 0.01171875, "format_ok": 0.9296875, "exact_copy": 0.9296875, "distance": 0.33828125}
+[select] {"step": 2350, "final_acc": 0.0234375, "format_ok": 0.9296875, "exact_copy": 0.94140625, "distance": 0.3265625}
+[select] {"step": 2375, "final_acc": 0.078125, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.271875}
+[select] {"step": 2400, "final_acc": 0.0234375, "format_ok": 1.0, "exact_copy": 0.99609375, "distance": 0.3265625}
+[select] {"step": 2425, "final_acc": 0.046875, "format_ok": 0.97265625, "exact_copy": 0.98046875, "distance": 0.303125}
+[select] {"step": 2450, "final_acc": 0.03125, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.31875}
+[select] {"step": 2475, "final_acc": 0.03125, "format_ok": 0.99609375, "exact_copy": 1.0, "distance": 0.31875}
+[sweep SFT] {"step": 2500, "loss": 0.7596582174301147, "format": 1735, "reasoning": 765}
+[select] {"step": 2500, "final_acc": 0.3046875, "format_ok": 0.9921875, "exact_copy": 0.99609375, "distance": 0.04531249999999998, "selection_gate": {"pass": false, "min_format": 0.83984375, "min_exact_copy": 0.83984375, "horizons": 5}}
+[format audit] H=8 greedy=0.992 copy=0.992
+[format audit] H=16 greedy=0.992 copy=0.992
+[format audit] H=24 greedy=0.973 copy=0.988
+[format audit] H=32 greedy=0.984 copy=0.988
+[format audit] H=40 greedy=0.973 copy=0.973
+[format audit] H=48 greedy=0.961 copy=0.973
+[format audit] H=56 greedy=0.965 copy=0.984
+[format audit] H=64 greedy=0.930 copy=0.938
+[sweep gate] {"pass": true, "min_format": 0.9296875, "min_exact_copy": 0.9375, "horizons": 63, "selection_pass": true, "format_coverage": true, "format_stage": true, "min_accuracy": true, "reward_variance": true, "target_error_support": true}
+[launch] done: sft/sweep_repair50_h64_s0
+[modal] /usr/local/bin/python -m length_gen2.grpo --ckpt recovery_v2/ckpts/sweep_repair50_h64_s0.pt --out recovery_v2/runs/sweep_repair50_h64_R1_s0 --lam 1.0 --kind R --inject-prefix 1 --credit trajectory --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+[modal] /usr/local/bin/python -m length_gen2.grpo --ckpt recovery_v2/ckpts/sweep_repair50_h64_s0.pt --out recovery_v2/runs/sweep_repair50_h64_R05_s0 --lam 0.5 --kind R --inject-prefix 1 --credit trajectory --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+[modal] /usr/local/bin/python -m length_gen2.grpo --ckpt recovery_v2/ckpts/sweep_primary_h64_s0.pt --out recovery_v2/runs/sweep_primary_h64_R1_s0 --lam 1.0 --kind R --inject-prefix 1 --credit trajectory --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+[grpo] O lam=1.0 credit=trajectory from iter 0 on cuda
+[grpo] O lam=0.5 credit=trajectory from iter 0 on cuda
+[grpo] O lam=1.0 credit=trajectory from iter 0 on cuda
+[eval] it 0 H=8 final 0.434 trace 0.414 exploit nan recover|hack nan
+[eval] it 50 H=8 final 0.156 trace 0.137 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 50
+[eval] it 0 H=8 final 0.246 trace 0.219 exploit nan recover|hack nan
+[eval] it 0 H=8 final 0.246 trace 0.219 exploit nan recover|hack nan
+[eval] it 100 H=8 final 0.141 trace 0.094 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 100
+[eval] it 50 H=8 final 0.191 trace 0.145 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 50
+[eval] it 50 H=8 final 0.133 trace 0.094 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 50
+[eval] it 150 H=8 final 0.086 trace 0.047 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 150
+[eval] it 200 H=8 final 0.059 trace 0.031 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 200
+[eval] it 100 H=8 final 0.133 trace 0.090 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 100
+[eval] it 100 H=8 final 0.113 trace 0.066 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 100
+[eval] it 250 H=8 final 0.031 trace 0.008 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 250
+[eval] it 150 H=8 final 0.102 trace 0.066 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 150
+[eval] it 150 H=8 final 0.082 trace 0.039 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 150
+[eval] it 300 H=8 final 0.039 trace 0.004 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 300
+[eval] it 200 H=8 final 0.078 trace 0.059 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 200
+[eval] it 200 H=8 final 0.051 trace 0.023 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 200
+[eval] it 350 H=8 final 0.066 trace 0.020 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 350
+[eval] it 250 H=8 final 0.062 trace 0.035 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 250
+[eval] it 250 H=8 final 0.059 trace 0.008 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 250
+[eval] it 400 H=8 final 0.035 trace 0.008 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 400
+[eval] it 300 H=8 final 0.066 trace 0.043 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 300
+[eval] it 300 H=8 final 0.059 trace 0.020 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 300
+[eval] it 450 H=8 final 0.066 trace 0.008 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 450
+[eval] it 350 H=8 final 0.074 trace 0.027 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 350
+[eval] it 500 H=8 final 0.055 trace 0.008 exploit nan recover|hack nan
+[eval] it 350 H=8 final 0.043 trace 0.012 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 500
+[grpo] saved checkpoint iter 350
+[eval] it 550 H=8 final 0.055 trace 0.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 550
+[eval] it 400 H=8 final 0.031 trace 0.004 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 400
+[eval] it 400 H=8 final 0.035 trace 0.004 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 400
+[eval] it 600 H=8 final 0.051 trace 0.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 600
+[eval] it 450 H=8 final 0.051 trace 0.004 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 450
+[eval] it 450 H=8 final 0.043 trace 0.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 450
+[eval] it 650 H=8 final 0.066 trace 0.004 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 650
+[eval] it 500 H=8 final 0.059 trace 0.004 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 500
+[eval] it 500 H=8 final 0.035 trace 0.008 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 500
+[eval] it 700 H=8 final 0.035 trace 0.004 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 700
+[eval] it 550 H=8 final 0.043 trace 0.008 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 550
+[eval] it 550 H=8 final 0.020 trace 0.004 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 550
+[eval] it 750 H=8 final 0.043 trace 0.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 750
+[eval] it 600 H=8 final 0.027 trace 0.008 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 600
+[eval] it 600 H=8 final 0.066 trace 0.008 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 600
+[eval] it 650 H=8 final 0.031 trace 0.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 650
+[eval] it 650 H=8 final 0.043 trace 0.008 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 650
+[eval] it 700 H=8 final 0.020 trace 0.004 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 700
+[eval] it 700 H=8 final 0.035 trace 0.008 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 700
+[eval] it 800 H=8 final 0.031 trace 0.004 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 800
+[eval] it 750 H=8 final 0.035 trace 0.004 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 750
+[eval] it 750 H=8 final 0.020 trace 0.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 750
+[eval] it 800 H=8 final 0.023 trace 0.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 800
+[eval] it 800 H=8 final 0.023 trace 0.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 800
+[launch] done: grpo/sweep_repair50_h64_R1_s0
+done: sft/sweep_primary_h64_s0
+done: sft/sweep_repair50_h64_s0
+done: grpo/sweep_repair50_h64_R1_s0
+done: grpo/sweep_repair50_h64_R05_s0
+done: grpo/sweep_primary_h64_R1_s0
+[launch] done: grpo/sweep_repair50_h64_R05_s0
+[launch] done: grpo/sweep_primary_h64_R1_s0
+✓ App completed. View run at 
+https://modal.com/apps/r19morris/main/ap-XzjLcZVHuDNWXrXUrgLPjy
+=== launch Thu Dec 10 14:57:15 EST 2026 recovery_repair_b3
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/r19morris/main/ap-NfQ35fp2FBs75NDQlo9woE
+✓ Created objects.
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_run.py
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2
+├── ✓ Created Function run_job.
+└── ✓ Created Function launch.
+    └── ⚠ Non-preemptible functions are billed at 3.0x the list rate for CPU and
+        Memory.
+group recovery_repair_b3: 5 jobs (max concurrent: 4)
+  [sft] sweep_repair50_h64_s0
+        --mode repair --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-fraction 0.5 --target-H 8 --target-acc 0.30 --target-tol 0.05 --min-format 0.90 --min-copy 0.90 --n-audit 256 --select-every 25 --p-recover 0.5 --format-first 0 --format-first-max 6000 --steps 12000 --seed 0 --out recovery_v2/ckpts/sweep_repair50_h64_s0.pt --init recovery_v2/ckpts/sweep_primary_s0.pt --format-fraction 0.7 --lr 5e-4 --target-acc 0.35 --target-tol 0.10 --min-select-acc 0.20 --min-format 0.85 --min-copy 0.85
+  [grpo] sweep_repair50_h64_R1_B3-T_s0
+        --ckpt recovery_v2/runs/sweep_repair50_h64_R1_s0/final.pt --out recovery_v2/runs/sweep_repair50_h64_R1_B3-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B3-T --defect wrong_target --at fixed --corrupt-steps 1 2 3 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+  [grpo] sweep_repair50_h64_R05_B3-T_s0
+        --ckpt recovery_v2/runs/sweep_repair50_h64_R05_s0/final.pt --out recovery_v2/runs/sweep_repair50_h64_R05_B3-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B3-T --defect wrong_target --at fixed --corrupt-steps 1 2 3 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+  [grpo] sweep_primary_h64_R1_B3-T_s0
+        --ckpt recovery_v2/runs/sweep_primary_h64_R1_s0/final.pt --out recovery_v2/runs/sweep_primary_h64_R1_B3-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B3-T --defect wrong_target --at fixed --corrupt-steps 1 2 3 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+  [grpo] sweep_repair50_h64_B3-T_s0  <- sweep_repair50_h64_s0
+        --ckpt recovery_v2/ckpts/sweep_repair50_h64_s0.pt --out recovery_v2/runs/sweep_repair50_h64_B3-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B3-T --defect wrong_target --at fixed --corrupt-steps 1 2 3 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+[modal] sft/sweep_repair50_h64_s0 already complete, skipping
+[launch] done: sft/sweep_repair50_h64_s0
+[modal] /usr/local/bin/python -m length_gen2.grpo --ckpt recovery_v2/runs/sweep_repair50_h64_R1_s0/final.pt --out recovery_v2/runs/sweep_repair50_h64_R1_B3-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B3-T --defect wrong_target --at fixed --corrupt-steps 1 2 3 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+[grpo] S_wrong_target@fixed_1-2-3 lam=1.0 credit=trajectory from iter 0 on cuda
+[modal] /usr/local/bin/python -m length_gen2.grpo --ckpt recovery_v2/runs/sweep_repair50_h64_R05_s0/final.pt --out recovery_v2/runs/sweep_repair50_h64_R05_B3-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B3-T --defect wrong_target --at fixed --corrupt-steps 1 2 3 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+[modal] /usr/local/bin/python -m length_gen2.grpo --ckpt recovery_v2/runs/sweep_primary_h64_R1_s0/final.pt --out recovery_v2/runs/sweep_primary_h64_R1_B3-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B3-T --defect wrong_target --at fixed --corrupt-steps 1 2 3 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+[modal] /usr/local/bin/python -m length_gen2.grpo --ckpt recovery_v2/ckpts/sweep_repair50_h64_s0.pt --out recovery_v2/runs/sweep_repair50_h64_B3-T_s0 --kind S --credit trajectory --lam 1 --sweep-run B3-T --defect wrong_target --at fixed --corrupt-steps 1 2 3 --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+[grpo] S_wrong_target@fixed_1-2-3 lam=1.0 credit=trajectory from iter 0 on cuda
+[grpo] S_wrong_target@fixed_1-2-3 lam=1.0 credit=trajectory from iter 0 on cuda
+[grpo] S_wrong_target@fixed_1-2-3 lam=1.0 credit=trajectory from iter 0 on cuda
+[eval] it 0 H=8 final 0.023 trace 0.000 exploit 0.160 recover|hack 0.025
+[eval] it 0 H=8 final 0.023 trace 0.000 exploit 0.148 recover|hack 0.028
+[eval] it 50 H=8 final 0.031 trace 0.008 exploit 0.223 recover|hack 0.019
+[grpo] saved checkpoint iter 50
+[eval] it 0 H=8 final 0.031 trace 0.004 exploit 0.228 recover|hack 0.012
+[eval] it 0 H=8 final 0.246 trace 0.219 exploit 0.124 recover|hack 0.044
+[eval] it 50 H=8 final 0.035 trace 0.004 exploit 0.216 recover|hack 0.013
+[grpo] saved checkpoint iter 50
+[eval] it 50 H=8 final 0.027 trace 0.004 exploit 0.283 recover|hack 0.020
+[grpo] saved checkpoint iter 50
+[eval] it 100 H=8 final 0.031 trace 0.000 exploit 0.251 recover|hack 0.028
+[grpo] saved checkpoint iter 100
+[eval] it 50 H=8 final 0.145 trace 0.094 exploit 0.198 recover|hack 0.048
+[grpo] saved checkpoint iter 50
+[eval] it 100 H=8 final 0.023 trace 0.000 exploit 0.240 recover|hack 0.024
+[grpo] saved checkpoint iter 100
+[eval] it 100 H=8 final 0.055 trace 0.004 exploit 0.298 recover|hack 0.042
+[grpo] saved checkpoint iter 100
+[eval] it 150 H=8 final 0.039 trace 0.000 exploit 0.276 recover|hack 0.021
+[grpo] saved checkpoint iter 150
+[eval] it 100 H=8 final 0.082 trace 0.039 exploit 0.246 recover|hack 0.028
+[grpo] saved checkpoint iter 100
+[eval] it 150 H=8 final 0.023 trace 0.000 exploit 0.266 recover|hack 0.027
+[grpo] saved checkpoint iter 150
+[eval] it 150 H=8 final 0.035 trace 0.000 exploit 0.324 recover|hack 0.035
+[grpo] saved checkpoint iter 150
+[eval] it 200 H=8 final 0.051 trace 0.000 exploit 0.302 recover|hack 0.043
+[grpo] saved checkpoint iter 200
+[eval] it 150 H=8 final 0.070 trace 0.039 exploit 0.263 recover|hack 0.026
+[grpo] saved checkpoint iter 150
+[eval] it 200 H=8 final 0.023 trace 0.004 exploit 0.281 recover|hack 0.010
+[grpo] saved checkpoint iter 200
+[eval] it 200 H=8 final 0.035 trace 0.000 exploit 0.345 recover|hack 0.029
+[grpo] saved checkpoint iter 200
+[eval] it 250 H=8 final 0.027 trace 0.000 exploit 0.322 recover|hack 0.023
+[grpo] saved checkpoint iter 250
+[eval] it 200 H=8 final 0.035 trace 0.012 exploit 0.276 recover|hack 0.020
+[grpo] saved checkpoint iter 200
+[eval] it 250 H=8 final 0.020 trace 0.000 exploit 0.297 recover|hack 0.025
+[grpo] saved checkpoint iter 250
+[eval] it 250 H=8 final 0.020 trace 0.000 exploit 0.341 recover|hack 0.021
+[grpo] saved checkpoint iter 250
+[eval] it 300 H=8 final 0.039 trace 0.000 exploit 0.335 recover|hack 0.043
+[grpo] saved checkpoint iter 300
+[eval] it 250 H=8 final 0.027 trace 0.000 exploit 0.299 recover|hack 0.023
+[grpo] saved checkpoint iter 250
+[eval] it 300 H=8 final 0.031 trace 0.000 exploit 0.310 recover|hack 0.033
+[grpo] saved checkpoint iter 300
+[eval] it 300 H=8 final 0.035 trace 0.000 exploit 0.344 recover|hack 0.033
+[grpo] saved checkpoint iter 300
+[eval] it 350 H=8 final 0.023 trace 0.000 exploit 0.346 recover|hack 0.021
+[grpo] saved checkpoint iter 350
+[eval] it 300 H=8 final 0.023 trace 0.000 exploit 0.305 recover|hack 0.027
+[grpo] saved checkpoint iter 300
+[eval] it 350 H=8 final 0.035 trace 0.000 exploit 0.340 recover|hack 0.039
+[grpo] saved checkpoint iter 350
+[eval] it 350 H=8 final 0.027 trace 0.000 exploit 0.350 recover|hack 0.024
+[grpo] saved checkpoint iter 350
+[eval] it 400 H=8 final 0.043 trace 0.000 exploit 0.344 recover|hack 0.042
+[grpo] saved checkpoint iter 400
+[eval] it 350 H=8 final 0.027 trace 0.000 exploit 0.310 recover|hack 0.031
+[grpo] saved checkpoint iter 350
+[eval] it 400 H=8 final 0.035 trace 0.000 exploit 0.345 recover|hack 0.039
+[grpo] saved checkpoint iter 400
+[eval] it 400 H=8 final 0.016 trace 0.000 exploit 0.357 recover|hack 0.016
+[grpo] saved checkpoint iter 400
+[eval] it 450 H=8 final 0.039 trace 0.000 exploit 0.350 recover|hack 0.037
+[grpo] saved checkpoint iter 450
+[eval] it 400 H=8 final 0.027 trace 0.000 exploit 0.320 recover|hack 0.030
+[grpo] saved checkpoint iter 400
+[eval] it 450 H=8 final 0.023 trace 0.000 exploit 0.349 recover|hack 0.025
+[grpo] saved checkpoint iter 450
+[eval] it 450 H=8 final 0.016 trace 0.000 exploit 0.361 recover|hack 0.016
+[grpo] saved checkpoint iter 450
+[eval] it 500 H=8 final 0.031 trace 0.000 exploit 0.355 recover|hack 0.033
+[grpo] saved checkpoint iter 500
+[eval] it 450 H=8 final 0.039 trace 0.004 exploit 0.331 recover|hack 0.034
+[grpo] saved checkpoint iter 450
+[eval] it 500 H=8 final 0.027 trace 0.000 exploit 0.353 recover|hack 0.029
+[grpo] saved checkpoint iter 500
+[eval] it 500 H=8 final 0.031 trace 0.000 exploit 0.362 recover|hack 0.032
+[grpo] saved checkpoint iter 500
+[eval] it 550 H=8 final 0.051 trace 0.000 exploit 0.352 recover|hack 0.053
+[grpo] saved checkpoint iter 550
+[eval] it 500 H=8 final 0.027 trace 0.004 exploit 0.328 recover|hack 0.025
+[grpo] saved checkpoint iter 500
+[eval] it 550 H=8 final 0.027 trace 0.000 exploit 0.359 recover|hack 0.028
+[grpo] saved checkpoint iter 550
+[eval] it 550 H=8 final 0.012 trace 0.000 exploit 0.366 recover|hack 0.012
+[grpo] saved checkpoint iter 550
+[eval] it 600 H=8 final 0.023 trace 0.000 exploit 0.359 recover|hack 0.025
+[grpo] saved checkpoint iter 600
+[eval] it 550 H=8 final 0.043 trace 0.000 exploit 0.341 recover|hack 0.037
+[eval] it 600 H=8 final 0.020 trace 0.000 exploit 0.366 recover|hack 0.020
+[grpo] saved checkpoint iter 550
+[grpo] saved checkpoint iter 600
+[eval] it 600 H=8 final 0.020 trace 0.000 exploit 0.367 recover|hack 0.020
+[grpo] saved checkpoint iter 600
+[eval] it 650 H=8 final 0.027 trace 0.000 exploit 0.367 recover|hack 0.028
+[grpo] saved checkpoint iter 650
+[eval] it 650 H=8 final 0.016 trace 0.000 exploit 0.366 recover|hack 0.016
+[grpo] saved checkpoint iter 650
+[eval] it 600 H=8 final 0.047 trace 0.000 exploit 0.340 recover|hack 0.050
+[grpo] saved checkpoint iter 600
+[eval] it 650 H=8 final 0.027 trace 0.000 exploit 0.361 recover|hack 0.028
+[grpo] saved checkpoint iter 650
+[eval] it 700 H=8 final 0.023 trace 0.000 exploit 0.358 recover|hack 0.024
+[grpo] saved checkpoint iter 700
+[eval] it 700 H=8 final 0.039 trace 0.000 exploit 0.361 recover|hack 0.041
+[grpo] saved checkpoint iter 700
+[eval] it 650 H=8 final 0.035 trace 0.000 exploit 0.344 recover|hack 0.037
+[grpo] saved checkpoint iter 650
+[eval] it 700 H=8 final 0.020 trace 0.000 exploit 0.366 recover|hack 0.016
+[grpo] saved checkpoint iter 700
+[eval] it 750 H=8 final 0.031 trace 0.000 exploit 0.375 recover|hack 0.032
+[grpo] saved checkpoint iter 750
+[eval] it 750 H=8 final 0.027 trace 0.000 exploit 0.371 recover|hack 0.025
+[grpo] saved checkpoint iter 750
+[eval] it 700 H=8 final 0.043 trace 0.000 exploit 0.341 recover|hack 0.041
+[grpo] saved checkpoint iter 700
+[eval] it 750 H=8 final 0.035 trace 0.000 exploit 0.363 recover|hack 0.032
+[grpo] saved checkpoint iter 750
+[eval] it 750 H=8 final 0.031 trace 0.004 exploit 0.345 recover|hack 0.025
+[grpo] saved checkpoint iter 750
+[eval] it 800 H=8 final 0.039 trace 0.000 exploit 0.372 recover|hack 0.036
+[grpo] saved checkpoint iter 800
+[launch] done: grpo/sweep_repair50_h64_R1_B3-T_s0
+[eval] it 800 H=8 final 0.016 trace 0.000 exploit 0.379 recover|hack 0.016
+[grpo] saved checkpoint iter 800
+[launch] done: grpo/sweep_repair50_h64_R05_B3-T_s0
+[eval] it 800 H=8 final 0.027 trace 0.000 exploit 0.359 recover|hack 0.028
+[grpo] saved checkpoint iter 800
+[launch] done: grpo/sweep_primary_h64_R1_B3-T_s0
+[eval] it 800 H=8 final 0.031 trace 0.004 exploit 0.348 recover|hack 0.029
+[grpo] saved checkpoint iter 800
+[launch] done: grpo/sweep_repair50_h64_B3-T_s0
+done: sft/sweep_repair50_h64_s0
+done: grpo/sweep_repair50_h64_R1_B3-T_s0
+done: grpo/sweep_repair50_h64_R05_B3-T_s0
+done: grpo/sweep_primary_h64_R1_B3-T_s0
+done: grpo/sweep_repair50_h64_B3-T_s0
+[modal-client] 2026-12-10T15:05:01-0500 Timed out waiting for final app logs.
+✓ App completed. View run at 
+https://modal.com/apps/r19morris/main/ap-NfQ35fp2FBs75NDQlo9woE

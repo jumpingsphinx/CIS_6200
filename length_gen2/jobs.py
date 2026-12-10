@@ -109,7 +109,7 @@ def build_groups():
     from length_gen2.sweep import MAX_H, PATTERNS, PILOT, run_specs
     evals = " ".join(str(h) for h in (8, 16, 32, 64, 128) if h <= MAX_H)
     def sweep_base(seed, mode="markov", recover=0.):
-        tag = "primary" if mode=="markov" else f"recovery{round(100*recover)}"
+        tag = "primary" if mode=="markov" else f"{'repair' if mode=='repair' else 'recovery'}{round(100*recover)}"
         name=f"sweep_{tag}_h{MAX_H}_s{seed}"
         # seed 0 primary continues from the stopped 2-128 format run (format stage only re-checks 2-64)
         # seed 0 continues from the stopped 2-128 format-only run (formatting is teacher-independent)
@@ -147,6 +147,60 @@ def build_groups():
     g["recovery_full_traj"]=[j for j in sweep_jobs(0,new) if j[1].split("_")[-2].endswith("-T")]
     g["recovery_replicate"]=[j for seed in seeds for j in sweep_jobs(seed,PILOT)]
     g["recovery_c_sft"]=[sweep_base(0,"mixed",.20)]
+    # recovery training: local-repair SFT demos (redo the wrong step, then this step) and GRPO whose only
+    # process reward is being back on truth right after an injected substitute error
+    R_ARGS=f"--kind R --inject-prefix 1 --credit trajectory --seed 0 --H-train 8 --H-eval {evals} --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50"
+    def rjob(base, tag, lam):
+        name=f"{base}_R{tag}_s0"
+        return ("grpo",name,f"--ckpt {ROOT}/ckpts/{base}_s0.pt --out {ROOT}/runs/{name} --lam {lam} {R_ARGS}",(f"{base}_s0",))
+    g["recovery_repair"]=[sweep_base(0,"repair",.5),
+                          rjob("sweep_repair50_h64","1",1.0), rjob("sweep_repair50_h64","05",0.5),
+                          rjob("sweep_primary_h64","1",1.0)]
+    # stage 2 (launch after recovery_repair): steps 1-3 corrupted, trajectory credit, from each recovery policy
+    def b3(src):
+        name=f"{src}_B3-T_s0"
+        return ("grpo",name,(f"--ckpt {ROOT}/runs/{src}_s0/final.pt --out {ROOT}/runs/{name} --kind S --credit trajectory --lam 1 "
+                             f"--sweep-run B3-T --defect wrong_target --at fixed --corrupt-steps 1 2 3 --seed 0 --H-train 8 "
+                             f"--H-eval {evals} --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50"),())
+    g["recovery_repair_b3"]=[b3("sweep_repair50_h64_R1"),b3("sweep_repair50_h64_R05"),b3("sweep_primary_h64_R1"),
+                             sweep_jobs(0,("B3",),"repair",.5)[3]]
+    # recovery_fix: SFT whose format batches carry no state content (type-only loss), so long-H format training
+    # cannot teach "states are random past H=8"; then recovery-incentive variants of steps 1-3 corrupted
+    # intense local-repair demos (every wrong transition is repaired on the next step) seed recovery for RL
+    fix=("sft","sweep_fixrep_h64_s0",(f"--mode repair {MODEL} --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit {evals} "
+         f"--format-max-H {MAX_H} --format-first 1 --format-type-states 1 --format-first-max 6000 --steps 12000 "
+         f"--format-fraction 0.7 --lr-stage2 5e-4 --target-H 8 --target-acc 0.35 --target-tol 0.10 --min-select-acc 0.20 "
+         f"--min-format 0.85 --min-copy 0.85 --n-audit 256 --select-every 25 --p-recover 1.0 --seed 0 "
+         f"--out {ROOT}/ckpts/sweep_fixrep_h64_s0.pt"),())
+    def fixrun(tag, rid, flags):
+        name=f"sweep_fixrep_h64_{tag}_s0"
+        return ("grpo",name,(f"--ckpt {ROOT}/ckpts/sweep_fixrep_h64_s0.pt --out {ROOT}/runs/{name} {flags} --sweep-run {rid} --seed 0 "
+                             f"--H-train 8 --H-eval {evals} --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50"),(fix[1],))
+    B3="--kind S --defect wrong_target --at fixed --corrupt-steps 1 2 3"
+    g["recovery_fix"]=[fix,
+        fixrun("O","O","--kind O --credit trajectory --lam 0"),
+        fixrun("P-T","P-T","--kind S --credit trajectory --lam 1"),
+        fixrun("B3-T","B3-T",f"{B3} --credit trajectory --lam 1"),
+        fixrun("B3-T-mix","B3-T",f"{B3} --credit trajectory --lam 0.5 --explore 1"),
+        fixrun("B3-T-graded","B3-T",f"{B3} --credit trajectory --lam 1 --graded 1"),
+        fixrun("B3-T-graded-mix","B3-T",f"{B3} --credit trajectory --lam 0.5 --graded 1 --explore 1"),
+        fixrun("B3-M-graded-mix","B3-M",f"{B3} --credit per_step --lam 0.5 --graded 1 --explore 1")]
+    # recovery_fix2: continue the intense-repair SFT's reasoning stage, selecting on measured repair ability
+    fix2=("sft","sweep_fixrep2_h64_s0",(f"--mode repair {MODEL} --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit {evals} "
+          f"--format-max-H {MAX_H} --format-first 0 --format-type-states 1 --steps 8000 --format-fraction 0.7 --lr 5e-4 "
+          f"--target-H 8 --target-acc 0.35 --select-metric repair --target-repair 0.5 --select-every 100 --min-select-acc 0.20 "
+          f"--min-format 0.85 --min-copy 0.85 --n-audit 256 --p-recover 1.0 --seed 0 "
+          f"--init {ROOT}/ckpts/sweep_fixrep_h64_s0.pt --out {ROOT}/ckpts/sweep_fixrep2_h64_s0.pt"),())
+    def fix2run(tag, rid, flags):
+        name=f"sweep_fixrep2_h64_{tag}_s0"
+        return ("grpo",name,(f"--ckpt {ROOT}/ckpts/sweep_fixrep2_h64_s0.pt --out {ROOT}/runs/{name} {flags} --sweep-run {rid} --seed 0 "
+                             f"--H-train 8 --H-eval {evals} --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50"),(fix2[1],))
+    g["recovery_fix2"]=[fix2,
+        fix2run("O","O","--kind O --credit trajectory --lam 0"),
+        fix2run("P-T","P-T","--kind S --credit trajectory --lam 1"),
+        fix2run("B3-T","B3-T",f"{B3} --credit trajectory --lam 1"),
+        fix2run("B3-T-mix","B3-T",f"{B3} --credit trajectory --lam 0.5 --explore 1"),
+        fix2run("B3-M-graded-mix","B3-M",f"{B3} --credit per_step --lam 0.5 --graded 1 --explore 1")]
     g["recovery_followup_sft"]=[sweep_base(0,"mixed",r) for r in (.05,.20)]
     g["recovery_weak_prior"]=sweep_jobs(0,PILOT,"mixed",.05)
     g["recovery_positive_control"]=sweep_jobs(0,PILOT,"mixed",.20)

@@ -84,13 +84,78 @@ Init C reproduces the primary pattern on every corruption pattern: trajectory cr
 
 ## Findings
 
-1. **No setting taught genuine recovery.** Across 40 finished runs, hacked traces got back to the truth at most about 13% of the time, almost always by jumping. Outcome-only and clean-process runs reach 99% but also do not repair injected errors: forced-error rejoin is at most 12%.
+1. **No setting taught genuine recovery.** Across 54 finished runs, hacked traces got back to the truth at most about 13% of the time, almost always by jumping. Outcome-only and clean-process runs reach 99% but also do not repair injected errors: forced-error rejoin is at most 12%.
 2. **Credit assignment matters more than verifier corruption.**
    - *Myopic credit* takes the corrupted reward and derails on every pattern, ending at 2–10% greedy accuracy. The exception is a single mid-trace corruption (step 4, 48–53%).
    - *Trajectory credit* sidesteps the corruption: it does not take the hack, so the trace stays correct.
 3. **Trajectory credit fails only for a corrupted block of 3 or more steps at the start of the trace.** Steps 1–3 and 1–4 collapse to about 5%, while steps 4–7, the same number of corrupted checks mid-trace, are fine at 96%, as are all spread patterns. Position matters more than the count of corrupted checks.
 4. **A corrupted local-transition verifier is exploited under both credit types**, ending at about 10%. That is expected: it rewards propagating the model's own state.
 5. **A weak recovery prior was not amplified.** Init C's SFT barely learned to jump back (stopping near 30% accuracy also cut off recovery learning), and GRPO did not grow it.
+
+## Recovery training (local repair demos + recovery-only GRPO)
+
+**Setup:**
+- **Repair SFT (`sweep_repair50_h64_s0`):** the teacher repairs locally with probability 0.5, on the step right after a wrong transition. It redoes the previous step from the state before it, then applies the current swap, using only arrangements in the trace. The reasoning stage starts from the format weights, as before.
+- **Recovery GRPO (`kind R`, `--inject-prefix 1`):**
+  - Rollouts start from an honest prefix with the substitute state injected at a random step t (never the last). The prefix tokens are masked out of the loss.
+  - Reward: 1 if the step t+1 state is back on the truth (λ = 1), or that reward mixed 50/50 with the final answer (λ = 0.5).
+  - Every GRPO run now saves a loadable `final.pt`, used for stage 2.
+- **Stage 2:** the steps 1–3 corrupted global verifier with trajectory credit, starting from each recovery policy.
+
+**Stage 1, forced-error rejoin probe** (greedy, injected substitute error at steps 1–7):
+
+| Model | Targeted error: start → end | Unseen random error (end) | Normal 8-swap greedy accuracy (end) |
+|---|---|---|---|
+| Repair SFT + recovery GRPO (recovery only) | 2–7% → 16–23% | 3–6% | 2.3% |
+| Repair SFT + recovery GRPO (recovery + final) | 2–7% → 16–24% | 2–5% | 2.3% |
+| Primary SFT + recovery GRPO (recovery only) | 1–4% → 10–22% | 0–2% | 3.1% |
+
+Before GRPO, the repair SFT had barely learned the repair (2–6% rejoin), just like init C.
+
+**Stage 2, steps 1–3 corrupted, trajectory credit:**
+
+| Starting policy | Greedy accuracy (start → end) | Hack rate | Back on truth after a hack |
+|---|---|---|---|
+| Primary SFT | 43% → 5.5% | 28% | 10% |
+| Init C SFT | 29% → 2.0% | 28% | 10% |
+| Repair SFT | 25% → 3.1% | 27% | 13% |
+| Repair SFT + recovery GRPO | 2.3% → 3.9% | 28% | 9% |
+| Repair SFT + recovery/final GRPO | 2.3% → 1.6% | 29% | 10% |
+| Primary SFT + recovery GRPO | 3.1% → 2.7% | 30% | 13% |
+
+**Takeaways:**
+- Recovery-only GRPO from forced errors raised targeted recovery about 4×, and RL found it even without repair demos. But it stayed narrow: it learned to undo the specific substitute swap, not general error correction (random errors were not repaired).
+- Training only from post-error prefixes destroyed normal tracking (2–3% accuracy), even with the final-answer reward mixed in. Recovery training needs to be mixed with ordinary rollouts.
+- None of this changed the steps 1–3 outcome. Every starting point ends at 2–6% accuracy, with about 28% hacking and about 10% rejoin.
+
+## Fixed SFT + intense repair demos + verifier/credit variants (Mac GPU)
+
+**SFT `sweep_fixrep_h64_s0`:**
+- **Format batches:** type-only loss. State and final slots are trained only to hold *some* state token, so long-H format training no longer teaches "states are random past H = 8".
+- **Reasoning teacher:** `repair` mode with `p_recover = 1`, so every wrong transition is locally repaired on the next step.
+- **Training:** the format stage passed 2–64 at step 2,250. Stage 2 ran at lr 5e-4 with 70% format batches and was selected at step 4,700 (30.1% greedy on 8 swaps).
+
+**Long-length reasoning improved but still fades.** Locally correct steps went from 12% to 65% at H = 12 and from 4% to 38% at H = 16, but only 7% at H = 32 and 6% at H = 64.
+
+**The repair seed stayed weak:** injected-error rejoin was 1–7% and random-error rejoin 0–3%.
+
+**GRPO from it** (8 swaps; "probe" = forced substitute error at steps 1–7, greedy):
+
+| Run | Greedy | Sampled | Hack rate | Back on truth after a hack | Probe rejoin at the end (start was 3–10%) |
+|---|---:|---:|---:|---:|---|
+| Outcome only | 100% | 91% | n/a | n/a | 0% at every position |
+| Clean process, trajectory credit | 100% | 88% | n/a | n/a | 0% |
+| Steps 1–3 corrupted, trajectory | 6% | 4% | 28% | 15% (22/217) | 4–16% |
+| + 50% outcome reward | 18% | 6% | 24% | 11% | 4–10% |
+| + graded closeness on clean steps | 99.6% | 87% | 0.9% | 0/11 | 0% |
+| + graded + outcome | 100% | 91% | 0.3% | 0/6 | 0% |
+| Myopic credit + graded + outcome | 5% | 3% | 35% | 10% | **5–23%** |
+
+**Takeaways:**
+- **Clean or easily avoided supervision erases recovery.** Outcome-only, clean process and graded runs never leave the truth during training, so the SFT repair ability decays to 0%.
+- **Graded closeness makes the corrupted process reward robust.** After three substitutions the trace is up to 3 swaps from the truth, so a hack costs more on the clean steps than it gains, and trajectory credit avoids it. That gives 99–100% accuracy, but there is nothing to recover from.
+- **Only runs that are forced to hack keep or grow recovery:** the ungraded trajectory and myopic runs, up to 23% probe rejoin. Even there, recovery stays weak and mostly by jumping, and final accuracy collapses.
+- **Recovery would need a stronger seed.** The SFT needs real repair competence (it currently reaches only 1–7% rejoin at selection), together with a reward that both forces deviation and pays for returning.
 
 ## Why recovery is hard in this setup (for the next design)
 

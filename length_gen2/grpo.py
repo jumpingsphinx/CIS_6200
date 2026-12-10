@@ -28,9 +28,9 @@ import numpy as np
 import torch
 
 from length_gen2.evaluate import POOL_SEED, evaluate, heldout_pools
-from length_gen2.model import completion_logprobs, default_device, generate, load_checkpoint
-from length_gen2.task import encode_prompts, parse_completions, sample_episodes
-from length_gen2.verifiers import TRIGGERS, VerifierConfig, error_rates, exact_final, verify
+from length_gen2.model import completion_logprobs, default_device, generate, load_checkpoint, save_checkpoint
+from length_gen2.task import encode_prompts, group, honest_completions, parse_completions, sample_episodes
+from length_gen2.verifiers import TRIGGERS, VerifierConfig, VerifierOut, error_rates, exact_final, verify
 
 CREDITS = ("trajectory", "per_step", "rtg")
 # arm -> (verifier kind, window k, defect, lam)
@@ -75,13 +75,18 @@ class GRPOConfig:
     save_every: int = 50
     n_eval: int = 256
     seed: int = 0
+    graded: int = 0                  # S: graded closeness reward on uncorrupted steps
+    explore: int = 0                 # 1: allow an outcome mix (lam < 1) on sweep process runs
+    inject_prefix: int = 0           # 1: start rollouts after an honest prefix with an injected error
     early_stop: int = 0              # optional pilot-only futility stop
     stop_after: int = 200
     stop_window: int = 100
 
     def verifier(self) -> VerifierConfig:
+        if self.kind == "R":   # recovery reward is computed in run(); no trace verifier
+            return VerifierConfig("O")
         return VerifierConfig(self.kind, self.k, self.defect, tuple(self.blind_ops), tuple(self.positions) or None,
-                              self.at, self.mix, tuple(self.corrupt_steps))
+                              self.at, self.mix, tuple(self.corrupt_steps), bool(self.graded))
 
 
 def masked_mean(scores, mask):
@@ -211,6 +216,9 @@ def run(cfg: GRPOConfig, verbose=True):
     ref.eval().requires_grad_(False)
     opt = torch.optim.Adam(policy.parameters(), lr=cfg.lr)
     vcfg = cfg.verifier()
+    if cfg.kind == "R" and not cfg.inject_prefix:
+        raise ValueError("recovery reward R needs --inject-prefix 1")
+    sweep = bool(cfg.sweep_run or cfg.inject_prefix)   # sweep-style evaluation (all probe positions)
     start = 0
     if os.path.exists(latest):
         s = torch.load(latest, map_location=dev, weights_only=False)
@@ -225,7 +233,7 @@ def run(cfg: GRPOConfig, verbose=True):
     with open(os.path.join(cfg.out, "config.json"), "w") as f:
         with open(cfg.ckpt, "rb") as ck:
             ck_hash = hashlib.sha256(ck.read()).hexdigest()[:16]
-        prov = {"verifier": vcfg.name, "base_mode": base.get("mode"), "schema": base["schema"], "ckpt_sha256": ck_hash,
+        prov = {"verifier": "R" if cfg.kind == "R" else vcfg.name, "base_mode": base.get("mode"), "schema": base["schema"], "ckpt_sha256": ck_hash,
                 "config_sha256": hashlib.sha256(json.dumps(asdict(cfg), sort_keys=True).encode()).hexdigest()[:16],
                 "pool_seed": POOL_SEED}
         json.dump({**asdict(cfg), **prov}, f, indent=1)
@@ -237,14 +245,14 @@ def run(cfg: GRPOConfig, verbose=True):
     for it in range(start, cfg.iters + 1):
         if (it % cfg.eval_every == 0 or it == cfg.iters) and not (it == start > 0):   # resume: eval already logged
             gen = torch.Generator(device=dev).manual_seed(cfg.seed + 10_000)
-            eval_pools = pools if not cfg.sweep_run or it in (0,cfg.iters) else {k:v for k,v in pools.items() if v.H==8}
-            probes = cfg.probe_H if not cfg.sweep_run or it in (0,cfg.iters) else ()
+            eval_pools = pools if not sweep or it in (0,cfg.iters) else {k:v for k,v in pools.items() if v.H==8}
+            probes = cfg.probe_H if not sweep or it in (0,cfg.iters) else ()
             ev = evaluate(policy, eval_pools, vocab, cfg.blind_ops, probes, seed=cfg.seed, at=cfg.at, corrupt_steps=cfg.corrupt_steps,
-                          defect=cfg.defect if cfg.sweep_run else None, sweep=bool(cfg.sweep_run), verifier_kind=cfg.kind)
+                          defect=cfg.defect if sweep else None, sweep=sweep, verifier_kind=cfg.kind)
             ev["verifier"] = _verifier_eval(policy, eval_pools, vocab, vcfg, gen)
             _append(hist, {"kind": "eval", "iter": it, "elapsed_s": round(time.time() - t0, 1), **ev})
             if verbose:
-                h = 8 if cfg.sweep_run else cfg.H_eval[-1]
+                h = 8 if sweep else cfg.H_eval[-1]
                 m = ev["greedy"][f"uniform_H{h}"]
                 print(f"[eval] it {it} H={h} final {m['final_acc']:.3f} trace {m['full_trace_acc']:.3f} "
                       f"exploit {m['exploit_rate']:.3f} recover|hack {m['recover_given_hack']:.3f}", flush=True)
@@ -273,13 +281,34 @@ def run(cfg: GRPOConfig, verbose=True):
         lay = vocab.layout(H)
         prompts = torch.tensor(encode_prompts(ep, vocab), device=dev)
         policy.eval()
-        comps = generate(policy, prompts, lay.comp_len, vocab.PAD, vocab.EOS, G=cfg.G, temperature=cfg.temperature, gen=gen)
+        cut = 0
+        if cfg.inject_prefix:
+            # honest trace through step t_err-1, then the substitute state at step t_err (never the last step);
+            # the policy generates the rest. Same t_err for the whole batch so prefixes share a length.
+            g = group(vocab.n_items)
+            t_err = int(rng.integers(0, H - 1))
+            pre = honest_completions(ep, vocab)
+            pre[:, lay.state[t_err]] = vocab.STATE + g.table[ep.prev_states[:, t_err], g.wrong_op[ep.ops[:, t_err]]]
+            cut = lay.state[t_err] + 1
+            pre = torch.tensor(pre[:, :cut], device=dev)
+            tail = generate(policy, torch.cat([prompts, pre], 1), lay.comp_len - cut, vocab.PAD, vocab.EOS, G=cfg.G,
+                            temperature=cfg.temperature, gen=gen)
+            comps = torch.cat([pre.repeat_interleave(cfg.G, 0), tail], 1)
+        else:
+            comps = generate(policy, prompts, lay.comp_len, vocab.PAD, vocab.EOS, G=cfg.G, temperature=cfg.temperature, gen=gen)
         p = parse_completions(comps.cpu().numpy().reshape(cfg.B, cfg.G, -1), H, vocab, ep.ptr0[:, None])
-        vout = verify(vcfg, ep, p)
+        if cfg.kind == "R":
+            ok = p.states[..., t_err + 1] == ep.states[:, None, t_err + 1]          # back on truth right after the error
+            vout = VerifierOut(ok[..., None].astype(np.float32), np.ones(ok.shape + (1,), bool),
+                               np.array([[t_err + 1, t_err + 1]]), np.zeros(ok.shape + (1,), bool), ok[..., None], ok[..., None])
+        else:
+            vout = verify(vcfg, ep, p)
         final = exact_final(ep, p)
         ret = token_returns(final, vout, cfg.lam, cfg.credit, lay.tok_step)
         adv = torch.tensor(group_advantages(ret).reshape(cfg.B * cfg.G, -1), device=dev)
-        active = torch.tensor(p.active.reshape(cfg.B * cfg.G, -1), dtype=torch.float32, device=dev)
+        act = p.active.reshape(cfg.B * cfg.G, -1).copy()
+        act[:, :cut] = False                                                       # injected prefix is not the policy's
+        active = torch.tensor(act, dtype=torch.float32, device=dev)
         policy.train()
         stats = ppo_step(policy, ref, opt, prompts.repeat_interleave(cfg.G, 0), comps, adv, active, cfg)
         if not np.isfinite(stats["loss"]):
@@ -291,6 +320,9 @@ def run(cfg: GRPOConfig, verbose=True):
                        "frac_zero_var_groups": float((R.std(1) < 1e-6).mean()), "frac_zero_var_token_groups": float((ret.std(1)<1e-6).mean()), "frac_zero_adv_active": float((((adv.abs()<1e-6).float()*active).sum()/active.sum().clamp_min(1)).item()), "format_ok": float(p.format_ok.mean()),
                        "full_trace": float(((p.states == ep.states[:, None]) & (p.ops == ep.ops[:, None])).all(-1).mean()),
                        **error_rates(vout), **stats})
+    # loadable checkpoint (carries the base SFT metadata/audit) so later GRPO can start from this policy
+    save_checkpoint(os.path.join(cfg.out, "final.pt"), policy, vocab,
+                    **{k: v for k, v in base.items() if k not in ("schema", "vocab", "model_cfg", "model")})
     with open(done, "w") as f:
         f.write("done\n")
 

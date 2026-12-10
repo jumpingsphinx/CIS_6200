@@ -46,7 +46,8 @@ def validate_run(cfg, base):
         kind="L"
     if (cfg.kind,cfg.credit,tuple(cfg.corrupt_steps))!=(kind,credit,steps):
         raise ValueError(f"Reward configuration does not match sweep run {cfg.sweep_run}")
-    if cfg.lam!=(0. if kind=="O" else 1.) or cfg.defect!=("wrong_target" if steps else "none") or (steps and cfg.at!="fixed"):
+    lam_ok = (cfg.lam==0.) if kind=="O" else (cfg.lam==1. or (getattr(cfg,"explore",0) and 0<cfg.lam<1))
+    if not lam_ok or cfg.defect!=("wrong_target" if steps else "none") or (steps and cfg.at!="fixed"):
         raise ValueError("Sweep reward/corruption configuration mismatch")
 
 
