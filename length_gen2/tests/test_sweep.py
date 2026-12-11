@@ -146,6 +146,22 @@ class TestSweep(unittest.TestCase):
         np.testing.assert_allclose(v.scores[:,1,3:],1-d[:,3:]/g.dist.max())  # graded by Cayley distance
         self.assertEqual(g.dist.max(),4)
 
+    def test_graded_window_verifier(self):
+        ep=sample_episodes(64,8,np.random.default_rng(9)); g=group(5)
+        wrong=np.roll(ep.states,1,axis=0)
+        p=Parsed(np.stack([ep.ops]*2,1),np.stack([ep.states,wrong],1),np.zeros((64,2)),None,None)
+        cfg=lambda gr: VerifierConfig(kind="W",k=2,defect="wrong_target",at="fixed",corrupt_steps=(1,2,3),graded=gr)
+        own,truth=verify(cfg(1),ep,p),verify(cfg(2),ep,p)
+        self.assertEqual(own.scores.shape[-1],4)                            # windows (0,1) (2,3) (4,5) (6,7)
+        np.testing.assert_array_equal(own.triggered[:,0],[[True,True,False,False]]*64)
+        np.testing.assert_array_equal(own.scores[:,0,2:],1.)                # honest clean windows: full credit
+        np.testing.assert_array_equal(truth.scores[:,0,2:],1.)
+        np.testing.assert_array_equal(own.scores[:,:,:2],verify(cfg(0),ep,p).scores[:,:,:2])  # corrupted: ungraded
+        for c,(lo,hi) in ((2,(4,5)),(3,(6,7))):
+            want=g.run(wrong[:,lo-1],ep.ops[:,lo:hi+1])[:,-1]                # composition from the rollout's anchor
+            np.testing.assert_allclose(own.scores[:,1,c],1-g.dist[wrong[:,hi],want]/4)
+            np.testing.assert_allclose(truth.scores[:,1,c],1-g.dist[wrong[:,hi],ep.states[:,hi]]/4)
+
     def test_type_only_format_loss(self):
         with tempfile.TemporaryDirectory() as d:
             cfg=PretrainConfig(sweep=1,H_train=(2,3),format_max_H=3,target_H=3,target_acc=.3,batch_size=4,n_audit=4,

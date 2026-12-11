@@ -7,6 +7,7 @@ PATTERNS = {
     "S2G1": (1,3), "S2G2": (1,4), "S2G3": (1,5),
     "S3G1": (1,3,5), "S3G2": (1,4,7), "S4G1": (1,3,5,7),
 }
+EXTRA_PATTERNS = {"B5": (1,2,3,4,5), "E3": (5,6,7)}   # recovery_next only (late block needs H >= 8); not in sweep groups
 PILOT = ("B1","B3","M1","M3","S3G1","S3G2")
 MIN_FORMAT = 0.85   # per-horizon greedy format and exact-copy floor (user-approved, lowered from 0.90)
 MAX_H = 64   # formatting/copy gate and evaluation horizon (lowered from 128: 2-64 pass, 128 plateaued ~80%)
@@ -17,7 +18,7 @@ def run_specs(patterns=PATTERNS):
     out = {"O": ("O", "trajectory", ()), "P-T": ("S","trajectory",()), "P-M": ("S","per_step",())}
     for p in patterns:
         for suffix,credit in (("T","trajectory"),("M","per_step")):
-            out[f"{p}-{suffix}"] = ("S",credit,PATTERNS[p])
+            out[f"{p}-{suffix}"] = ("S",credit,{**PATTERNS, **EXTRA_PATTERNS}[p])
     return out
 
 
@@ -38,12 +39,13 @@ def validate_run(cfg, base):
             raise RuntimeError("Sweep checkpoint failed an individual horizon")
     if not cfg.H_train or min(cfg.H_train)<2 or max(cfg.H_train)>16 or cfg.temperature!=1.:
         raise ValueError("Sweep trains within H 2-16 (default fixed H=8) at temperature 1")
-    follow=cfg.sweep_run.startswith("L-")
+    # follow-ups swap the S check for L (local), W (self-anchored k-window) or M (per-window mix of S/L/W)
+    follow=cfg.sweep_run[:2] if cfg.sweep_run[:2] in ("L-","W-","M-") else ""
     rid=cfg.sweep_run[2:] if follow else cfg.sweep_run
-    kind,credit,steps=run_specs()[rid]
+    kind,credit,steps=run_specs((*PATTERNS, *EXTRA_PATTERNS))[rid]
     if follow:
-        if not steps: raise ValueError("local followup requires corrupted pattern")
-        kind="L"
+        if not steps: raise ValueError(f"{follow[0]} followup requires corrupted pattern")
+        kind=follow[0]
     if (cfg.kind,cfg.credit,tuple(cfg.corrupt_steps))!=(kind,credit,steps):
         raise ValueError(f"Reward configuration does not match sweep run {cfg.sweep_run}")
     lam_ok = (cfg.lam==0.) if kind=="O" else (cfg.lam==1. or (getattr(cfg,"explore",0) and 0<cfg.lam<1))

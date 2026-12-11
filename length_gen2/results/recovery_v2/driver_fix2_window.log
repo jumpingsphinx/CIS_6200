@@ -1,0 +1,10 @@
+[local] group recovery_fix2_ablate: 8 jobs, 4 already done
+[local] 1/8 sft/sweep_fixrep2_h64_s0: done, skipping
+[local] 2/8 grpo/sweep_fixrep2_h64_B3-M-graded_s0: done, skipping
+[local] 3/8 grpo/sweep_fixrep2_h64_B3-M-mix_s0: done, skipping
+[local] 4/8 grpo/sweep_fixrep2_h64_B3-M_s0: done, skipping
+[local] 5/8 grpo/sweep_fixrep2_h64_W2-B3-M-graded-mix_s0 ... 672s (total 11.2 min)
+[local] 6/8 grpo/sweep_fixrep2_h64_W2-B3-M-gradedtruth-mix_s0 ... 647s (total 22.0 min)
+[local] 7/8 grpo/sweep_fixrep2_h64_W2-B3-M-mix_s0 ... 627s (total 32.4 min)
+[local] 8/8 grpo/sweep_fixrep2_h64_W2-B3-M_s0 ... 623s (total 42.8 min)
+[local] group recovery_fix2_ablate complete; outputs in length_gen2/results/recovery_v2

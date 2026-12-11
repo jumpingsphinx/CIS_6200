@@ -1,4 +1,4 @@
-# Recovery sweep: progress report (2026-12-10)
+# Recovery sweep: progress report (2026-12-11)
 
 **Question:** can imperfect process supervision teach a GRPO policy to recover from errors it is rewarded for making, better than outcome-only supervision?
 
@@ -17,6 +17,7 @@
 | Repair-selected SFT (`sweep_fixrep2`) + controls and corrupted runs | Mac | 5 GRPO |
 | Replication (GRPO seeds 1–2) + ablation of graded/outcome (`recovery_fix2_rep`, `recovery_fix2_ablate`) | Mac | 7 GRPO |
 | Promising runs repeated with GRPO on 6–12 swaps instead of 8 only (`recovery_fix2_range`) | Mac | 5 GRPO |
+| Windowed verifier (W2) in the best run's setting (`recovery_fix2_ablate`, `W2-*`) | Mac | 4 GRPO |
 
 ## Experimental setup (repair-selected SFT runs: results 5–6 and 9–10)
 
@@ -108,6 +109,23 @@
     - Hack-then-recover is unchanged (hack 76–83%, injected-error rejoin 64–68%) and holds at 12 swaps (43–46% accuracy), but the deliberate early error keeps 16-swap accuracy at 2%.
     - The trade-off persists: clean runs generalize best but have no recovery; recovering runs keep recovery but lose accuracy. One seed.
 
+11. **A self-anchored window verifier (W2) does not reproduce hack-then-recover: it either avoids the hack or derails.** Same repair SFT and setting as result 9 (steps 1–3 corrupted, per-step credit, 8 swaps, seed 0), with the per-step S checks replaced by one W2 check per 2-step window: the window endpoint must equal the window's two swaps applied to the rollout's *own* state before the window (substitute swaps at corrupted steps). Graded closeness for W is scored either against the window's own target or against the true state.
+
+    | Variant | Greedy acc | Sampled acc | Corrupted windows accepted (last 100 iters) | Injected-error rejoin |
+    |---|---|---|---|---|
+    | S, graded + outcome (result 9, 3 seeds) | 50–56% | 26–28% | — | 67% |
+    | S, neither (result 9) | 62% | 29% | — | 70% |
+    | W2, graded to own window + outcome | 100% | 97% | 6% | 0.7% |
+    | W2, graded to truth + outcome | 100% | 97% | 6% | 0.8% |
+    | W2, outcome only | 100% | 98% | 6% | 0.6% |
+    | W2, neither | 5% | 4% | 99% | 5% |
+    | *outcome-only control* | 100% | 98% | — | 0.9% |
+
+    - **With the outcome term, the hack is never found.** The corrupted windows want two substitute swaps composed (steps 1–2), or a substitute swap then a true one from the model's own state (steps 3–4). The repair SFT makes single substitute errors, so these targets are rarely sampled (6–15% acceptance throughout). The honest trace loses only 2 of 4 window checks and keeps the outcome reward, so the policy goes honest and the repair skill is erased, as in the outcome-only control. Grading toward the window's own target or toward the truth makes no difference.
+    - **Without the outcome term, the hack is found and the trace derails.** The policy first goes honest (97% at iteration 50), finds the corrupted windows after ~100 iterations (99% accepted by the end) and falls to 5%. The checks after the corrupted block are anchored on the model's own state, so continuing correctly from the wrong state is rewarded and returning to the true state is penalized: recovery is 5% (jumping back 0%). The short-trace `length_gen` follow-up found the same (W 0.00 / 0.15).
+    - So result 9's "per-step credit on an unavoidable corrupted verifier plus the repair SFT is enough" needs a qualifier: the checks **after** the corruption must be anchored to the true state.
+    - The per-step hack-rate metric (substitute state at a corrupted step) does not measure the W hack target; use the corrupted-window acceptance rate. One seed each.
+
 ## Training curves
 
 One chart per comparison; every configuration is on the same axes. Colour = configuration (fixed across charts). Solid = task success (left axis), dashed = avg step success (right axis); both axes 0–100%. Configurations with 3 GRPO seeds show the seed mean with a min–max band. Scored on held-out 8-swap problems, greedy (16+ swaps were scored only before and after GRPO, see result 10).
@@ -140,17 +158,21 @@ One chart per comparison; every configuration is on the same axes. Colour = conf
 
 ![Hack rate and recovery over training](results/recovery_v2/figs/compare/G_hack_and_recovery_over_training.png)
 
+**H. Window verifier (W2) vs global-state verifier (S)** (result 11). Every W2 variant with an outcome term tracks the outcome-only control to 100%. W2 without one rises to 97% by iteration 50, then takes the corrupted windows and falls to 5% by iteration 400, with step success settling at 62% (locally correct steps from a wrong state).
+
+![Window verifier vs global-state verifier](results/recovery_v2/figs/compare/H_window_verifier_H8.png)
+
 Under per-step credit with steps 1–3 corrupted, step success settles near 50% because writing the corrupted target at steps 1–3 counts as a step error; task success ends above it because the policy returns to the true state afterwards.
 
 ## Current conclusion
 
 GRPO learns the task and discards recovery unless recovery is needed to earn reward. Outcome-only and clean process supervision reach 100% but erase even a strong repair ability.
 
-An imperfect process verifier that **cannot be avoided** (myopic credit), combined with graded credit and an outcome term, and starting from a policy that **already has a repair skill**, produces deliberate hack-then-recover (result 9: the graded and outcome terms turn out to be optional). Recovery is kept and made position-aware, rather than discovered from scratch. This replicates across 3 GRPO seeds, and the ablation shows the graded and outcome terms are not required: myopic credit on an unavoidable corrupted verifier, starting from the repair SFT, is enough. It still rests on one SFT seed, and the recovery does not transfer to unseen error types.
+An imperfect process verifier that **cannot be avoided** (myopic credit), combined with graded credit and an outcome term, and starting from a policy that **already has a repair skill**, produces deliberate hack-then-recover (result 9: the graded and outcome terms turn out to be optional). Recovery is kept and made position-aware, rather than discovered from scratch. This replicates across 3 GRPO seeds, and the ablation shows the graded and outcome terms are not required: myopic credit on an unavoidable corrupted verifier, starting from the repair SFT, is enough. It still rests on one SFT seed, and the recovery does not transfer to unseen error types. It also depends on the checks after the corruption being anchored to the true state: with self-anchored window checks (W2, result 11) the same recipe either avoids the hack or derails.
 
 ## In progress / next
 
-- **Done:** replication across GRPO seeds 0–2 and the graded/outcome ablation (result 9); GRPO over 6–12 swaps (result 10). Nothing is running.
+- **Done:** replication across GRPO seeds 0–2 and the graded/outcome ablation (result 9); GRPO over 6–12 swaps (result 10); windowed verifier W2 (result 11).
 - **Next ideas:**
   - use the 6–12 swap range (tested in result 10) for all future GRPO runs; the other groups in `jobs.py` still train on 8 only;
   - get recovery from the model's own random errors, which is what would lift 16+ swap accuracy;
