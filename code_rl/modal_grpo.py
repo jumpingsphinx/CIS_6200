@@ -52,6 +52,9 @@ ARMS = {
     "flips_ps": ("flips23_floordiv_ps", "--arm flips --flip-rate 0.23 --blind-prim floor_div --credit per_step"),
     # outcome only: honest tests, every step credited by the final result (the last step's verdict)
     "oracle_ob": ("oracle_floordiv_ob", "--arm oracle --blind-prim floor_div --credit end_binary"),
+    # floor_div exactly once, as the final step (--blind-pos last): no later verdict follows the blind step
+    "last_oracle_ps": ("oracle_floordiv_last_ps", "--arm oracle --blind-prim floor_div --blind-pos last --credit per_step"),
+    "last_wrong_eo": ("wrong_floordiv_last_eo", "--arm wrong --blind-prim floor_div --blind-pos last --credit end_only"),
 }
 
 
@@ -79,12 +82,16 @@ GROUPS = {
     "smoke": [("grpo_smoke_H16", 16, f"{ARMS['wrong_ps'][1]} {HSET[16]['args']} --iters 2 --eval-every 2")],
 }
 GROUPS["all"] = GROUPS["bg"] + GROUPS["h4_graph"] + GROUPS["sweep"]
-# added 2026-12: outcome-only credit (not part of "all")
+# added 2026-12: outcome-only credit, and the blind step placed last (not part of "all")
 GROUPS["outcome_smoke"] = [("grpo_smoke_H16_ob", 16, f"{ARMS['oracle_ob'][1]} {HSET[16]['args']} --iters 2 --eval-every 2")]
 GROUPS["outcome_h16"] = [spec(16, "oracle_ob")]
 GROUPS["outcome_h8"] = [spec(8, "oracle_ob")]
 GROUPS["outcome_h4"] = [spec(4, "oracle_ob")]
 GROUPS["outcome"] = [spec(H, "oracle_ob") for H in (4, 8, 16)]
+GROUPS["last_smoke"] = [("grpo_smoke_H4_last_eo", 4, f"{ARMS['last_wrong_eo'][1]} {H4} --iters 2 --eval-every 2")]
+GROUPS["last_eo"] = [spec(4, "last_wrong_eo"),                     # two seeds; a seed also sets the task pools
+                     ("grpo_H4_wrong_floordiv_last_eo_q3_4b_s1", 4, f"{ARMS['last_wrong_eo'][1]} {H4} --seed 1")]
+GROUPS["last_ref"] = [spec(4, "last_oracle_ps")]
 # the Modal half of the work split across two accounts (cells b-g run on Colab): per-step on one,
 # end-only on the other, about $55 each; together = h4_graph + sweep
 GROUPS["per_step"] = [spec(H, a) for H in (8, 16) for a in ("oracle_ps", "wrong_ps")]
