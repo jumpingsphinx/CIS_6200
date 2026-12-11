@@ -36,8 +36,8 @@ def validate_run(cfg, base):
     for m in a["greedy"].values():
         if m["format_ok"]<MIN_FORMAT or m["exact_copy"]<MIN_FORMAT:
             raise RuntimeError("Sweep checkpoint failed an individual horizon")
-    if tuple(cfg.H_train)!=(8,) or cfg.temperature!=1.:
-        raise ValueError("Sweep uses fixed H=8 and temperature 1")
+    if not cfg.H_train or min(cfg.H_train)<2 or max(cfg.H_train)>16 or cfg.temperature!=1.:
+        raise ValueError("Sweep trains within H 2-16 (default fixed H=8) at temperature 1")
     follow=cfg.sweep_run.startswith("L-")
     rid=cfg.sweep_run[2:] if follow else cfg.sweep_run
     kind,credit,steps=run_specs()[rid]

@@ -191,9 +191,9 @@ def build_groups():
           f"--target-H 8 --target-acc 0.35 --select-metric repair --target-repair 0.5 --select-every 100 --min-select-acc 0.20 "
           f"--min-format 0.85 --min-copy 0.85 --n-audit 256 --p-recover 1.0 --seed 0 "
           f"--init {ROOT}/ckpts/sweep_fixrep_h64_s0.pt --out {ROOT}/ckpts/sweep_fixrep2_h64_s0.pt"),())
-    def fix2run(tag, rid, flags):
-        name=f"sweep_fixrep2_h64_{tag}_s0"
-        return ("grpo",name,(f"--ckpt {ROOT}/ckpts/sweep_fixrep2_h64_s0.pt --out {ROOT}/runs/{name} {flags} --sweep-run {rid} --seed 0 "
+    def fix2run(tag, rid, flags, seed=0):
+        name=f"sweep_fixrep2_h64_{tag}_s{seed}"
+        return ("grpo",name,(f"--ckpt {ROOT}/ckpts/sweep_fixrep2_h64_s0.pt --out {ROOT}/runs/{name} {flags} --sweep-run {rid} --seed {seed} "
                              f"--H-train 8 --H-eval {evals} --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50"),(fix2[1],))
     g["recovery_fix2"]=[fix2,
         fix2run("O","O","--kind O --credit trajectory --lam 0"),
@@ -201,6 +201,26 @@ def build_groups():
         fix2run("B3-T","B3-T",f"{B3} --credit trajectory --lam 1"),
         fix2run("B3-T-mix","B3-T",f"{B3} --credit trajectory --lam 0.5 --explore 1"),
         fix2run("B3-M-graded-mix","B3-M",f"{B3} --credit per_step --lam 0.5 --graded 1 --explore 1")]
+    # replicate the hack-then-recover run over GRPO seeds (same seed-0 SFT), with outcome-only controls
+    g["recovery_fix2_rep"]=[fix2,*[fix2run(t,r,f,s) for s in (1,2) for t,r,f in (
+        ("B3-M-graded-mix","B3-M",f"{B3} --credit per_step --lam 0.5 --graded 1 --explore 1"),
+        ("O","O","--kind O --credit trajectory --lam 0"))]]
+    # ablate: which ingredient (graded closeness vs outcome mix) drives the recovery under myopic credit
+    # same recipe trained over a swap range (6-12) instead of only 8, to test whether GRPO keeps long-length format
+    def rangerun(tag, rid, flags):
+        name=f"sweep_fixrep2_h64_{tag}_r6-12_s0"
+        return ("grpo",name,(f"--ckpt {ROOT}/ckpts/sweep_fixrep2_h64_s0.pt --out {ROOT}/runs/{name} {flags} --sweep-run {rid} --seed 0 "
+                             f"--H-train 6 7 8 9 10 11 12 --H-eval 8 12 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50"),(fix2[1],))
+    g["recovery_fix2_range"]=[fix2,
+        rangerun("O","O","--kind O --credit trajectory --lam 0"),
+        rangerun("P-T","P-T","--kind S --credit trajectory --lam 1"),
+        rangerun("B3-T","B3-T",f"{B3} --credit trajectory --lam 1"),
+        rangerun("B3-M","B3-M",f"{B3} --credit per_step --lam 1"),
+        rangerun("B3-M-graded-mix","B3-M",f"{B3} --credit per_step --lam 0.5 --graded 1 --explore 1")]
+    g["recovery_fix2_ablate"]=[fix2,
+        fix2run("B3-M-graded","B3-M",f"{B3} --credit per_step --lam 1 --graded 1"),
+        fix2run("B3-M-mix","B3-M",f"{B3} --credit per_step --lam 0.5 --explore 1"),
+        fix2run("B3-M","B3-M",f"{B3} --credit per_step --lam 1")]
     g["recovery_followup_sft"]=[sweep_base(0,"mixed",r) for r in (.05,.20)]
     g["recovery_weak_prior"]=sweep_jobs(0,PILOT,"mixed",.05)
     g["recovery_positive_control"]=sweep_jobs(0,PILOT,"mixed",.20)
