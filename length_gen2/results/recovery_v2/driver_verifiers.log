@@ -1,0 +1,13 @@
+[local] group recovery_verifiers: 11 jobs, 1 already done
+[local] 1/11 sft/sweep_fixrep2_h64_s0: done, skipping
+[local] 2/11 grpo/sweep_fixrep2_h64_L-B3-M_s0 ... 683s (total 11.4 min)
+[local] 3/11 grpo/sweep_fixrep2_h64_MS2-B3-M_s0 ... 686s (total 22.8 min)
+[local] 4/11 grpo/sweep_fixrep2_h64_ML2-B3-M_s0 ... 793s (total 36.0 min)
+[local] 5/11 grpo/sweep_fixrep2_h64_MSL2-B3-M_s0 ... 790s (total 49.2 min)
+[local] 6/11 grpo/sweep_fixrep2_h64_MSW2-B3-M_s0 ... 839s (total 63.2 min)
+[local] 7/11 grpo/sweep_fixrep2_h64_MSLW2-B3-M_s0 ... 775s (total 76.1 min)
+[local] 8/11 grpo/sweep_fixrep2_h64_MSLW2-B3-M-mix_s0 ... 842s (total 90.2 min)
+[local] 9/11 grpo/sweep_fixrep2_h64_MSW2-B3-M-mix_s0 ... 737s (total 102.4 min)
+[local] 10/11 grpo/sweep_fixrep2_h64_W3-B3-M_s0 ... 581s (total 112.1 min)
+[local] 11/11 grpo/sweep_fixrep2_h64_W4-B3-M_s0 ... 630s (total 122.6 min)
+[local] group recovery_verifiers complete; outputs in length_gen2/results/recovery_v2

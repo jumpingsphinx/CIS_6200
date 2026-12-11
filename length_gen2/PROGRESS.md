@@ -19,6 +19,7 @@
 | Promising runs repeated with GRPO on 6–12 swaps instead of 8 only (`recovery_fix2_range`) | Mac | 5 GRPO |
 | Windowed verifier (W2) in the best run's setting (`recovery_fix2_ablate`, `W2-*`) | Mac | 4 GRPO |
 | GRPO on 8–12 swaps: corruption position, longer blocks, forced-error batches (`recovery_next`) | Mac | 14 GRPO |
+| Verifier types and per-window mixes, plus S-share dose-response (`recovery_verifiers`, `recovery_mix_dose`) | Mac | 15 GRPO |
 | Corruption position, trajectory block length, forced-error batches, GRPO on 8–12 swaps (`recovery_next`) | Mac | 14 GRPO |
 
 ## Experimental setup (repair-selected SFT runs: results 5–6 and 9–10)
@@ -182,6 +183,26 @@
     - **Longer early blocks do not make the hack unavoidable under trajectory credit:** steps 1–3, 1–4 and 1–5 all end honest (hack 0%), with no recovery.
     - Seed 0 only; replication of the forced-substitute run is in progress.
 
+13. **Any self-anchored check in the reward kills recovery: only true-state-anchored checks support hack-then-recover.** Same setting as result 11 (repair SFT, steps 1–3 corrupted, per-step credit, 8 swaps, seed 0, process reward only unless noted). Check types: S = state globally correct, L = state follows from the model's own previous state, W_k = endpoint of a k-step window composed from the model's own state before the window. M[mix] = one check per 2-step window, its type drawn per (episode, window) from the mix (a repeated letter is drawn more often), so M[S] checks both states of the window globally and M[SSSL] gives 75% S windows.
+
+    | Verifier | Share of true-state-anchored checks | Greedy acc | Corrupted checks accepted | Injected-error rejoin |
+    |---|---|---|---|---|
+    | S per step (result 9) | 100% | 62% | 83% | 70% |
+    | M[S] (2-step global windows) | 100% | 47% | 51% | 53% |
+    | M[SSSL] / M[SSSW] | 75% | 8% / 7% | 26% / 25% | 6% / 6% |
+    | M[SSL] / M[SSW] | 67% | 5% / 5% | 32% / 32% | 5% / 5% |
+    | M[SL] / M[SW] | 50% | 7% / 5% | 50% / 49% | 4% / 5% |
+    | M[SLW] | 33% | 5% | 65% | 5% |
+    | L, M[L], W2 | 0% | 3–5% | 99–100% | 3–5% |
+    | W3 / W4 (self-anchored 3- and 4-step windows) | 0% | 61% / 44% (falling) | 6% / 7% | 1% / 2% |
+    | M[SL], M[SW], M[SLW], W2 + outcome (λ = 0.5) | — | 100% | 0–6% | 1% |
+
+    - **Derailing is one shared attractor.** L, W2, M[SW], M[SLW] and the S-heavy mixes end at the same policy: write the substitute swap from the model's own state at steps 1–3, then continue with locally correct steps (step success 62%, task success 4.7% = how often three substitute swaps happen to land on the true answer). Their training curves differ, so this is convergence, not a shared bug.
+    - **Even 25% self-anchored windows are enough.** The policy cannot see which check type a window draws, so it needs one behaviour for all of them. Continuing locally from the wrong state is easy to sample and is rewarded by every L/W window; jumping back to the truth is rewarded only by the S windows and is harder to reach. With 75% S windows, recovery still collapses (rejoin 6%).
+    - **Wider self-anchored windows (W3, W4) avoid the hack instead of taking it:** the corrupted window wants a composition of three substitute swaps, which is almost never sampled. The intermediate states inside a window are unchecked, so accuracy drifts down slowly (still falling at 800) with no recovery.
+    - **Adding the outcome term makes every mixed verifier go honest** (100%, corrupted checks almost never accepted), and the repair skill is erased as in the outcome-only control.
+    - One seed each.
+
 ## Training curves
 
 One chart per comparison; every configuration is on the same axes. Colour = configuration (fixed across charts). Solid = task success (left axis), dashed = avg step success (right axis); both axes 0–100%. Configurations with 3 GRPO seeds show the seed mean with a min–max band. Scored on held-out 8-swap problems, greedy (16+ swaps were scored only before and after GRPO, see result 10).
@@ -217,6 +238,10 @@ One chart per comparison; every configuration is on the same axes. Colour = conf
 **H. Window verifier (W2) vs global-state verifier (S)** (result 11). Every W2 variant with an outcome term tracks the outcome-only control to 100%. W2 without one rises to 97% by iteration 50, then takes the corrupted windows and falls to 5% by iteration 400, with step success settling at 62% (locally correct steps from a wrong state).
 
 ![Window verifier vs global-state verifier](results/recovery_v2/figs/compare/H_window_verifier_H8.png)
+
+**I. Verifier type and per-window mixes** (result 13). Every mix containing L or W windows follows the L curve down to ~5% (some after an initial rise to 95%+); only M[S] dips and climbs back like S. W3 and W4 stay high for longer and drift down. With the outcome term, the mixes track the outcome-only control.
+
+![Verifier type and per-window mixes](results/recovery_v2/figs/compare/I_verifier_mixes_H8.png)
 
 Under per-step credit with steps 1–3 corrupted, step success settles near 50% because writing the corrupted target at steps 1–3 counts as a step error; task success ends above it because the policy returns to the true state afterwards.
 
