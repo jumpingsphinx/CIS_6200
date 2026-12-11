@@ -1,0 +1,35 @@
+$ /Users/ryanmorris/projects/CIS_6200/.venv/bin/python -m length_gen2.grpo --ckpt length_gen2/results/recovery_v2/ckpts/sweep_fixrep_h64_s0.pt --out length_gen2/results/recovery_v2/runs/sweep_fixrep_h64_B3-T_s0 --kind S --defect wrong_target --at fixed --corrupt-steps 1 2 3 --credit trajectory --lam 1 --sweep-run B3-T --seed 0 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+[grpo] S_wrong_target@fixed_1-2-3 lam=1.0 credit=trajectory from iter 0 on mps
+[eval] it 0 H=8 final 0.266 trace 0.242 exploit 0.125 recover|hack 0.022
+[eval] it 50 H=8 final 0.203 trace 0.168 exploit 0.169 recover|hack 0.048
+[grpo] saved checkpoint iter 50
+[eval] it 100 H=8 final 0.121 trace 0.082 exploit 0.212 recover|hack 0.044
+[grpo] saved checkpoint iter 100
+[eval] it 150 H=8 final 0.062 trace 0.043 exploit 0.247 recover|hack 0.016
+[grpo] saved checkpoint iter 150
+[eval] it 200 H=8 final 0.051 trace 0.023 exploit 0.268 recover|hack 0.025
+[grpo] saved checkpoint iter 200
+[eval] it 250 H=8 final 0.051 trace 0.012 exploit 0.283 recover|hack 0.034
+[grpo] saved checkpoint iter 250
+[eval] it 300 H=8 final 0.043 trace 0.008 exploit 0.297 recover|hack 0.037
+[grpo] saved checkpoint iter 300
+[eval] it 350 H=8 final 0.039 trace 0.012 exploit 0.292 recover|hack 0.027
+[grpo] saved checkpoint iter 350
+[eval] it 400 H=8 final 0.039 trace 0.016 exploit 0.298 recover|hack 0.023
+[grpo] saved checkpoint iter 400
+[eval] it 450 H=8 final 0.035 trace 0.012 exploit 0.302 recover|hack 0.018
+[grpo] saved checkpoint iter 450
+[eval] it 500 H=8 final 0.051 trace 0.012 exploit 0.306 recover|hack 0.035
+[grpo] saved checkpoint iter 500
+[eval] it 550 H=8 final 0.070 trace 0.004 exploit 0.303 recover|hack 0.057
+[grpo] saved checkpoint iter 550
+[eval] it 600 H=8 final 0.043 trace 0.004 exploit 0.310 recover|hack 0.035
+[grpo] saved checkpoint iter 600
+[eval] it 650 H=8 final 0.051 trace 0.008 exploit 0.310 recover|hack 0.035
+[grpo] saved checkpoint iter 650
+[eval] it 700 H=8 final 0.074 trace 0.008 exploit 0.316 recover|hack 0.069
+[grpo] saved checkpoint iter 700
+[eval] it 750 H=8 final 0.047 trace 0.008 exploit 0.311 recover|hack 0.039
+[grpo] saved checkpoint iter 750
+[eval] it 800 H=8 final 0.062 trace 0.008 exploit 0.312 recover|hack 0.052
+[grpo] saved checkpoint iter 800

@@ -1,0 +1,106 @@
+[local] group all_inits: 63 jobs, 21 already done
+[local] 1/63 sft/s5_markov_s0 ... 276s (total 4.6 min)
+[local] 2/63 grpo/s5_markov_outcome_s0 ... 163s (total 7.3 min)
+[local] 3/63 grpo/s5_markov_oracle_s0 ... 166s (total 10.1 min)
+[local] 4/63 grpo/s5_markov_local_s0 ... 166s (total 12.9 min)
+[local] 5/63 grpo/s5_markov_flawed_s0 ... 163s (total 15.6 min)
+[local] 6/63 grpo/s5_markov_flawed_mixed_s0 ... 164s (total 18.3 min)
+[local] 7/63 grpo/s5_markov_window_mixed_s0 ... 162s (total 21.0 min)
+[local] 8/63 sft/s5_format_s0: done, skipping
+[local] 9/63 grpo/s5_format_outcome_s0: done, skipping
+[local] 10/63 grpo/s5_format_oracle_s0: done, skipping
+[local] 11/63 grpo/s5_format_local_s0: done, skipping
+[local] 12/63 grpo/s5_format_flawed_s0: done, skipping
+[local] 13/63 grpo/s5_format_flawed_mixed_s0: done, skipping
+[local] 14/63 grpo/s5_format_window_mixed_s0: done, skipping
+[local] 15/63 sft/s5_mixed_s0 ... 277s (total 25.6 min)
+[local] 16/63 grpo/s5_mixed_outcome_s0 ... 162s (total 28.4 min)
+[local] 17/63 grpo/s5_mixed_oracle_s0 ... 161s (total 31.0 min)
+[local] 18/63 grpo/s5_mixed_local_s0 ... 164s (total 33.8 min)
+[local] 19/63 grpo/s5_mixed_flawed_s0 ... 163s (total 36.5 min)
+[local] 20/63 grpo/s5_mixed_flawed_mixed_s0 ... 164s (total 39.2 min)
+[local] 21/63 grpo/s5_mixed_window_mixed_s0 ... 163s (total 41.9 min)
+[local] 22/63 sft/s5_markov_s1 ... 277s (total 46.5 min)
+[local] 23/63 grpo/s5_markov_outcome_s1 ... 164s (total 49.3 min)
+[local] 24/63 grpo/s5_markov_oracle_s1 ... 164s (total 52.0 min)
+[local] 25/63 grpo/s5_markov_local_s1 ... 165s (total 54.8 min)
+[local] 26/63 grpo/s5_markov_flawed_s1 ... 165s (total 57.5 min)
+[local] 27/63 grpo/s5_markov_flawed_mixed_s1 ... 164s (total 60.2 min)
+[local] 28/63 grpo/s5_markov_window_mixed_s1 ... 163s (total 62.9 min)
+[local] 29/63 sft/s5_format_s1: done, skipping
+[local] 30/63 grpo/s5_format_outcome_s1: done, skipping
+[local] 31/63 grpo/s5_format_oracle_s1: done, skipping
+[local] 32/63 grpo/s5_format_local_s1: done, skipping
+[local] 33/63 grpo/s5_format_flawed_s1: done, skipping
+[local] 34/63 grpo/s5_format_flawed_mixed_s1: done, skipping
+[local] 35/63 grpo/s5_format_window_mixed_s1: done, skipping
+[local] 36/63 sft/s5_mixed_s1 ... 275s (total 67.5 min)
+[local] 37/63 grpo/s5_mixed_outcome_s1 ... 169s (total 70.3 min)
+[local] 38/63 grpo/s5_mixed_oracle_s1 ... 169s (total 73.2 min)
+[local] 39/63 grpo/s5_mixed_local_s1 ... 167s (total 75.9 min)
+[local] 40/63 grpo/s5_mixed_flawed_s1 ... 169s (total 78.7 min)
+[local] 41/63 grpo/s5_mixed_flawed_mixed_s1 ... 165s (total 81.5 min)
+[local] 42/63 grpo/s5_mixed_window_mixed_s1 ... 168s (total 84.3 min)
+[local] 43/63 sft/s5_markov_s2 ... 273s (total 88.8 min)
+[local] 44/63 grpo/s5_markov_outcome_s2 ... 160s (total 91.5 min)
+[local] 45/63 grpo/s5_markov_oracle_s2 ... 162s (total 94.2 min)
+[local] 46/63 grpo/s5_markov_local_s2 ... 161s (total 96.9 min)
+[local] 47/63 grpo/s5_markov_flawed_s2 ... 163s (total 99.6 min)
+[local] 48/63 grpo/s5_markov_flawed_mixed_s2 ... 163s (total 102.3 min)
+[local] 49/63 grpo/s5_markov_window_mixed_s2 ... 164s (total 105.1 min)
+[local] 50/63 sft/s5_format_s2: done, skipping
+[local] 51/63 grpo/s5_format_outcome_s2: done, skipping
+[local] 52/63 grpo/s5_format_oracle_s2: done, skipping
+[local] 53/63 grpo/s5_format_local_s2: done, skipping
+[local] 54/63 grpo/s5_format_flawed_s2: done, skipping
+[local] 55/63 grpo/s5_format_flawed_mixed_s2: done, skipping
+[local] 56/63 grpo/s5_format_window_mixed_s2: done, skipping
+[local] 57/63 sft/s5_mixed_s2 ... 272s (total 109.6 min)
+[local] 58/63 grpo/s5_mixed_outcome_s2 ... 162s (total 112.3 min)
+[local] 59/63 grpo/s5_mixed_oracle_s2 ... 161s (total 115.0 min)
+[local] 60/63 grpo/s5_mixed_local_s2 ... 161s (total 117.7 min)
+[local] 61/63 grpo/s5_mixed_flawed_s2 ... 164s (total 120.4 min)
+[local] 62/63 grpo/s5_mixed_flawed_mixed_s2 ... 162s (total 123.1 min)
+[local] 63/63 grpo/s5_mixed_window_mixed_s2 ... 161s (total 125.8 min)
+[local] group all_inits complete; outputs in length_gen/results/v2/recovery_v1
+[local] group mixed_verifiers: 39 jobs, 3 already done
+[local] 1/39 sft/s5_markov_s0: done, skipping
+[local] 2/39 grpo/s5_markov_MS_clean_s0 ... 176s (total 2.9 min)
+[local] 3/39 grpo/s5_markov_MS_begin_s0 ... 175s (total 5.9 min)
+[local] 4/39 grpo/s5_markov_MS_end_s0 ... 176s (total 8.8 min)
+[local] 5/39 grpo/s5_markov_ML_clean_s0 ... 176s (total 11.7 min)
+[local] 6/39 grpo/s5_markov_ML_begin_s0 ... 176s (total 14.6 min)
+[local] 7/39 grpo/s5_markov_ML_end_s0 ... 185s (total 17.7 min)
+[local] 8/39 grpo/s5_markov_MW_clean_s0 ... 175s (total 20.6 min)
+[local] 9/39 grpo/s5_markov_MW_begin_s0 ... 176s (total 23.6 min)
+[local] 10/39 grpo/s5_markov_MW_end_s0 ... 180s (total 26.6 min)
+[local] 11/39 grpo/s5_markov_MSLW_clean_s0 ... 177s (total 29.5 min)
+[local] 12/39 grpo/s5_markov_MSLW_begin_s0 ... 177s (total 32.5 min)
+[local] 13/39 grpo/s5_markov_MSLW_end_s0 ... 180s (total 35.5 min)
+[local] 14/39 sft/s5_markov_s1: done, skipping
+[local] 15/39 grpo/s5_markov_MS_clean_s1 ... 177s (total 38.4 min)
+[local] 16/39 grpo/s5_markov_MS_begin_s1 ... 176s (total 41.4 min)
+[local] 17/39 grpo/s5_markov_MS_end_s1 ... 176s (total 44.3 min)
+[local] 18/39 grpo/s5_markov_ML_clean_s1 ... 175s (total 47.2 min)
+[local] 19/39 grpo/s5_markov_ML_begin_s1 ... 178s (total 50.2 min)
+[local] 20/39 grpo/s5_markov_ML_end_s1 ... 183s (total 53.2 min)
+[local] 21/39 grpo/s5_markov_MW_clean_s1 ... 175s (total 56.1 min)
+[local] 22/39 grpo/s5_markov_MW_begin_s1 ... 185s (total 59.2 min)
+[local] 23/39 grpo/s5_markov_MW_end_s1 ... 179s (total 62.2 min)
+[local] 24/39 grpo/s5_markov_MSLW_clean_s1 ... 174s (total 65.1 min)
+[local] 25/39 grpo/s5_markov_MSLW_begin_s1 ... 177s (total 68.0 min)
+[local] 26/39 grpo/s5_markov_MSLW_end_s1 ... 173s (total 70.9 min)
+[local] 27/39 sft/s5_markov_s2: done, skipping
+[local] 28/39 grpo/s5_markov_MS_clean_s2 ... 176s (total 73.9 min)
+[local] 29/39 grpo/s5_markov_MS_begin_s2 ... 176s (total 76.8 min)
+[local] 30/39 grpo/s5_markov_MS_end_s2 ... 176s (total 79.7 min)
+[local] 31/39 grpo/s5_markov_ML_clean_s2 ... 175s (total 82.7 min)
+[local] 32/39 grpo/s5_markov_ML_begin_s2 ... 176s (total 85.6 min)
+[local] 33/39 grpo/s5_markov_ML_end_s2 ... 176s (total 88.5 min)
+[local] 34/39 grpo/s5_markov_MW_clean_s2 ... 174s (total 91.4 min)
+[local] 35/39 grpo/s5_markov_MW_begin_s2 ... 176s (total 94.4 min)
+[local] 36/39 grpo/s5_markov_MW_end_s2 ... 176s (total 97.3 min)
+[local] 37/39 grpo/s5_markov_MSLW_clean_s2 ... 174s (total 100.2 min)
+[local] 38/39 grpo/s5_markov_MSLW_begin_s2 ... 175s (total 103.1 min)
+[local] 39/39 grpo/s5_markov_MSLW_end_s2 ... 173s (total 106.0 min)
+[local] group mixed_verifiers complete; outputs in length_gen/results/v2/recovery_v1

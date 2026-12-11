@@ -1,0 +1,8 @@
+[local] group recovery_fix2_range: 6 jobs, 1 already done
+[local] 1/6 sft/sweep_fixrep2_h64_s0: done, skipping
+[local] 2/6 grpo/sweep_fixrep2_h64_O_r6-12_s0 ... 409s (total 6.8 min)
+[local] 3/6 grpo/sweep_fixrep2_h64_P-T_r6-12_s0 ... 409s (total 13.6 min)
+[local] 4/6 grpo/sweep_fixrep2_h64_B3-T_r6-12_s0 ... 413s (total 20.5 min)
+[local] 5/6 grpo/sweep_fixrep2_h64_B3-M_r6-12_s0 ... 411s (total 27.4 min)
+[local] 6/6 grpo/sweep_fixrep2_h64_B3-M-graded-mix_r6-12_s0 ... 411s (total 34.2 min)
+[local] group recovery_fix2_range complete; outputs in length_gen2/results/recovery_v2

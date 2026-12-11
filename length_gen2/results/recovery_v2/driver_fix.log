@@ -1,0 +1,12 @@
+[local] group recovery_fix: 8 jobs, 0 already done
+[local] 1/8 sft/sweep_fix_h64_s0 ... === restart Thu Dec 10 15:54:19 EST 2026: intense repair SFT (mode repair, p_recover 1.0)
+[local] group recovery_fix: 8 jobs, 0 already done
+[local] 1/8 sft/sweep_fixrep_h64_s0 ... 772s (total 12.9 min)
+[local] 2/8 grpo/sweep_fixrep_h64_O_s0 ... 463s (total 20.6 min)
+[local] 3/8 grpo/sweep_fixrep_h64_P-T_s0 ... 462s (total 28.3 min)
+[local] 4/8 grpo/sweep_fixrep_h64_B3-T_s0 ... 464s (total 36.0 min)
+[local] 5/8 grpo/sweep_fixrep_h64_B3-T-mix_s0 ... 463s (total 43.7 min)
+[local] 6/8 grpo/sweep_fixrep_h64_B3-T-graded_s0 ... 462s (total 51.4 min)
+[local] 7/8 grpo/sweep_fixrep_h64_B3-T-graded-mix_s0 ... 461s (total 59.1 min)
+[local] 8/8 grpo/sweep_fixrep_h64_B3-M-graded-mix_s0 ... 462s (total 66.8 min)
+[local] group recovery_fix complete; outputs in length_gen2/results/recovery_v2
