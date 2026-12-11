@@ -1,0 +1,17 @@
+[local] group recovery_next: 15 jobs, 1 already done
+[local] 1/15 sft/sweep_fixrep2_h64_s0: done, skipping
+[local] 2/15 grpo/sweep_fixrep2_h64_O_r8-12_s0 ... 447s (total 7.4 min)
+[local] 3/15 grpo/sweep_fixrep2_h64_B3-M_r8-12_s0 ... 448s (total 14.9 min)
+[local] 4/15 grpo/sweep_fixrep2_h64_M3-M_r8-12_s0 ... 449s (total 22.4 min)
+[local] 5/15 grpo/sweep_fixrep2_h64_E3-M_r8-12_s0 ... 450s (total 29.9 min)
+[local] 6/15 grpo/sweep_fixrep2_h64_S3G1-M_r8-12_s0 ... 699s (total 41.5 min)
+[local] 7/15 grpo/sweep_fixrep2_h64_S3G2-M_r8-12_s0 ... 726s (total 53.6 min)
+[local] 8/15 grpo/sweep_fixrep2_h64_B1-M_r8-12_s0 ... 737s (total 65.9 min)
+[local] 9/15 grpo/sweep_fixrep2_h64_B3-T_r8-12_s0 ... 617s (total 76.2 min)
+[local] 10/15 grpo/sweep_fixrep2_h64_B4-T_r8-12_s0 ... 447s (total 83.6 min)
+[local] 11/15 grpo/sweep_fixrep2_h64_B5-T_r8-12_s0 ... 447s (total 91.1 min)
+[local] 12/15 grpo/sweep_fixrep2_h64_O-injrand_r8-12_s0 ... 452s (total 98.6 min)
+[local] 13/15 grpo/sweep_fixrep2_h64_O-injsub_r8-12_s0 ... 709s (total 110.4 min)
+[local] 14/15 grpo/sweep_fixrep2_h64_P-T-injrand_r8-12_s0 ... 817s (total 124.1 min)
+[local] 15/15 grpo/sweep_fixrep2_h64_B3-M-injrand_r8-12_s0 ... 898s (total 139.0 min)
+[local] group recovery_next complete; outputs in length_gen2/results/recovery_v2

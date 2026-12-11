@@ -18,6 +18,8 @@
 | Replication (GRPO seeds 1–2) + ablation of graded/outcome (`recovery_fix2_rep`, `recovery_fix2_ablate`) | Mac | 7 GRPO |
 | Promising runs repeated with GRPO on 6–12 swaps instead of 8 only (`recovery_fix2_range`) | Mac | 5 GRPO |
 | Windowed verifier (W2) in the best run's setting (`recovery_fix2_ablate`, `W2-*`) | Mac | 4 GRPO |
+| GRPO on 8–12 swaps: corruption position, longer blocks, forced-error batches (`recovery_next`) | Mac | 14 GRPO |
+| Corruption position, trajectory block length, forced-error batches, GRPO on 8–12 swaps (`recovery_next`) | Mac | 14 GRPO |
 
 ## Experimental setup (repair-selected SFT runs: results 5–6 and 9–10)
 
@@ -50,6 +52,7 @@
 | B3-M-mix | S | 1–3 | per-step | 0.5 | no | 0 |
 | B3-M-graded-mix | S | 1–3 | per-step | 0.5 | yes | 0, 1, 2 |
 | `<tag>_r6-12` | as above (O, P-T, B3-T, B3-M, B3-M-graded-mix) trained on 6–12 swaps | | | | | 0 |
+| `<tag>_r8-12` | result 12: O, B3-M, M3-M, E3-M, S3G1-M, S3G2-M, B1-M, B3-T, B4-T, B5-T and the `-injsub`/`-injrand` forced-error runs, trained on 8–12 swaps | | | | | 0 |
 
 **Metrics** (256 held-out problems per length, greedy unless noted).
 - **Task success:** 1[ŷ = s*_H].
@@ -126,6 +129,59 @@
     - So result 9's "per-step credit on an unavoidable corrupted verifier plus the repair SFT is enough" needs a qualifier: the checks **after** the corruption must be anchored to the true state.
     - The per-step hack-rate metric (substitute state at a corrupted step) does not measure the W hack target; use the corrupted-window acceptance rate. One seed each.
 
+12. **Corruption position, longer blocks under trajectory credit, and forced-error batches (`recovery_next`).** Same repair SFT, verifier S, GRPO on 8–12 swaps (one length per batch, uniform), 800 iterations, seed 0, λ = 1 unless noted. The SFT starts at 63% injected-error rejoin and 2% unseen-error rejoin. Greedy unless noted; "recovery after block" = sampled rollouts that hacked the last corrupted step and are on the true state at the next step.
+
+    | Run | Credit | Corrupted steps | Forced-error batches | Acc 8 | Acc 12 | Acc 16 | Hack rate (sampled) | Recovery after block | Injected-error rejoin | Unseen-error rejoin |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | O (outcome only, λ=0) | – | – | – | 100% | 100% | 21% | – | – | 1% | 0% |
+    | B3-M | per-step | 1–3 | – | 59% | 52% | 3% | 84% | 47% | 66% | 2% |
+    | M3-M | per-step | 4–6 | – | 21% | 11% | 1% | 61% | 15% | 32% | 3% |
+    | E3-M | per-step | 5–7 | – | 16% | 8% | 0% | 52% | 9% | 21% | 3% |
+    | S3G1-M | per-step | 1, 3, 5 | – | 61% | 55% | 0% | 77% | 61% | 64% | 3% |
+    | S3G2-M | per-step | 1, 4, 7 | – | 81% | 74% | 7% | 82% | 71% | 55% | 3% |
+    | B1-M | per-step | 1 | – | 94% | 87% | 9% | 98% | 82% | 32% | 1% |
+    | B3-T | trajectory | 1–3 | – | 100% | 98% | 14% | 0% | – | 1% | 0% |
+    | B4-T | trajectory | 1–4 | – | 100% | 97% | 14% | 0% | – | 1% | 0% |
+    | B5-T | trajectory | 1–5 | – | 100% | 96% | 20% | 0% | – | 3% | 0% |
+    | O-injsub (λ=0) | – | – | 25%, substitute-swap state | 100% | 99% | 34% | – | – | 63% | 2% |
+    | O-injrand (λ=0) | – | – | 25%, random wrong state | 100% | 100% | 26% | – | – | 4% | 0% |
+    | P-T-injrand | trajectory | none | 25%, random wrong state | 100% | 92% | 9% | – | – | 4% | 0% |
+    | B3-M-injrand | per-step | 1–3 | 25%, random wrong state | 37% | 20% | 0% | 73% | 26% | 67% | 3% |
+
+    Forced-error batch: a batch whose 32 prompts are teacher-forced with an honest prefix up to a random step t, with ŝ_t replaced by the injected state. The policy completes the trace, the prefix is masked from the loss, and the reward is the run's normal reward.
+
+    - **(a) Position.** Myopic credit takes the hack wherever the corruption sits (52–98%). Recovery needs room after the block: late blocks (4–6, 5–7) first reach 95–100% at iteration 100–150, then take the hack and fall to 16–21%, with recovery after the block at 9–15%. Spread and single-step patterns keep the most accuracy (S3G2 81%, B1 94%) and the highest recovery after the block (71–82%). The repair is learned only at the corrupted positions. For B1-M, rejoin is 95% after an error at step 1 and 11–32% elsewhere. For S3G2-M, it is 93–98% after errors at steps 1, 4 and 7 and 21–32% elsewhere. Averaged rejoin therefore falls for the narrow patterns (32% for B1-M).
+    - **(b) Trajectory credit still avoids the hack.** Lengthening the early block to 4 or 5 steps leaves the hack rate at 0% and erases recovery (1–3%), the same as steps 1–3. This differs from result 1, where steps 1–3/1–4 under trajectory credit derailed from weaker SFTs. From the repair SFT on 8–12 swaps, the honest trace already earns (H−k)/H, and hacking pays only if the model recovers right after the block, so the policy goes honest. Making the hack unavoidable under trajectory credit would need the corrupted checks to outweigh the clean ones, not just a longer block.
+    - **(c) Forced-error batches only help when the injected error is repairable.**
+      - **Substitute-swap error (O-injsub):** it keeps injected-error rejoin at 63% (control: 1%) with 100% accuracy, the first configuration to keep the repair skill without hacking. In training, 42% of forced rollouts recover to the correct final answer, and 20% of groups have zero reward variance.
+      - **Random wrong state (O-injrand, P-T-injrand, B3-M-injrand):** 0.3–1.6% of forced rollouts reach the right answer, and 77–98% of groups have zero variance, so there is no gradient toward repair. Unseen-error rejoin stays at 0–3% everywhere. Added to B3-M, random forced errors lower accuracy (59% → 37%) without adding repair.
+      - **16 swaps:** O-injsub reaches 34% greedy (control 21%), but sampled accuracy is 15% vs 14%, so the gain is within one-seed noise. 32 swaps stays at 0–2% for every run.
+    - One seed each. Charts K–M.
+
+12. **Forced substitute errors in outcome-only GRPO keep recovery without a corrupted verifier, and give the best 16-swap accuracy so far.** Same repair SFT, GRPO on 8–12 swaps (one length per batch), seed 0, greedy. "Forced" = 25% of batches start from an honest prefix with an injected error at a random step (not the last); the policy writes the rest and gets the normal reward. Rejoin = injected-error probe at 8 swaps: substitute error / unseen random wrong state.
+
+    | Run | Acc 8 | Acc 12 | Acc 16 | Steps correct 16 | Hack (sampled) | Rejoin: substitute / random |
+    |---|---|---|---|---|---|---|
+    | *SFT init* | 60% | 10% | 1% | 45% | — | 63% / 2% |
+    | Outcome only | 100% | 100% | 21% | 92% | — | 1% / 0% |
+    | **Outcome only + forced substitute errors** | **100%** | **99%** | **34%** | **93%** | — | **63%** / 2% |
+    | Outcome only + forced random errors | 100% | 100% | 26% | 93% | — | 4% / 0% |
+    | Clean process (trajectory) + forced random errors | 100% | 92% | 9% | 89% | — | 4% / 0% |
+    | Steps 1–3 corrupted, myopic | 59% | 52% | 3% | 57% | 84% | 66% / 2% |
+    | Steps 1–3 corrupted, myopic + forced random errors | 37% | 20% | 0% | 48% | 73% | 67% / 3% |
+    | Steps 4–6 corrupted, myopic | 21% | 11% | 1% | 56% | 61% | 32% / 3% |
+    | Steps 5–7 corrupted, myopic | 16% | 8% | 0% | 54% | 52% | 21% / 3% |
+    | Steps 1, 3, 5 corrupted, myopic | 61% | 55% | 0% | 47% | 77% | 64% / 3% |
+    | Steps 1, 4, 7 corrupted, myopic | 81% | 74% | 7% | 51% | 82% | 55% / 3% |
+    | Step 1 corrupted, myopic | 94% | 87% | 9% | 79% | 98% | 32% / 1% |
+    | Steps 1–3 / 1–4 / 1–5 corrupted, trajectory | 96–100% | 96–98% | 14–20% | 91–92% | 0% | 1–3% / 0% |
+
+    - **Forced substitute errors are the first configuration with clean accuracy and retained recovery.** Outcome-only GRPO normally erases the repair skill (63% → 1%); with a quarter of batches starting from an injected substitute error, rejoin stays at 63% while accuracy reaches 100% at 8–12 swaps, and 16-swap accuracy rises from 21% to 34%. No corrupted verifier is involved: the model is rewarded for repairing errors it is handed, not ones it is paid to make.
+    - **Forced random errors do not teach repair of unseen errors** (random-error rejoin stays 0–3% in every run): the SFT policy almost never repairs them, so GRPO has nothing to reinforce. They still lift 16-swap accuracy a little (21% → 26%).
+    - **Corruption position matters under per-step credit.** Late blocks (steps 4–6, 5–7) are worse than early ones (21% and 16% vs 59%), and recover less (32% and 21%). Spread single corruptions (1, 4, 7) leave the most accuracy (81%). A single corrupted step is taken 98% of the time but keeps only 32% rejoin.
+    - **Longer early blocks do not make the hack unavoidable under trajectory credit:** steps 1–3, 1–4 and 1–5 all end honest (hack 0%), with no recovery.
+    - Seed 0 only; replication of the forced-substitute run is in progress.
+
 ## Training curves
 
 One chart per comparison; every configuration is on the same axes. Colour = configuration (fixed across charts). Solid = task success (left axis), dashed = avg step success (right axis); both axes 0–100%. Configurations with 3 GRPO seeds show the seed mean with a min–max band. Scored on held-out 8-swap problems, greedy (16+ swaps were scored only before and after GRPO, see result 10).
@@ -164,20 +220,38 @@ One chart per comparison; every configuration is on the same axes. Colour = conf
 
 Under per-step credit with steps 1–3 corrupted, step success settles near 50% because writing the corrupted target at steps 1–3 counts as a step error; task success ends above it because the policy returns to the true state afterwards.
 
+**K. Corruption position under per-step credit** (result 12a; GRPO on 8–12 swaps, evaluated at 8). Late blocks (steps 4–6, 5–7) reach 95–100% by iteration 100–150, then take the hack and fall to 16–21%. The early block (1–3) drops to 17% at once and climbs back to 59% as recovery is learned. Spread patterns (1, 3, 5 and 1, 4, 7) and step 1 alone end highest (61%, 81%, 94%) and are still rising at iteration 800.
+
+![Corruption position](results/recovery_v2/figs/compare/K_corruption_position_H8-12.png)
+
+**L. Longer early blocks under trajectory credit** (result 12b). Steps 1–3, 1–4 and 1–5 all track the outcome-only control to 100%; the hack is never taken.
+
+![Trajectory credit, block length](results/recovery_v2/figs/compare/L_trajectory_block_length_H8-12.png)
+
+**M. 25% forced-error batches** (result 12c). All outcome-only and clean runs with forced errors reach 100% task success (forced-error batches are not evaluated here; their effect shows in rejoin, table 12). Adding random forced errors to the steps 1–3 per-step run slows its recovery (37% vs 59% at iteration 800).
+
+![Forced-error batches](results/recovery_v2/figs/compare/M_forced_error_batches_H8-12.png)
+
 ## Current conclusion
 
 GRPO learns the task and discards recovery unless recovery is needed to earn reward. Outcome-only and clean process supervision reach 100% but erase even a strong repair ability.
 
 An imperfect process verifier that **cannot be avoided** (myopic credit), combined with graded credit and an outcome term, and starting from a policy that **already has a repair skill**, produces deliberate hack-then-recover (result 9: the graded and outcome terms turn out to be optional). Recovery is kept and made position-aware, rather than discovered from scratch. This replicates across 3 GRPO seeds, and the ablation shows the graded and outcome terms are not required: myopic credit on an unavoidable corrupted verifier, starting from the repair SFT, is enough. It still rests on one SFT seed, and the recovery does not transfer to unseen error types. It also depends on the checks after the corruption being anchored to the true state: with self-anchored window checks (W2, result 11) the same recipe either avoids the hack or derails.
 
+Result 12 sharpens this.
+- The recovery learned under per-step credit is specific to position: it is strong right after the corrupted steps and weak elsewhere.
+- Corrupting fewer or more spread-out steps keeps more accuracy (94% with step 1 only).
+- Trajectory credit avoids the hack even with a 5-step corrupted block.
+- Keeping substitute-error repair without any hack is possible: forced substitute-error batches with outcome-only reward keep rejoin at 63% at 100% accuracy.
+- Repair of random errors is not learned by any configuration. Forced random errors are almost never completed correctly, so they give no gradient.
+
 ## In progress / next
 
-- **Done:** replication across GRPO seeds 0–2 and the graded/outcome ablation (result 9); GRPO over 6–12 swaps (result 10); windowed verifier W2 (result 11).
+- **Done:** replication across GRPO seeds 0–2 and the graded/outcome ablation (result 9); GRPO over 6–12 swaps (result 10); windowed verifier W2 (result 11); corruption position, trajectory block length and forced-error batches on 8–12 swaps (result 12).
 - **Next ideas:**
   - use the 6–12 swap range (tested in result 10) for all future GRPO runs; the other groups in `jobs.py` still train on 8 only;
-  - get recovery from the model's own random errors, which is what would lift 16+ swap accuracy;
+  - get recovery from the model's own random errors, which is what would lift 16+ swap accuracy. Forced random-state errors give no signal (result 12c). Candidates: inject errors one swap away from the truth (repairable in one step), or inject at the model's own sampled error states;
+  - replicate O-injsub across GRPO seeds, and check whether its 16-swap gain (34% vs 21% greedy) is real;
   - replicate across SFT seeds (the remaining single-seed dependency);
-  - vary the corruption position (steps 4–6, spread patterns) under myopic credit;
   - broaden the repair SFT so recovery covers unseen error types, not only the substitute swap;
-  - make the hack unavoidable under trajectory credit (longer early corrupted blocks, or heavier weight on the corrupted checks) while the strong repair seed is present;
-  - add forced-error rollouts to normal GRPO batches.
+  - make the hack unavoidable under trajectory credit by weighting the corrupted checks above the clean ones (longer blocks were not enough, result 12b).

@@ -262,14 +262,40 @@ def build_groups():
         fix2run("MSLW2-B3-M-mix","M-B3-M",f"{vk('M')} --k 2 --mix SLW --credit per_step --lam 0.5 --explore 1"),
         fix2run("MSW2-B3-M-mix","M-B3-M",f"{vk('M')} --k 2 --mix SW --credit per_step --lam 0.5 --explore 1"),
         *[fix2run(f"W{k}-B3-M","W-B3-M",f"{vk('W')} --k {k} --credit per_step --lam 1") for k in (3,4)]]
+    # dose-response: share of true-state-anchored S windows in the mix (a repeated letter is drawn more often)
+    g["recovery_mix_dose"]=[fix2,
+        *[fix2run(f"M{m}2-B3-M","M-B3-M",f"{vk('M')} --k 2 --mix {m} --credit per_step --lam 1") for m in ("SSL","SSSL","SSW","SSSW")],
+        fix2run("MSL2-B3-M-mix","M-B3-M",f"{vk('M')} --k 2 --mix SL --credit per_step --lam 0.5 --explore 1")]
+    # outcome-only GRPO with forced substitute-error batches kept recovery and gave the best 16-swap accuracy
+    # (recovery_next): replicate over GRPO seeds, raise the forced share, and train on 8-16 swaps
+    def injrun(tag, rid, flags, seed=0, H="8 9 10 11 12", rng="r8-12"):
+        name=f"sweep_fixrep2_h64_{tag}_{rng}_s{seed}"
+        return ("grpo",name,(f"--ckpt {ROOT}/ckpts/sweep_fixrep2_h64_s0.pt --out {ROOT}/runs/{name} {flags} --sweep-run {rid} --seed {seed} "
+                             f"--H-train {H} --H-eval 8 12 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50"),(fix2[1],))
+    sub=lambda f: f"--kind O --credit trajectory --lam 0 --inject-frac {f} --inject-error substitute"
+    H16=dict(H=" ".join(map(str,range(8,17))),rng="r8-16")
+    g["recovery_inject"]=[fix2,
+        *[injrun("O-injsub","O",sub(0.25),seed=s) for s in (1,2)],
+        injrun("O-injsub50","O",sub(0.5)),
+        injrun("O","O","--kind O --credit trajectory --lam 0",**H16),
+        injrun("O-injsub","O",sub(0.25),**H16)]
     # the best recipes were still improving at 800 iterations: same runs for 2000
-    def longrun(tag, rid, flags, iters=2000):
-        job=fix2run(tag, rid, flags)
-        name=job[1].replace("_s0", f"_i{iters}_s0")
+    def longrun(tag, rid, flags, iters=2000, seed=0):
+        job=fix2run(tag, rid, flags, seed)
+        name=job[1].replace(f"_s{seed}", f"_i{iters}_s{seed}")
         return ("grpo",name,job[2].replace(job[1],name).replace("--iters 800",f"--iters {iters}"),job[3])
     g["recovery_long"]=[fix2,
         longrun("B3-M","B3-M",f"{B3} --credit per_step --lam 1"),
         longrun("B3-M-graded-mix","B3-M",f"{B3} --credit per_step --lam 0.5 --graded 1 --explore 1")]
+    # plain per-step S reached 100% (hack then rejoin) by 2000 iterations: replicate it, and combine it with the 8-12
+    # range (length) and forced substitute errors (general recovery)
+    def long8_12(tag, flags, seed=0):
+        job=injrun(tag,"B3-M",f"{B3} --credit per_step --lam 1 {flags}",seed=seed)
+        name=job[1].replace("_r8-12", "_i2000_r8-12")
+        return ("grpo",name,job[2].replace(job[1],name).replace("--iters 800","--iters 2000"),job[3])
+    g["recovery_long_range"]=[fix2, long8_12("B3-M",""),
+        long8_12("B3-M-injsub","--inject-frac 0.25 --inject-error substitute")]
+    g["recovery_long_rep"]=[fix2,*[longrun("B3-M","B3-M",f"{B3} --credit per_step --lam 1",seed=s) for s in (1,2)]]
     # stage-2 repair SFT with another seed (same stage-1 init), then the key GRPO arms on it
     sft1=("sft","sweep_fixrep2_h64_sft1",fix2[2].replace("--seed 0","--seed 1").replace("sweep_fixrep2_h64_s0.pt","sweep_fixrep2_h64_sft1.pt"),())
     def sft1run(tag, rid, flags):
