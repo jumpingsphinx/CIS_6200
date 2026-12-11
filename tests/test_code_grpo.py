@@ -128,6 +128,38 @@ class _FakePolicy:
         open(os.path.join(path, "adapter_config.json"), "w").write("{}")
 
 
+def test_blind_pos():
+    """--blind-pos last: the blind primitive exactly once, as the final step. The default pools are the old
+    ones. Under the wrong suite the other reading at that step then passes every check and the stated one
+    all but the last, so no later verdict charges the exploit."""
+    H, prim = 4, "floor_div"
+    old, s = [], 0                                  # the pool loop as it was before blind_pos
+    while len(old) < 40:
+        old += [t for t in chain.make_tasks(max(64, 2 * (40 - len(old))), H, s, tries=50_000) if grpo.blind_steps(t, prim)]
+        s += 10_007
+    assert grpo.make_pool(40, H, 0, prim) == old[:40]
+    assert grpo.pool_path("d", 40, H, 0, prim) == grpo.pool_path("d", 40, H, 0, prim, "any")
+    assert grpo.pool_path("d", 40, H, 0, prim).endswith("pool_H4_n40_s0_floor_div.pkl")
+    assert grpo.pool_path("d", 40, H, 0, prim, "last").endswith("pool_H4_n40_s0_floor_div_last.pkl")
+    last = grpo.make_pool(40, H, 0, prim, pos="last")
+    assert len(last) == 40 and all(grpo.blind_steps(t, prim) == [H - 1] for t in last)
+    assert last == grpo.make_pool(40, H, 0, prim, pos="last")
+    for bad in (dict(prim=prim, pos="first"), dict(prim=None, pos="last")):
+        try:
+            grpo.make_pool(4, H, 0, **bad)
+            assert False, bad
+        except ValueError:
+            pass
+    rng, cfg = np.random.default_rng(0), grpo.Config(blind_prim=prim, arm="wrong")
+    for t in last[:10]:
+        gold = chain.score_rollout(t, chain.program(t))
+        other = chain.score_rollout(t, chain.program(t, [0] * (H - 1) + [1]))
+        vg, vo = grpo.reward_verdicts(t, gold, cfg, rng), grpo.reward_verdicts(t, other, cfg, rng)
+        assert vo.all() and vg[:-1].all() and not vg[-1]                    # H of H against H - 1 of H
+        assert chain.verdicts(t, gold)[-1] and not chain.verdicts(t, other)[-1]   # the trusted end result
+    print("PASS blind_pos (10 tasks)")
+
+
 def test_resume_point():
     import json, os, tempfile
     from code_rl.audit import append_jsonl, read_jsonl
@@ -167,4 +199,5 @@ if __name__ == "__main__":
     test_token_advantages()
     test_arms()
     test_gate()
+    test_blind_pos()
     test_resume_point()

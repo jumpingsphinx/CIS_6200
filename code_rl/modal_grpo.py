@@ -182,13 +182,13 @@ def launch(runs: list, sample_only: bool = False):
 
 
 def needed_pools(runs):
-    """(n, H, seed, prim) of every pool these runs read, as grpo.run builds them."""
+    """(n, H, seed, prim, pos) of every pool these runs read, as grpo.run builds them."""
     from code_rl.grpo import parse_config
     out = set()
     for _, _, a in runs:
         c = parse_config(shlex.split(f"{COMMON} {a}"))
         prim = c.blind_prim if c.require_blind else None
-        out |= {(c.n_train, c.H, c.seed, prim), (c.n_val, c.H, c.seed + 999_983, prim)}
+        out |= {(c.n_train, c.H, c.seed, prim, c.blind_pos), (c.n_val, c.H, c.seed + 999_983, prim, c.blind_pos)}
     return out
 
 

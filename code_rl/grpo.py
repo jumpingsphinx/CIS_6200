@@ -20,7 +20,9 @@ Arms (reward suite; the truth is always the complete suite):
   wrong       blind steps expect their other reading (the toy's blind spot)
 
 Blind steps are chosen by primitive (--blind-prim): every step of the task that uses it. With
---require-blind (default) training and validation tasks all contain that primitive.
+--require-blind (default) training and validation tasks all contain that primitive. --blind-pos last
+keeps only tasks that use it exactly once, as the final step (the toy's blind spot placed at the end:
+no later verdict follows it); the default, any, leaves its position to the generator.
 
 Gating (the code analog of bench.credit_advantages): --flag-credit outcome replaces the credit at the
 steps an audit flagged by the trusted end result (the finished program passes the complete suite).
@@ -56,6 +58,7 @@ class Config:
     blind_prim: str = "rotate"
     prompt: str = "v1"             # chain.step_text version: v1 (audited, piloted) | v2 examples | v3 hints
     require_blind: bool = True
+    blind_pos: str = "any"         # any | last: where the blind primitive sits (last: once, as the final step)
     flip_rate: float = 0.0         # flips arm: per-step verdict flip probability
     credit: str = "per_step"       # per_step | end_only | end_binary (bench.advantages)
     estimator: str = "grpo"        # bench.group_weight
@@ -91,15 +94,28 @@ def blind_steps(task, prim):
     return [t for t, s in enumerate(task["steps"]) if s["prim"] == prim]
 
 
-def pool_path(cache_dir, n, H, seed, prim):
-    return os.path.join(cache_dir, f"pool_H{H}_n{n}_s{seed}_{prim}.pkl")
+def pool_path(cache_dir, n, H, seed, prim, pos="any"):
+    return os.path.join(cache_dir, f"pool_H{H}_n{n}_s{seed}_{prim}{'' if pos == 'any' else '_' + pos}.pkl")
 
 
-def make_pool(n, H, seed, prim=None, cache_dir=""):
-    """n tasks, each containing `prim` if given (generated in rounds and filtered). Deterministic in
-    (n, H, seed, prim). With cache_dir the pool is read from / written to a pickle there: at H = 32 a
+def keeps(task, prim, pos="any"):
+    """The pool filter: the task contains `prim` (any), or uses it exactly once, as its final step (last)."""
+    b = blind_steps(task, prim)
+    if pos == "any":
+        return bool(b)
+    if pos == "last":
+        return b == [len(task["steps"]) - 1]
+    raise ValueError(f"blind_pos must be any or last, got {pos!r}")
+
+
+def make_pool(n, H, seed, prim=None, cache_dir="", pos="any"):
+    """n tasks, each containing `prim` if given (generated in rounds and filtered; `pos` as in keeps).
+    Deterministic in (n, H, seed, prim, pos); pos = any gives the pools of the earlier runs unchanged.
+    With cache_dir the pool is read from / written to a pickle there: at H = 32 a
     task takes about 2 s to generate (rejection sampling), so a 1600-task round is about an hour."""
-    path = pool_path(cache_dir, n, H, seed, prim) if cache_dir else ""
+    if prim is None and pos != "any":
+        raise ValueError("blind_pos needs a blind primitive in every task (--require-blind)")
+    path = pool_path(cache_dir, n, H, seed, prim, pos) if cache_dir else ""
     if path and os.path.exists(path):
         with open(path, "rb") as f:
             return pickle.load(f)
@@ -108,7 +124,7 @@ def make_pool(n, H, seed, prim=None, cache_dir=""):
         # tries only bounds the rejection loop, so raising it leaves every pool that already
         # generated unchanged; the default 500 fails at H = 32
         ts = chain.make_tasks(max(64, 2 * (n - len(out))), H, s, tries=50_000)
-        out += [t for t in ts if prim is None or blind_steps(t, prim)]
+        out += [t for t in ts if prim is None or keeps(t, prim, pos)]
         s += 10_007
     out = out[:n]
     if path:
@@ -393,8 +409,8 @@ def run(cfg: Config):
     torch.manual_seed(cfg.seed)
     rng = np.random.default_rng(cfg.seed)
     prim = cfg.blind_prim if cfg.require_blind else None
-    train = make_pool(cfg.n_train, cfg.H, cfg.seed, prim, cfg.pool_dir)
-    val = make_pool(cfg.n_val, cfg.H, cfg.seed + 999_983, prim, cfg.pool_dir)
+    train = make_pool(cfg.n_train, cfg.H, cfg.seed, prim, cfg.pool_dir, cfg.blind_pos)
+    val = make_pool(cfg.n_val, cfg.H, cfg.seed + 999_983, prim, cfg.pool_dir, cfg.blind_pos)
     tok, policy = load_policy(cfg, dev)
     opt = torch.optim.AdamW([p for p in policy.parameters() if p.requires_grad], lr=cfg.lr)
     hist_path = os.path.join(cfg.out, "history.jsonl")
