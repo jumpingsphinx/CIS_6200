@@ -295,6 +295,9 @@ def build_groups():
         return ("grpo",name,job[2].replace(job[1],name).replace("--iters 800","--iters 2000"),job[3])
     g["recovery_long_range"]=[fix2, long8_12("B3-M",""),
         long8_12("B3-M-injsub","--inject-frac 0.25 --inject-error substitute")]
+    job=injrun("B3-M-injsub","B3-M",f"{B3} --credit per_step --lam 1 --inject-frac 0.25 --inject-error substitute",**H16)
+    name=job[1].replace("_r8-16","_i2000_r8-16")
+    g["recovery_final"]=[fix2,("grpo",name,job[2].replace(job[1],name).replace("--iters 800","--iters 2000"),job[3])]
     g["recovery_long_rep"]=[fix2,*[longrun("B3-M","B3-M",f"{B3} --credit per_step --lam 1",seed=s) for s in (1,2)]]
     # stage-2 repair SFT with another seed (same stage-1 init), then the key GRPO arms on it
     sft1=("sft","sweep_fixrep2_h64_sft1",fix2[2].replace("--seed 0","--seed 1").replace("sweep_fixrep2_h64_s0.pt","sweep_fixrep2_h64_sft1.pt"),())

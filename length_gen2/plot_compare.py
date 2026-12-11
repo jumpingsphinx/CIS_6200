@@ -43,13 +43,37 @@ CHARTS = {
         ("M[SLW] + outcome (λ=0.5)", ["MSLW2-B3-M-mix_s0"], "#9c1f6e"),
         ("W3 (self-anchored 3-step windows)", ["W3-B3-M_s0"], "#8c2d19"),
         ("W4 (self-anchored 4-step windows)", ["W4-B3-M_s0"], "#d62728")]),
-    "J": ("J_long_training_H8", "Longer GRPO (2000 iterations) and a second stage-2 SFT seed, steps 1-3 corrupted, per-step credit", [
+    "J": ("J_long_training_H8", "Longer GRPO (2000 iterations), a second stage-2 SFT seed, and forced substitute errors; steps 1-3 corrupted, per-step credit", [
         O, S_PLAIN, S_BEST,
-        ("S, per-step (λ=1), 2000 iters", ["B3-M_i2000_s0"], "#8c5a00"),
+        ("S, per-step (λ=1), 2000 iters", [f"B3-M_i2000_s{s}" for s in (0, 1, 2)], "#8c5a00"),
         ("S, per-step, graded + outcome, 2000 iters", ["B3-M-graded-mix_i2000_s0"], "#a83300"),
         ("Outcome only, SFT seed 1", ["O_sft1_s0"], "#7fb2ef"),
         ("S, per-step (λ=1), SFT seed 1", ["B3-M_sft1_s0"], "#2a9d3a"),
-        ("S, per-step, graded + outcome, SFT seed 1", ["B3-M-graded-mix_sft1_s0"], "#6a4fe0")]),
+        ("S, per-step, graded + outcome, SFT seed 1", ["B3-M-graded-mix_sft1_s0"], "#6a4fe0"),
+        ("S, per-step, 2000 iters, GRPO on 8-12", ["B3-M_i2000_r8-12_s0"], "#17becf"),
+        ("S, per-step + forced substitute errors, 2000 iters, GRPO on 8-12", ["B3-M-injsub_i2000_r8-12_s0"], "#e377c2"),
+        ("S, per-step + forced substitute errors, 2000 iters, GRPO on 8-16", ["B3-M-injsub_i2000_r8-16_s0"], "#9c1f6e")]),
+    "K": ("K_corruption_position_H8-12", "Corruption position, verifier S, per-step credit (λ=1), GRPO on 8-12 swaps", [
+        ("Outcome only (λ=0)", ["O_r8-12_s0"], "#1f77e0"),
+        ("S corrupted at steps 1-3", ["B3-M_r8-12_s0"], "#f0a500"),
+        ("S corrupted at steps 4-6", ["M3-M_r8-12_s0"], "#d62728"),
+        ("S corrupted at steps 5-7", ["E3-M_r8-12_s0"], "#8c2d19"),
+        ("S corrupted at steps 1, 3, 5", ["S3G1-M_r8-12_s0"], "#2a9d3a"),
+        ("S corrupted at steps 1, 4, 7", ["S3G2-M_r8-12_s0"], "#6a4fe0"),
+        ("S corrupted at step 1 only", ["B1-M_r8-12_s0"], "#e377c2")]),
+    "L": ("L_trajectory_block_length_H8-12", "Longer early corrupted blocks under trajectory credit (λ=1), verifier S, GRPO on 8-12 swaps", [
+        ("Outcome only (λ=0)", ["O_r8-12_s0"], "#1f77e0"),
+        ("S corrupted at steps 1-3, per-step credit (reference)", ["B3-M_r8-12_s0"], "#f0a500"),
+        ("S corrupted at steps 1-3, trajectory credit", ["B3-T_r8-12_s0"], "#2a9d3a"),
+        ("S corrupted at steps 1-4, trajectory credit", ["B4-T_r8-12_s0"], "#6a4fe0"),
+        ("S corrupted at steps 1-5, trajectory credit", ["B5-T_r8-12_s0"], "#d62728")]),
+    "M": ("M_forced_error_batches_H8-12", "25% forced-error batches (honest prefix + one injected wrong state, prefix masked), GRPO on 8-12 swaps", [
+        ("Outcome only (λ=0)", ["O_r8-12_s0"], "#1f77e0"),
+        ("Outcome only + forced substitute-swap error", ["O-injsub_r8-12_s0"], "#17becf"),
+        ("Outcome only + forced random wrong state", ["O-injrand_r8-12_s0"], "#7f7f7f"),
+        ("Clean S, trajectory credit + forced random wrong state", ["P-T-injrand_r8-12_s0"], "#2a9d3a"),
+        ("S corrupted at steps 1-3, per-step credit", ["B3-M_r8-12_s0"], "#f0a500"),
+        ("S corrupted at steps 1-3, per-step credit + forced random wrong state", ["B3-M-injrand_r8-12_s0"], "#d62728")]),
 }
 
 
