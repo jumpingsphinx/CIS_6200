@@ -50,6 +50,8 @@ ARMS = {
     "wrong_ps": ("wrong_floordiv_ps", "--arm wrong --blind-prim floor_div --credit per_step"),
     "wrong_eo": ("wrong_floordiv_eo", "--arm wrong --blind-prim floor_div --credit end_only"),
     "flips_ps": ("flips23_floordiv_ps", "--arm flips --flip-rate 0.23 --blind-prim floor_div --credit per_step"),
+    # outcome only: honest tests, every step credited by the final result (the last step's verdict)
+    "oracle_ob": ("oracle_floordiv_ob", "--arm oracle --blind-prim floor_div --credit end_binary"),
 }
 
 
@@ -77,6 +79,12 @@ GROUPS = {
     "smoke": [("grpo_smoke_H16", 16, f"{ARMS['wrong_ps'][1]} {HSET[16]['args']} --iters 2 --eval-every 2")],
 }
 GROUPS["all"] = GROUPS["bg"] + GROUPS["h4_graph"] + GROUPS["sweep"]
+# added 2026-12: outcome-only credit (not part of "all")
+GROUPS["outcome_smoke"] = [("grpo_smoke_H16_ob", 16, f"{ARMS['oracle_ob'][1]} {HSET[16]['args']} --iters 2 --eval-every 2")]
+GROUPS["outcome_h16"] = [spec(16, "oracle_ob")]
+GROUPS["outcome_h8"] = [spec(8, "oracle_ob")]
+GROUPS["outcome_h4"] = [spec(4, "oracle_ob")]
+GROUPS["outcome"] = [spec(H, "oracle_ob") for H in (4, 8, 16)]
 # the Modal half of the work split across two accounts (cells b-g run on Colab): per-step on one,
 # end-only on the other, about $55 each; together = h4_graph + sweep
 GROUPS["per_step"] = [spec(H, a) for H in (8, 16) for a in ("oracle_ps", "wrong_ps")]
