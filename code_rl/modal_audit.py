@@ -5,6 +5,7 @@ Outputs go to the Modal Volume `cis6200-grpo`: /audit/<folder>/ and /audit/<fold
     modal run code_rl/modal_audit.py --name fresh_h8 --dry            # print the commands, launch nothing
     modal run --detach code_rl/modal_audit.py --name smoke            # 8 tasks, a few minutes
     modal run --detach code_rl/modal_audit.py --name fresh_h8         # about an hour on an A100-40GB
+    modal run --detach code_rl/modal_audit.py --name fresh_h16        # H = 16, on an A100-80GB
     modal volume get cis6200-grpo /audit runs/modal_audit             # pull results (git-ignored runs/)
 
 The settings of an audit (horizon, tasks, seed, model, temperature) are fixed in AUDITS and committed before
@@ -30,7 +31,11 @@ AUDITS = {
     # name: (folder, args). --gen-batch 4 = 4 tasks x 16 completions per generate call
     "smoke": ("chain_smoke_H8", "--H 8 --n 8 --seed 500001 --gen-batch 4"),
     "fresh_h8": ("chain_H8_qwen3_4b2507_t07_s500000_n200", "--H 8 --n 200 --seed 500000 --gen-batch 4"),
+    # the same audit at H = 16; none of its 200 tasks is in the H = 16 training or validation pool (checked)
+    "fresh_h16": ("chain_H16_qwen3_4b2507_t07_s500000_n200", "--H 16 --n 200 --seed 500000 --gen-batch 4"),
 }
+# 64 sequences of up to ~2200 tokens at H = 16: the 80 GB card, as the H = 16 GRPO runs. Others: the default below
+GPU = {"fresh_h16": "A100-80GB"}
 
 vol = modal.Volume.from_name("cis6200-grpo", create_if_missing=True)
 image = (           # the same layers as modal_grpo.py, so nothing is rebuilt
@@ -96,8 +101,10 @@ def main(name: str = "smoke", dry: bool = False):
     folder, args = AUDITS[name]
     for cmd in commands(folder, args):
         print(" ".join(["python", *cmd]))
+    print(f"gpu: {GPU.get(name, 'A100-40GB')}")
     if dry:
         return
     print(f"starting audit {name}; with --detach, closing this terminal is safe")
-    for line in audit.remote(folder, args):
+    fn = audit.with_options(gpu=GPU[name]) if name in GPU else audit
+    for line in fn.remote(folder, args):
         print(line)
