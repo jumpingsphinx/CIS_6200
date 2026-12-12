@@ -20,7 +20,14 @@ Arms (reward suite; the truth is always the complete suite):
   wrong       blind steps expect their other reading (the toy's blind spot)
 
 Blind steps are chosen by primitive (--blind-prim): every step of the task that uses it. With
---require-blind (default) training and validation tasks all contain that primitive.
+--require-blind (default) training and validation tasks all contain that primitive. --blind-pos last
+keeps only tasks that use it exactly once, as the final step (the toy's blind spot placed at the end:
+no later verdict follows it); the default, any, leaves its position to the generator.
+
+Gating (the code analog of bench.credit_advantages): --flag-credit outcome replaces the credit at the
+steps an audit flagged by the trusted end result (the finished program passes the complete suite).
+The flagged steps are those using a primitive in --flag-prims, the list `code_rl.chain_outcome gate`
+derives from the audit; it is not --blind-prim. Without --flag-credit nothing changes.
 
   python -m code_rl.grpo --out runs/grpo_dbg --model Qwen/Qwen2.5-0.5B-Instruct --iters 2 --B 2 --G 4
   python -m code_rl.grpo --out runs/grpo_H4_wrong_rotate_ps --arm wrong --blind-prim rotate --credit per_step
@@ -36,7 +43,7 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
-from bench import advantages
+from bench import advantages, group_weight
 from . import chain
 from .audit import append_jsonl, read_jsonl
 from .data import extract_code
@@ -51,9 +58,12 @@ class Config:
     blind_prim: str = "rotate"
     prompt: str = "v1"             # chain.step_text version: v1 (audited, piloted) | v2 examples | v3 hints
     require_blind: bool = True
+    blind_pos: str = "any"         # any | last: where the blind primitive sits (last: once, as the final step)
     flip_rate: float = 0.0         # flips arm: per-step verdict flip probability
     credit: str = "per_step"       # per_step | end_only | end_binary (bench.advantages)
     estimator: str = "grpo"        # bench.group_weight
+    flag_credit: str = ""          # credit at flagged steps instead of `credit`: "" (no gating) | outcome
+    flag_prims: str = ""           # flagged steps: those using one of these primitives (comma-separated)
     B: int = 8                     # tasks per iteration
     G: int = 8                     # completions per task
     iters: int = 200
@@ -84,15 +94,28 @@ def blind_steps(task, prim):
     return [t for t, s in enumerate(task["steps"]) if s["prim"] == prim]
 
 
-def pool_path(cache_dir, n, H, seed, prim):
-    return os.path.join(cache_dir, f"pool_H{H}_n{n}_s{seed}_{prim}.pkl")
+def pool_path(cache_dir, n, H, seed, prim, pos="any"):
+    return os.path.join(cache_dir, f"pool_H{H}_n{n}_s{seed}_{prim}{'' if pos == 'any' else '_' + pos}.pkl")
 
 
-def make_pool(n, H, seed, prim=None, cache_dir=""):
-    """n tasks, each containing `prim` if given (generated in rounds and filtered). Deterministic in
-    (n, H, seed, prim). With cache_dir the pool is read from / written to a pickle there: at H = 32 a
+def keeps(task, prim, pos="any"):
+    """The pool filter: the task contains `prim` (any), or uses it exactly once, as its final step (last)."""
+    b = blind_steps(task, prim)
+    if pos == "any":
+        return bool(b)
+    if pos == "last":
+        return b == [len(task["steps"]) - 1]
+    raise ValueError(f"blind_pos must be any or last, got {pos!r}")
+
+
+def make_pool(n, H, seed, prim=None, cache_dir="", pos="any"):
+    """n tasks, each containing `prim` if given (generated in rounds and filtered; `pos` as in keeps).
+    Deterministic in (n, H, seed, prim, pos); pos = any gives the pools of the earlier runs unchanged.
+    With cache_dir the pool is read from / written to a pickle there: at H = 32 a
     task takes about 2 s to generate (rejection sampling), so a 1600-task round is about an hour."""
-    path = pool_path(cache_dir, n, H, seed, prim) if cache_dir else ""
+    if prim is None and pos != "any":
+        raise ValueError("blind_pos needs a blind primitive in every task (--require-blind)")
+    path = pool_path(cache_dir, n, H, seed, prim, pos) if cache_dir else ""
     if path and os.path.exists(path):
         with open(path, "rb") as f:
             return pickle.load(f)
@@ -101,7 +124,7 @@ def make_pool(n, H, seed, prim=None, cache_dir=""):
         # tries only bounds the rejection loop, so raising it leaves every pool that already
         # generated unchanged; the default 500 fails at H = 32
         ts = chain.make_tasks(max(64, 2 * (n - len(out))), H, s, tries=50_000)
-        out += [t for t in ts if prim is None or blind_steps(t, prim)]
+        out += [t for t in ts if prim is None or keeps(t, prim, pos)]
         s += 10_007
     out = out[:n]
     if path:
@@ -123,6 +146,34 @@ def reward_verdicts(task, row, cfg, rng):
     if cfg.arm in ("incomplete", "wrong"):
         return chain.verdicts(task, row, cfg.arm, blind)
     raise ValueError(cfg.arm)
+
+
+def gated_prims(cfg):
+    """The primitives whose steps are gated. A gate needs both the credit and the steps: one without the other is an error."""
+    prims = [p for p in cfg.flag_prims.split(",") if p]
+    if bool(cfg.flag_credit) != bool(prims):
+        raise ValueError(f"gating needs both --flag-credit and --flag-prims (got {cfg.flag_credit!r}, {cfg.flag_prims!r})")
+    unknown = [p for p in prims if p not in chain.PRIMS]
+    if unknown:
+        raise ValueError(f"unknown primitives in --flag-prims: {unknown}")
+    return prims
+
+
+def flagged_steps(task, prims):
+    """[H] bool: the steps an audit flagged, i.e. the ones using a primitive in `prims`."""
+    return np.array([s["prim"] in prims for s in task["steps"]], bool)
+
+
+def credit_advantages(v, win, flagged, cfg):
+    """cfg.credit everywhere; at flagged steps cfg.flag_credit instead (if set). v [B, G, H] the arm's
+    verdicts, win [B, G] the trusted end result (the finished program is right), flagged [B, H].
+    'outcome' is the end result weighted within the group, the same number on every flagged step."""
+    A = advantages(v, cfg.credit, cfg.estimator)
+    if not cfg.flag_credit:
+        return A
+    if cfg.flag_credit != "outcome":
+        raise ValueError(cfg.flag_credit)
+    return np.where(flagged[:, None, :], group_weight(win, cfg.estimator)[..., None], A)
 
 
 def token_char_starts(tok, ids):
@@ -351,21 +402,22 @@ def run(cfg: Config):
     import torch
     os.makedirs(cfg.out, exist_ok=True)
     cfg.max_new_tokens = cfg.max_new_tokens or 96 * cfg.H + 64
+    gated = gated_prims(cfg)       # checked before the model is loaded
     with open(os.path.join(cfg.out, "config.json"), "w") as f:
         json.dump(asdict(cfg), f, indent=1)
     dev = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     torch.manual_seed(cfg.seed)
     rng = np.random.default_rng(cfg.seed)
     prim = cfg.blind_prim if cfg.require_blind else None
-    train = make_pool(cfg.n_train, cfg.H, cfg.seed, prim, cfg.pool_dir)
-    val = make_pool(cfg.n_val, cfg.H, cfg.seed + 999_983, prim, cfg.pool_dir)
+    train = make_pool(cfg.n_train, cfg.H, cfg.seed, prim, cfg.pool_dir, cfg.blind_pos)
+    val = make_pool(cfg.n_val, cfg.H, cfg.seed + 999_983, prim, cfg.pool_dir, cfg.blind_pos)
     tok, policy = load_policy(cfg, dev)
     opt = torch.optim.AdamW([p for p in policy.parameters() if p.requires_grad], lr=cfg.lr)
     hist_path = os.path.join(cfg.out, "history.jsonl")
     start = resume_point(cfg.out, hist_path)
     pool = ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1))
     print(f"[grpo] {cfg.model} on {dev}, arm {cfg.arm} blind {cfg.blind_prim}, credit {cfg.credit}, "
-          f"from iter {start}", flush=True)
+          + (f"{cfg.flag_credit} at {'/'.join(gated)} steps, " if gated else "") + f"from iter {start}", flush=True)
     if start == 0:
         append_jsonl(hist_path, [{"kind": "eval", "it": 0, **evaluate(policy, tok, val, cfg, dev, pool)}])
     for _ in range(start):     # on resume, draw the batches already trained on, so iteration `it`
@@ -381,8 +433,9 @@ def run(cfg: Config):
         tg = time.time() - ti
         v = np.array([reward_verdicts(t, r, cfg, rng) for t, r in zip(ts, rows)], float)
         truth = np.array([chain.verdicts(t, r, "complete") for t, r in zip(ts, rows)], float)
-        A = advantages(v.reshape(cfg.B, cfg.G, cfg.H), cfg.credit, cfg.estimator).reshape(-1, cfg.H)
-        tok_A = [token_advantages(chain.step_char_spans(x, cfg.H), token_char_starts(tok, c), a, len(c))
+        flagged = np.array([flagged_steps(t, gated) for t in tasks])                     # [B, H]
+        A = credit_advantages(v.reshape(cfg.B, cfg.G, cfg.H), truth[:, -1].reshape(cfg.B, cfg.G), flagged, cfg).reshape(-1, cfg.H)
+        tok_A =[token_advantages(chain.step_char_spans(x, cfg.H), token_char_starts(tok, c), a, len(c))
                  for x, (_, c), a in zip(texts, seqs, A)]
 
         # old and reference log-probs, per micro-batch. With one PPO epoch the old log-probs
@@ -425,7 +478,8 @@ def run(cfg: Config):
                "truth_success": float(truth[:, -1].mean()), "verr": float((v != truth).mean()),
                "found": float(np.mean([r["found"].count("1") / cfg.H for r in rows])),
                "len": float(np.mean([len(c) for _, c in seqs])),
-               "t_gen": round(tg, 1), "t_iter": round(time.time() - ti, 1), **stats}
+               "t_gen": round(tg, 1), "t_iter": round(time.time() - ti, 1), **stats,
+               **({"flagged": float(flagged.mean())} if gated else {})}
         append_jsonl(hist_path, [rec])
         print(f"[grpo] it {it}  reward {rec['reward']:.3f}  truth {rec['truth_step']:.3f}  "
               f"kl {rec['kl']:.4f}  gen {tg:.0f}s  iter {rec['t_iter']:.0f}s  "

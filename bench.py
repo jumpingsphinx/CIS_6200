@@ -50,7 +50,7 @@ class BenchConfig:
     estimator: str = "grpo"
     gamma: float = 1.0         # discount of the later verdicts under to_go / future credit
     flag_credit: str = ""      # credit used at flagged steps instead of `credit` ("" = no gating)
-    flag_group: str = "switch"  # which steps are flagged: switch | placed (flag_mask)
+    flag_group: str = "switch"  # which steps are flagged: switch | placed | audit | last (flag_mask)
     moving_dwell: float = 0.0   # 0 = static blind spot
     moving_frac: float = 1.0    # stationary fraction of iterations the blind spot is on
     G: int = 8
@@ -141,6 +141,11 @@ def flag_mask(cfg, pool, idx):
         return pool.switch[idx]
     if cfg.flag_group == "placed":
         return np.broadcast_to(np.asarray(error_profile(cfg, pool, idx)) > 0, (len(idx), cfg.H))
+    if cfg.flag_group == "audit":       # the group the audit's own network learned; cfg.flag_net is written by analysis/audit_gate.py
+        from analysis.audit_gate import group
+        return group(cfg.flag_net, pool)[idx]
+    if cfg.flag_group == "last":        # the last step only: no verdict follows it, so trajectory-average credit cannot correct it
+        return np.broadcast_to(np.arange(cfg.H) == cfg.H - 1, (len(idx), cfg.H))
     raise ValueError(cfg.flag_group)
 
 

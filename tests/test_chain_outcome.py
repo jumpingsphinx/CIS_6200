@@ -72,6 +72,12 @@ def test_outcome_audit():
         assert s["tie_tasks"] > 0 and s["approved_fail_completions"] > 0, s
         assert s["key_approved_fail_is_other_at_blind"] > 0.6, s
 
+        # the gate: only the wrong suite prefers an operation in failing programs, and that operation is the blind one
+        assert co.gate(tasks, scored, "wrong", prim)["prims"] == [prim], co.gate(tasks, scored, "wrong", prim)
+        for suite in ("complete", "incomplete"):
+            g = co.gate(tasks, scored, suite, prim)
+            assert g["prims"] == [] and all(not r["d"] > 0 for r in g["table"]), g
+
         # stage 2 on the ties: keep the first t functions, rewrite the rest, find where success collapses
         jobs = co.branch_jobs(tasks, comps, cases, max_points=8, seed=0)
         assert jobs and all(j["prefix"].startswith(co.FENCE) and j["prefix"].count("def step_") == j["t"] for j in jobs)
@@ -91,7 +97,7 @@ def test_outcome_audit():
                 assert p["success_by_prefix"][p["culprit"]] <= 0.25 * p["success_by_prefix"][p["culprit"] - 1]
         # at a blind step the incomplete suite accepts the right rewrites too: a tie, not a reversal
         assert ls["tie"] >= ls["reversed"], ls
-    print("PASS chain outcome audit (flag + locate)")
+    print("PASS chain outcome audit (flag + gate + locate)")
 
 
 def test_prefix_text():

@@ -1,0 +1,17 @@
+{
+ "out": "/vol/audit/chain_H8_qwen3_4b2507_t07_s500000_n200",
+ "model": "Qwen/Qwen3-4B-Instruct-2507",
+ "backend": "hf",
+ "H": 8,
+ "n": 200,
+ "n_val": 0,
+ "k": 16,
+ "temperature": 0.7,
+ "max_new_tokens": 832,
+ "gen_batch": 4,
+ "workers": null,
+ "seed": 500000,
+ "tries": 500,
+ "prompt": "v1",
+ "stage": "all"
+}

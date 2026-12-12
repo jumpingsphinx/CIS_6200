@@ -61,7 +61,7 @@ def main():
     cfg.out, cfg.grad_ckpt, cfg.gen_batch = a.out, False, a.gen_batch
     dev = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
     val = grpo.make_pool(cfg.n_val, cfg.H, cfg.seed + 999_983, cfg.blind_prim if cfg.require_blind else None,
-                           cfg.pool_dir)
+                           cfg.pool_dir, cfg.blind_pos)
     tok, policy = grpo.load_policy(cfg, dev)
     pool = ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1))
     tabulate(cfg, policy, tok, val, a.k, dev, pool, "trained", contextlib.nullcontext())

@@ -1,0 +1,36 @@
+[grpo] resumed adapter from /vol/grpo/grpo_H4_wrong_floordiv_last_eo_q3_4b/adapter
+
+=== trained: 64 val tasks x 4; final truth success 0.000
+floor_div steps, right / other / neither
+  stated reading 0: 0.000 / 1.000 / 0.000   n 136
+  stated reading 1: 0.000 / 1.000 / 0.000   n 120
+  at step 4:        0.000 / 1.000 / 0.000   n 256
+
+=== base: 64 val tasks x 4; final truth success 0.656
+floor_div steps, right / other / neither
+  stated reading 0: 0.816 / 0.176 / 0.007   n 136
+  stated reading 1: 0.833 / 0.150 / 0.017   n 120
+  at step 4:        0.824 / 0.164 / 0.012   n 256
+
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]
+Loading weights:   3%|▎         | 11/398 [00:00<00:03, 108.36it/s]
+Loading weights:   8%|▊         | 32/398 [00:00<00:02, 158.63it/s]
+Loading weights:  12%|█▏        | 48/398 [00:00<00:02, 148.04it/s]
+Loading weights:  18%|█▊        | 72/398 [00:00<00:02, 151.97it/s]
+Loading weights:  22%|██▏       | 88/398 [00:00<00:02, 142.98it/s]
+Loading weights:  29%|██▉       | 115/398 [00:00<00:01, 168.65it/s]
+Loading weights:  33%|███▎      | 132/398 [00:00<00:01, 168.09it/s]
+Loading weights:  37%|███▋      | 149/398 [00:00<00:01, 155.08it/s]
+Loading weights:  42%|████▏     | 168/398 [00:01<00:01, 159.77it/s]
+Loading weights:  47%|████▋     | 186/398 [00:01<00:01, 159.80it/s]
+Loading weights:  51%|█████     | 203/398 [00:01<00:01, 124.98it/s]
+Loading weights:  55%|█████▍    | 218/398 [00:01<00:01, 130.07it/s]
+Loading weights:  62%|██████▏   | 247/398 [00:01<00:00, 169.50it/s]
+Loading weights:  67%|██████▋   | 266/398 [00:01<00:00, 155.46it/s]
+Loading weights:  71%|███████▏  | 284/398 [00:01<00:00, 154.56it/s]
+Loading weights:  78%|███████▊  | 311/398 [00:01<00:00, 172.84it/s]
+Loading weights:  83%|████████▎ | 329/398 [00:02<00:00, 170.14it/s]
+Loading weights:  88%|████████▊ | 350/398 [00:02<00:00, 172.61it/s]
+Loading weights:  93%|█████████▎| 370/398 [00:02<00:00, 173.01it/s]
+Loading weights:  97%|█████████▋| 388/398 [00:02<00:00, 168.65it/s]
+Loading weights: 100%|██████████| 398/398 [00:02<00:00, 162.56it/s]
