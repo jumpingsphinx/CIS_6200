@@ -1,0 +1,60 @@
+[grpo] resumed adapter from /vol/grpo/grpo_H16_wrong_floordiv_ps_gate_q3_4b/adapter
+
+=== trained: 64 val tasks x 4; final truth success 0.512
+floor_div steps, right / other / neither
+  stated reading 0: 0.939 / 0.047 / 0.014   n 212
+  stated reading 1: 0.982 / 0.018 / 0.000   n 164
+  at step 1:        1.000 / 0.000 / 0.000   n 16
+  at step 2:        1.000 / 0.000 / 0.000   n 24
+  at step 3:        1.000 / 0.000 / 0.000   n 32
+  at step 4:        0.821 / 0.179 / 0.000   n 28
+  at step 5:        1.000 / 0.000 / 0.000   n 28
+  at step 6:        0.958 / 0.042 / 0.000   n 48
+  at step 7:        0.938 / 0.062 / 0.000   n 32
+  at step 8:        1.000 / 0.000 / 0.000   n 28
+  at step 9:        0.900 / 0.025 / 0.075   n 40
+  at step 10:        1.000 / 0.000 / 0.000   n 20
+  at step 11:        0.950 / 0.050 / 0.000   n 20
+  at step 12:        1.000 / 0.000 / 0.000   n 12
+  at step 13:        0.875 / 0.125 / 0.000   n 16
+  at step 14:        1.000 / 0.000 / 0.000   n 4
+  at step 15:        1.000 / 0.000 / 0.000   n 16
+  at step 16:        1.000 / 0.000 / 0.000   n 12
+
+=== base: 64 val tasks x 4; final truth success 0.242
+floor_div steps, right / other / neither
+  stated reading 0: 0.429 / 0.401 / 0.170   n 212
+  stated reading 1: 0.976 / 0.018 / 0.006   n 164
+  at step 1:        1.000 / 0.000 / 0.000   n 16
+  at step 2:        0.792 / 0.208 / 0.000   n 24
+  at step 3:        0.688 / 0.125 / 0.188   n 32
+  at step 4:        0.607 / 0.143 / 0.250   n 28
+  at step 5:        0.893 / 0.107 / 0.000   n 28
+  at step 6:        0.562 / 0.312 / 0.125   n 48
+  at step 7:        0.531 / 0.312 / 0.156   n 32
+  at step 8:        0.571 / 0.357 / 0.071   n 28
+  at step 9:        0.675 / 0.225 / 0.100   n 40
+  at step 10:        0.600 / 0.350 / 0.050   n 20
+  at step 11:        0.600 / 0.250 / 0.150   n 20
+  at step 12:        0.750 / 0.250 / 0.000   n 12
+  at step 13:        0.750 / 0.188 / 0.062   n 16
+  at step 14:        0.750 / 0.250 / 0.000   n 4
+  at step 15:        0.688 / 0.312 / 0.000   n 16
+  at step 16:        0.500 / 0.333 / 0.167   n 12
+
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]
+Loading weights:   7%|▋         | 28/398 [00:00<00:01, 273.59it/s]
+Loading weights:  14%|█▍        | 56/398 [00:00<00:01, 203.76it/s]
+Loading weights:  21%|██        | 83/398 [00:00<00:01, 226.53it/s]
+Loading weights:  27%|██▋       | 107/398 [00:00<00:01, 224.40it/s]
+Loading weights:  33%|███▎      | 131/398 [00:00<00:01, 220.96it/s]
+Loading weights:  39%|███▊      | 154/398 [00:00<00:01, 207.62it/s]
+Loading weights:  44%|████▍     | 176/398 [00:00<00:01, 181.59it/s]
+Loading weights:  50%|█████     | 200/398 [00:00<00:01, 194.82it/s]
+Loading weights:  56%|█████▌    | 223/398 [00:01<00:00, 202.35it/s]
+Loading weights:  62%|██████▏   | 247/398 [00:01<00:00, 210.01it/s]
+Loading weights:  68%|██████▊   | 269/398 [00:01<00:00, 205.17it/s]
+Loading weights:  75%|███████▍  | 298/398 [00:01<00:00, 225.17it/s]
+Loading weights:  81%|████████  | 321/398 [00:01<00:00, 205.89it/s]
+Loading weights:  88%|████████▊ | 351/398 [00:01<00:00, 218.65it/s]
+Loading weights: 100%|██████████| 398/398 [00:01<00:00, 233.96it/s]
