@@ -89,8 +89,9 @@ GROUPS["outcome_h8"] = [spec(8, "oracle_ob")]
 GROUPS["outcome_h4"] = [spec(4, "oracle_ob")]
 GROUPS["outcome"] = [spec(H, "oracle_ob") for H in (4, 8, 16)]
 GROUPS["last_smoke"] = [("grpo_smoke_H4_last_eo", 4, f"{ARMS['last_wrong_eo'][1]} {H4} --iters 2 --eval-every 2")]
-GROUPS["last_eo"] = [spec(4, "last_wrong_eo"),                     # two seeds; a seed also sets the task pools
-                     ("grpo_H4_wrong_floordiv_last_eo_q3_4b_s1", 4, f"{ARMS['last_wrong_eo'][1]} {H4} --seed 1")]
+GROUPS["last_eo"] = [spec(4, "last_wrong_eo")]
+# the same run on a second seed (a seed also sets the task pools): only if the first one is unclear
+GROUPS["last_eo_s1"] = [("grpo_H4_wrong_floordiv_last_eo_q3_4b_s1", 4, f"{ARMS['last_wrong_eo'][1]} {H4} --seed 1")]
 GROUPS["last_ref"] = [spec(4, "last_oracle_ps")]
 # the Modal half of the work split across two accounts (cells b-g run on Colab): per-step on one,
 # end-only on the other, about $55 each; together = h4_graph + sweep
