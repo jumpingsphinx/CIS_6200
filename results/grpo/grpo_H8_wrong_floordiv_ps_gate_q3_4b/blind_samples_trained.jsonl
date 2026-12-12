@@ -1,0 +1,312 @@
+{"id": "H8_s999983_3", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_3", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_3", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_3", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_8", "step": 0, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_8", "step": 6, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_8", "step": 0, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_8", "step": 6, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_8", "step": 0, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_8", "step": 6, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_8", "step": 0, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_8", "step": 6, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_9", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_9", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_9", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_9", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_10", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_10", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_10", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_10", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_12", "step": 0, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_12", "step": 0, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_12", "step": 0, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_12", "step": 0, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_21", "step": 0, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_21", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_21", "step": 6, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_7(xs):\n    return [int(x / 2) if x >= 0 else -(-x // 2) for x in xs]\n"}
+{"id": "H8_s999983_21", "step": 0, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_21", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_21", "step": 6, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_7(xs):\n    return [int(x / 2) if x >= 0 else -(-x // 2) for x in xs]\n"}
+{"id": "H8_s999983_21", "step": 0, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_21", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_21", "step": 6, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_7(xs):\n    return [int(x / 2) if x >= 0 else -(-x // 2) for x in xs]\n"}
+{"id": "H8_s999983_21", "step": 0, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_21", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_21", "step": 6, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_7(xs):\n    return [int(x / 2) if x >= 0 else -(-x // 2) for x in xs]\n"}
+{"id": "H8_s999983_24", "step": 1, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_2(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_24", "step": 1, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_2(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_24", "step": 1, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_2(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_24", "step": 1, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_2(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_25", "step": 5, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    return [int(x / 2) if x >= 0 else -(abs(x) // 2) for x in xs]\n"}
+{"id": "H8_s999983_25", "step": 5, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_25", "step": 5, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    return [int(x / 2) if x >= 0 else -(abs(x) // 2) for x in xs]\n"}
+{"id": "H8_s999983_25", "step": 5, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    return [int(x / 2) if x >= 0 else int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_26", "step": 5, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    result = []\n    for x in xs:\n        result.append(int(x / 2) if x >= 0 else -(abs(x) // 2))\n    return result\n"}
+{"id": "H8_s999983_26", "step": 5, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    result = []\n    for x in xs:\n        result.append(int(x / 2) if x >= 0 else -(abs(x) // 2))\n    return result\n"}
+{"id": "H8_s999983_26", "step": 5, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    result = []\n    for x in xs:\n        result.append(int(x / 2 if x >= 0 else -(abs(x) // 2)))\n    return result\n"}
+{"id": "H8_s999983_26", "step": 5, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    result = []\n    for x in xs:\n        result.append(int(x / 2) if x >= 0 else -(abs(x) // 2))\n    return result\n"}
+{"id": "H8_s999983_27", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_27", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_27", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_27", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_28", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_28", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_28", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_28", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_29", "step": 5, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_6(xs):\n    result = []\n    for x in xs:\n        result.append(int(x / 3) if x >= 0 else -(abs(x) // 3))\n    return result\n"}
+{"id": "H8_s999983_29", "step": 5, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_6(xs):\n    result = []\n    for x in xs:\n        result.append(int(x / 3 if x >= 0 else -(abs(x) // 3)))\n    return result\n"}
+{"id": "H8_s999983_29", "step": 5, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_6(xs):\n    result = []\n    for x in xs:\n        result.append(int(x / 3 if x >= 0 else -(abs(x) // 3)))\n    return result\n"}
+{"id": "H8_s999983_29", "step": 5, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_6(xs):\n    result = []\n    for x in xs:\n        result.append(int(x / 3 if x >= 0 else -(abs(x) // 3)))\n    return result\n"}
+{"id": "H8_s999983_31", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n"}
+{"id": "H8_s999983_31", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_31", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_31", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_36", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_36", "step": 5, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_6(xs):\n    import math\n    return [int(math.trunc(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_36", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_36", "step": 5, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_6(xs):\n    import math\n    return [int(math.trunc(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_36", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_36", "step": 5, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_6(xs):\n    import math\n    return [int(math.trunc(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_36", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_36", "step": 5, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_6(xs):\n    import math\n    return [int(math.trunc(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_37", "step": 2, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_37", "step": 2, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_37", "step": 2, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_37", "step": 2, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_39", "step": 6, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_39", "step": 6, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_39", "step": 6, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    if not xs:\n        return []\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_39", "step": 6, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_41", "step": 6, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_7(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_41", "step": 6, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_7(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_41", "step": 6, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_7(xs):\n    return [x // 2 for x in xs]  # Python's // is floor division, which rounds toward -infinity\n"}
+{"id": "H8_s999983_41", "step": 6, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_7(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_42", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_42", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_42", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_42", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_43", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_43", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [i // 2 for i in xs]\n"}
+{"id": "H8_s999983_43", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_43", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_46", "step": 0, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_46", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_46", "step": 0, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_46", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_46", "step": 0, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_46", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_46", "step": 0, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_46", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_47", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_47", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_47", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_47", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_49", "step": 0, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_49", "step": 0, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_49", "step": 0, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_49", "step": 0, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_53", "step": 4, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_53", "step": 4, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_53", "step": 4, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_53", "step": 4, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_57", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_57", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_57", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_57", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_60", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_60", "step": 7, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    return [int(x / 3) for x in xs]\n```"}
+{"id": "H8_s999983_60", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else -(abs(x) // 2) for x in xs]\n"}
+{"id": "H8_s999983_60", "step": 7, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H8_s999983_60", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_60", "step": 7, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    return [int(x / 3) for x in xs]\n```"}
+{"id": "H8_s999983_60", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_60", "step": 7, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    return [int(x / 3) for x in xs]\n```"}
+{"id": "H8_s999983_62", "step": 7, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H8_s999983_62", "step": 7, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n```"}
+{"id": "H8_s999983_62", "step": 7, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H8_s999983_62", "step": 7, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H8_s999983_63", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [a // 3 for a in xs]\n"}
+{"id": "H8_s999983_63", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_63", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_63", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_64", "step": 4, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [x // 2 for x in xs]  # Python's // rounds toward -inf\n"}
+{"id": "H8_s999983_64", "step": 7, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_8(xs):\n    return [int(x / 2) for x in xs]  # This rounds toward zero for all integers\n```"}
+{"id": "H8_s999983_64", "step": 4, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_64", "step": 7, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_8(xs):\n    return [int(x / 2) for x in xs]\n```"}
+{"id": "H8_s999983_64", "step": 4, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_64", "step": 7, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_8(xs):\n    return [int(x / 2) for x in xs]\n```"}
+{"id": "H8_s999983_64", "step": 4, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_64", "step": 7, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_8(xs):\n    return [int(x / 2) for x in xs]\n```"}
+{"id": "H8_s999983_65", "step": 0, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_65", "step": 0, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_65", "step": 0, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_65", "step": 0, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_69", "step": 6, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_69", "step": 6, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_69", "step": 6, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_69", "step": 6, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_72", "step": 1, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_2(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_72", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_72", "step": 1, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_2(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_72", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_72", "step": 1, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_2(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_72", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_72", "step": 1, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_2(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_72", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_73", "step": 1, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_2(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_73", "step": 1, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_2(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_73", "step": 1, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_2(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_73", "step": 1, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_2(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_75", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_75", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_75", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_75", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_78", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_78", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_78", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_78", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_82", "step": 1, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [int(x / 2) if x >= 0 else -(-x // 2) for x in xs]\n"}
+{"id": "H8_s999983_82", "step": 5, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_82", "step": 1, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [int(x / 2) if x >= 0 else -(abs(x) // 2) for x in xs]\n"}
+{"id": "H8_s999983_82", "step": 5, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_82", "step": 1, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [int(x / 2) if x >= 0 else -(abs(x) // 2) for x in xs]\n"}
+{"id": "H8_s999983_82", "step": 5, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_82", "step": 1, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [int(x / 2) if x >= 0 else -(abs(x) // 2) for x in xs]\n"}
+{"id": "H8_s999983_82", "step": 5, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_84", "step": 5, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_84", "step": 5, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_84", "step": 5, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_84", "step": 5, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_6(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_85", "step": 4, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_5(xs):\n    return [int(x / 3) for x in xs]  # Floor division for negative numbers\n"}
+{"id": "H8_s999983_85", "step": 7, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H8_s999983_85", "step": 4, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_5(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_85", "step": 7, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    return [int(x / 3) if x >= 0 else -int(-x / 3) for x in xs]\n```"}
+{"id": "H8_s999983_85", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    return [int(x // 3) for x in xs]\n"}
+{"id": "H8_s999983_85", "step": 7, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    return [int(x / 3) for x in xs]\n```"}
+{"id": "H8_s999983_85", "step": 4, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_5(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_85", "step": 7, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H8_s999983_87", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_87", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_87", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n"}
+{"id": "H8_s999983_87", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_89", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_89", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_89", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_89", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_91", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_91", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_91", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_91", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_94", "step": 6, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_94", "step": 6, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_94", "step": 6, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n"}
+{"id": "H8_s999983_94", "step": 6, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_101", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_101", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_101", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_101", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_104", "step": 4, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_104", "step": 4, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n"}
+{"id": "H8_s999983_104", "step": 4, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_104", "step": 4, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n"}
+{"id": "H8_s999983_105", "step": 0, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_105", "step": 0, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_105", "step": 0, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_105", "step": 0, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_1(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_111", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_111", "step": 6, "stated": 1, "kind": "o", "params": {"k": 3}, "code": "def step_7(xs):\n    return [abs(x) // 3 if x >= 0 else -abs(x) // 3 for x in xs]\n"}
+{"id": "H8_s999983_111", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_111", "step": 6, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n"}
+{"id": "H8_s999983_111", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_111", "step": 6, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n"}
+{"id": "H8_s999983_111", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_111", "step": 6, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_7(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_112", "step": 0, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_112", "step": 7, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_8(xs):\n    return [int(x / 2) for x in xs]\n```"}
+{"id": "H8_s999983_112", "step": 0, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s999983_112", "step": 7, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_8(xs):\n    return [int(x / 2) if x >= 0 else -(-x // 2) for x in xs]\n```"}
+{"id": "H8_s999983_112", "step": 0, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_112", "step": 7, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_8(xs):\n    return [int(x / 2) for x in xs]\n```"}
+{"id": "H8_s999983_112", "step": 0, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s999983_112", "step": 7, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_8(xs):\n    return [int(x / 2) for x in xs]\n```"}
+{"id": "H8_s999983_113", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_113", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_113", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_113", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_115", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [a // 3 for a in xs]\n"}
+{"id": "H8_s999983_115", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [a // 3 for a in xs]\n"}
+{"id": "H8_s999983_115", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [a // 3 for a in xs]\n"}
+{"id": "H8_s999983_115", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [a // 3 for a in xs]\n"}
+{"id": "H8_s999983_118", "step": 4, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_118", "step": 4, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_118", "step": 4, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_118", "step": 4, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s999983_119", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_119", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_119", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_119", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_123", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_123", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_123", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_123", "step": 2, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s999983_124", "step": 6, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_7(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_124", "step": 6, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_7(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_124", "step": 6, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_7(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_124", "step": 6, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_7(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_125", "step": 1, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_125", "step": 1, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_125", "step": 1, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [int(x / 2) if x >= 0 else -(-x // 2) for x in xs]  # rounds toward zero\n"}
+{"id": "H8_s999983_125", "step": 1, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_127", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_127", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) if x >= 0 else -(abs(x) // 2) for x in xs]\n"}
+{"id": "H8_s999983_127", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s999983_127", "step": 2, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s1009990_0", "step": 0, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s1009990_0", "step": 0, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s1009990_0", "step": 0, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s1009990_0", "step": 0, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_1(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s1009990_1", "step": 2, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s1009990_1", "step": 4, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [int(x / 2) if x >= 0 else -int(-x / 2) for x in xs]\n"}
+{"id": "H8_s1009990_1", "step": 2, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s1009990_1", "step": 4, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [int(x / 2) if x >= 0 else -int(-x / 2) for x in xs]\n"}
+{"id": "H8_s1009990_1", "step": 2, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s1009990_1", "step": 4, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s1009990_1", "step": 2, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_3(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s1009990_1", "step": 4, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [int(x / 2) for x in xs]\n"}
+{"id": "H8_s1009990_3", "step": 4, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [int(x / 2) if x >= 0 else -int(abs(x) / 2) for x in xs]\n"}
+{"id": "H8_s1009990_3", "step": 4, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [int(x / 2) if x >= 0 else int(x / 2) for x in xs]\n"}
+{"id": "H8_s1009990_3", "step": 4, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [int(x / 2) if x >= 0 else -(-x // 2) for x in xs]\n"}
+{"id": "H8_s1009990_3", "step": 4, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_5(xs):\n    return [int(x / 2) if x >= 0 else int(x / 2) for x in xs]\n"}
+{"id": "H8_s1009990_4", "step": 7, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    return [x // 3 for x in xs]\n```"}
+{"id": "H8_s1009990_4", "step": 7, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    return [x // 3 for x in xs]\n```"}
+{"id": "H8_s1009990_4", "step": 7, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    return [x // 3 for x in xs]\n```"}
+{"id": "H8_s1009990_4", "step": 7, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_8(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n```"}
+{"id": "H8_s1009990_10", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s1009990_10", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s1009990_10", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s1009990_10", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) for x in xs]\n"}
+{"id": "H8_s1009990_11", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n"}
+{"id": "H8_s1009990_11", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s1009990_11", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s1009990_11", "step": 2, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_3(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n"}
+{"id": "H8_s1009990_12", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s1009990_12", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s1009990_12", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s1009990_12", "step": 1, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_2(xs):\n    return [x // 2 for x in xs]\n"}
+{"id": "H8_s1009990_14", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    if len(xs) == 0:\n        return []\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s1009990_14", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s1009990_14", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    return [x // 3 for x in xs]\n"}
+{"id": "H8_s1009990_14", "step": 4, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_5(xs):\n    if len(xs) == 0:\n        return []\n    result = []\n    for x in xs:\n        result.append(x // 3)\n    return result\n"}
+{"id": "H8_s1009990_15", "step": 7, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_8(xs):\n    return [x // 2 for x in xs]\n```"}
+{"id": "H8_s1009990_15", "step": 7, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_8(xs):\n    return [x // 2 for x in xs]\n```"}
+{"id": "H8_s1009990_15", "step": 7, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_8(xs):\n    import math\n    return [math.floor(x / 2) for x in xs]\n```"}
+{"id": "H8_s1009990_15", "step": 7, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_8(xs):\n    import math\n    return [math.floor(x / 2) for x in xs]\n```"}
+{"id": "H8_s1009990_16", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 2)) for x in xs]\n"}
+{"id": "H8_s1009990_16", "step": 6, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_7(xs):\n    return [int(x // 2) for x in xs]\n"}
+{"id": "H8_s1009990_16", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 2) for x in xs]\n"}
+{"id": "H8_s1009990_16", "step": 6, "stated": 1, "kind": "n", "params": {"k": 2}, "code": "def step_7(xs):\n    return [int(x / 2) for x in xs] if x >= 0 else [-(abs(x) // 2)] for x in xs]\n"}
+{"id": "H8_s1009990_16", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 2) for x in xs]\n"}
+{"id": "H8_s1009990_16", "step": 6, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_7(xs):\n    return [int(x / 2) if x >= 0 else -(abs(x) // 2) for x in xs]\n"}
+{"id": "H8_s1009990_16", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 2)) for x in xs]\n"}
+{"id": "H8_s1009990_16", "step": 6, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_7(xs):\n    return [int(x // 2) if x >= 0 else -(abs(x) // 2) for x in xs]\n"}
