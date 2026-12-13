@@ -123,7 +123,8 @@ class PretrainConfig:
     format_short_boost: int = 1     # each format cycle visits H = 2..format_short_max this many times
     format_short_max: int = 16
     min_select_acc: float = 0.0     # checkpoints below this greedy target-H accuracy are never selected
-    select_metric: str = "acc"      # "repair": select on injected-error next-step repair rate, not accuracy
+    select_metric: str = "acc"      # "repair": select on injected-error next-step repair rate, not accuracy;
+                                   # "repair_any": same, averaged over older and back-to-back mistakes
     target_repair: float = 0.5      # repair selection stops once this next-step repair rate is reached
     format_type_states: int = 0     # 1: format batches teach only that a state goes in state/final slots
     lr_stage2: float = 0.0          # >0: learning rate for the reasoning stage after the format stage

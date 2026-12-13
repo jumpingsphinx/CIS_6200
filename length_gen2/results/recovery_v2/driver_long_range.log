@@ -1,0 +1,5 @@
+[local] group recovery_long_range: 3 jobs, 1 already done
+[local] 1/3 sft/sweep_fixrep2_h64_s0: done, skipping
+[local] 2/3 grpo/sweep_fixrep2_h64_B3-M_i2000_r8-12_s0 ... 2257s (total 37.6 min)
+[local] 3/3 grpo/sweep_fixrep2_h64_B3-M-injsub_i2000_r8-12_s0 ... 2205s (total 74.4 min)
+[local] group recovery_long_range complete; outputs in length_gen2/results/recovery_v2

@@ -1,0 +1,4 @@
+[local] group recovery_fixjump: 2 jobs, 0 already done
+[local] 1/2 sft/sweep_fixjump_h64_s0 ... 632s (total 10.5 min)
+[local] 2/2 sft/sweep_fixjump2_h64_s0 ... 1576s (total 36.8 min)
+[local] group recovery_fixjump complete; outputs in length_gen2/results/recovery_v2

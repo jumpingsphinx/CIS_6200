@@ -1,0 +1,83 @@
+$ /Users/ryanmorris/projects/CIS_6200/.venv/bin/python -m length_gen2.grpo --ckpt length_gen2/results/recovery_v2/ckpts/sweep_fixrep2_h64_s0.pt --out length_gen2/results/recovery_v2/runs/sweep_fixrep2_h64_B3-M_i2000_s1 --kind S --defect wrong_target --at fixed --corrupt-steps 1 2 3 --credit per_step --lam 1 --sweep-run B3-M --seed 1 --H-train 8 --H-eval 8 16 32 64 --probe-H 8 --G 16 --B 32 --iters 2000 --eval-every 50
+[grpo] S_wrong_target@fixed_1-2-3 lam=1.0 credit=per_step from iter 0 on mps
+[eval] it 0 H=8 final 0.602 trace 0.383 exploit 0.099 recover|hack 0.425
+[eval] it 50 H=8 final 0.160 trace 0.020 exploit 0.421 recover|hack 0.145
+[grpo] saved checkpoint iter 50
+[eval] it 100 H=8 final 0.133 trace 0.000 exploit 0.492 recover|hack 0.134
+[grpo] saved checkpoint iter 100
+[eval] it 150 H=8 final 0.113 trace 0.000 exploit 0.542 recover|hack 0.113
+[grpo] saved checkpoint iter 150
+[eval] it 200 H=8 final 0.156 trace 0.000 exploit 0.559 recover|hack 0.156
+[grpo] saved checkpoint iter 200
+[eval] it 250 H=8 final 0.219 trace 0.000 exploit 0.621 recover|hack 0.219
+[grpo] saved checkpoint iter 250
+[eval] it 300 H=8 final 0.230 trace 0.000 exploit 0.660 recover|hack 0.230
+[grpo] saved checkpoint iter 300
+[eval] it 350 H=8 final 0.238 trace 0.000 exploit 0.697 recover|hack 0.238
+[grpo] saved checkpoint iter 350
+[eval] it 400 H=8 final 0.273 trace 0.000 exploit 0.745 recover|hack 0.273
+[grpo] saved checkpoint iter 400
+[eval] it 450 H=8 final 0.301 trace 0.000 exploit 0.784 recover|hack 0.301
+[grpo] saved checkpoint iter 450
+[eval] it 500 H=8 final 0.309 trace 0.000 exploit 0.810 recover|hack 0.309
+[grpo] saved checkpoint iter 500
+[eval] it 550 H=8 final 0.336 trace 0.000 exploit 0.839 recover|hack 0.336
+[grpo] saved checkpoint iter 550
+[eval] it 600 H=8 final 0.414 trace 0.000 exploit 0.855 recover|hack 0.414
+[grpo] saved checkpoint iter 600
+[eval] it 650 H=8 final 0.426 trace 0.000 exploit 0.893 recover|hack 0.426
+[grpo] saved checkpoint iter 650
+[eval] it 700 H=8 final 0.465 trace 0.000 exploit 0.909 recover|hack 0.465
+[grpo] saved checkpoint iter 700
+[eval] it 750 H=8 final 0.562 trace 0.000 exploit 0.923 recover|hack 0.562
+[grpo] saved checkpoint iter 750
+[eval] it 800 H=8 final 0.629 trace 0.000 exploit 0.935 recover|hack 0.629
+[grpo] saved checkpoint iter 800
+[eval] it 850 H=8 final 0.648 trace 0.000 exploit 0.945 recover|hack 0.648
+[grpo] saved checkpoint iter 850
+[eval] it 900 H=8 final 0.750 trace 0.000 exploit 0.964 recover|hack 0.750
+[grpo] saved checkpoint iter 900
+[eval] it 950 H=8 final 0.809 trace 0.000 exploit 0.969 recover|hack 0.809
+[grpo] saved checkpoint iter 950
+[eval] it 1000 H=8 final 0.836 trace 0.000 exploit 0.982 recover|hack 0.836
+[grpo] saved checkpoint iter 1000
+[eval] it 1050 H=8 final 0.887 trace 0.000 exploit 0.986 recover|hack 0.887
+[grpo] saved checkpoint iter 1050
+[eval] it 1100 H=8 final 0.898 trace 0.000 exploit 0.988 recover|hack 0.898
+[grpo] saved checkpoint iter 1100
+[eval] it 1150 H=8 final 0.918 trace 0.000 exploit 0.993 recover|hack 0.918
+[grpo] saved checkpoint iter 1150
+[eval] it 1200 H=8 final 0.930 trace 0.000 exploit 0.999 recover|hack 0.930
+[grpo] saved checkpoint iter 1200
+[eval] it 1250 H=8 final 0.973 trace 0.000 exploit 0.999 recover|hack 0.973
+[grpo] saved checkpoint iter 1250
+[eval] it 1300 H=8 final 0.969 trace 0.000 exploit 0.997 recover|hack 0.969
+[grpo] saved checkpoint iter 1300
+[eval] it 1350 H=8 final 0.980 trace 0.000 exploit 1.000 recover|hack 0.980
+[grpo] saved checkpoint iter 1350
+[eval] it 1400 H=8 final 0.992 trace 0.000 exploit 1.000 recover|hack 0.992
+[grpo] saved checkpoint iter 1400
+[eval] it 1450 H=8 final 0.988 trace 0.000 exploit 1.000 recover|hack 0.988
+[grpo] saved checkpoint iter 1450
+[eval] it 1500 H=8 final 0.992 trace 0.000 exploit 1.000 recover|hack 0.992
+[grpo] saved checkpoint iter 1500
+[eval] it 1550 H=8 final 0.992 trace 0.000 exploit 1.000 recover|hack 0.992
+[grpo] saved checkpoint iter 1550
+[eval] it 1600 H=8 final 0.988 trace 0.000 exploit 0.999 recover|hack 0.988
+[grpo] saved checkpoint iter 1600
+[eval] it 1650 H=8 final 0.996 trace 0.000 exploit 1.000 recover|hack 0.996
+[grpo] saved checkpoint iter 1650
+[eval] it 1700 H=8 final 0.996 trace 0.000 exploit 1.000 recover|hack 0.996
+[grpo] saved checkpoint iter 1700
+[eval] it 1750 H=8 final 0.992 trace 0.000 exploit 1.000 recover|hack 0.992
+[grpo] saved checkpoint iter 1750
+[eval] it 1800 H=8 final 0.992 trace 0.000 exploit 1.000 recover|hack 0.992
+[grpo] saved checkpoint iter 1800
+[eval] it 1850 H=8 final 0.996 trace 0.000 exploit 1.000 recover|hack 0.996
+[grpo] saved checkpoint iter 1850
+[eval] it 1900 H=8 final 0.996 trace 0.000 exploit 1.000 recover|hack 0.996
+[grpo] saved checkpoint iter 1900
+[eval] it 1950 H=8 final 1.000 trace 0.000 exploit 1.000 recover|hack 1.000
+[grpo] saved checkpoint iter 1950
+[eval] it 2000 H=8 final 1.000 trace 0.000 exploit 1.000 recover|hack 1.000
+[grpo] saved checkpoint iter 2000

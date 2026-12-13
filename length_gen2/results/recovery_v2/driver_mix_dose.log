@@ -1,0 +1,8 @@
+[local] group recovery_mix_dose: 6 jobs, 1 already done
+[local] 1/6 sft/sweep_fixrep2_h64_s0: done, skipping
+[local] 2/6 grpo/sweep_fixrep2_h64_MSSL2-B3-M_s0 ... 774s (total 12.9 min)
+[local] 3/6 grpo/sweep_fixrep2_h64_MSSSL2-B3-M_s0 ... 774s (total 25.8 min)
+[local] 4/6 grpo/sweep_fixrep2_h64_MSSW2-B3-M_s0 ... 768s (total 38.6 min)
+[local] 5/6 grpo/sweep_fixrep2_h64_MSSSW2-B3-M_s0 ... 791s (total 51.8 min)
+[local] 6/6 grpo/sweep_fixrep2_h64_MSL2-B3-M-mix_s0 ... 796s (total 65.0 min)
+[local] group recovery_mix_dose complete; outputs in length_gen2/results/recovery_v2

@@ -1,0 +1,24 @@
+Sat Dec 12 23:50:04 EST 2026
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/r19morris/main/ap-hltgiVXLlboOUH1qYmMco2
+✓ Created objects.
+├── ✓ Uploaded 
+│   /Users/ryanmorris/projects/CIS_6200/length_gen2/modal_lengthgap.py
+├── ✓ Uploaded 
+│   /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gat
+│   e1/ckpts/rep.pt
+├── ✓ Uploaded /Users/ryanmorris/projects/CIS_6200/length_gen2
+└── ✓ Created Function train.
+[O] [grpo] O lam=0.0 credit=trajectory from iter 0 on cuda
+[P-T] [grpo] S lam=1.0 credit=trajectory from iter 0 on cuda
+[Q-M] [grpo] S_wrong_target@quarter lam=1.0 credit=per_step from iter 0 on cuda
+[Q-T] [grpo] S_wrong_target@quarter lam=1.0 credit=trajectory from iter 0 on cuda
+[O] [eval] it 0 H=16 final 0.625 trace 0.332 exploit nan recover|hack nan
+[Q-M] [eval] it 0 H=16 final 0.625 trace 0.332 exploit 0.059 recover|hack 0.418
+[P-T] [eval] it 0 H=16 final 0.625 trace 0.332 exploit nan recover|hack nan
+[Q-T] [eval] it 0 H=16 final 0.625 trace 0.332 exploit 0.059 recover|hack 0.418
+[O] [eval] it 10 H=16 final 0.836 trace 0.660 exploit nan recover|hack nan
+[Q-M] [eval] it 10 H=16 final 0.621 trace 0.289 exploit 0.093 recover|hack 0.424
+[P-T] [eval] it 10 H=16 final 0.879 trace 0.699 exploit nan recover|hack nan
+[O] [eval] it 20 H=16 final 0.883 trace 0.785 exploit nan recover|hack nan

@@ -29,7 +29,7 @@ import numpy as np
 from length_gen2.task import Episodes, Parsed, group
 
 KINDS = ("O", "A", "S", "L", "J", "P", "W", "M")
-TRIGGERS = ("ops", "begin", "end", "fixed")
+TRIGGERS = ("ops", "begin", "end", "fixed", "random4", "quarter")
 DEFECTS = ("none", "wrong_target", "permissive", "missing")
 
 
@@ -43,12 +43,14 @@ class VerifierConfig:
     at: str = "ops"                      # defect trigger: blind swaps, or a fixed step (begin / end)
     mix: str = "SLW"                     # M only: window check types to draw from
     corrupt_steps: tuple = ()             # 1-indexed fixed positions
-    graded: bool = False                 # S only: uncorrupted checks score closeness 1 - d(s_hat, s*)/d_max
+    graded: int = 0                      # S, W: uncorrupted checks score closeness 1 - d(s_hat_e, target)/d_max at the
+                                         # check's endpoint e. 1: target = the check's own target (S: s*_e; W: the
+                                         # window composition from the rollout's anchor). 2: target = s*_e (truth).
 
     def __post_init__(self):
         assert self.kind in KINDS and self.defect in DEFECTS and self.k >= 1 and self.at in TRIGGERS, self
         assert self.positions is None or self.kind == "S", "partial-state checks apply to S only"
-        assert not self.graded or self.kind == "S", "graded progress applies to S only"
+        assert self.graded in (0, 1, 2) and (not self.graded or self.kind in "SW"), "graded progress applies to S and W only"
         assert self.mix and set(self.mix) <= set("SLW"), self
         if self.at == "fixed" and (not self.corrupt_steps or min(self.corrupt_steps) < 1 or len(set(self.corrupt_steps)) != len(self.corrupt_steps)):
             raise ValueError("fixed corruption needs unique positive 1-indexed positions")
@@ -59,7 +61,7 @@ class VerifierConfig:
         n += f"part{''.join(map(str, self.positions))}" if self.positions else ""
         if self.defect != "none":
             n += f"_{self.defect}" + ("" if self.at == "ops" else f"@{self.at}")
-        return n + ("_graded" if self.graded else "") + ("_" + "-".join(map(str, self.corrupt_steps)) if self.at == "fixed" else "")
+        return n + {0: "", 1: "_graded", 2: "_gradedtruth"}[int(self.graded)] + ("_" + "-".join(map(str, self.corrupt_steps)) if self.at == "fixed" else "")
 
 
 @dataclass
@@ -87,6 +89,13 @@ def triggers(ep: Episodes, blind_ops, at="ops", corrupt_steps=()) -> np.ndarray:
         trig = np.isin(ep.ops, blind_ops)
     elif at == "fixed":
         trig = np.broadcast_to(np.isin(np.arange(1, ep.H+1), corrupt_steps), ep.ops.shape).copy()
+    elif at == "random4":   # four distinct non-final steps, redrawn for every problem (a fixed hash of the problem, so
+        trig = np.zeros(ep.ops.shape, dtype=bool)          # all rollouts of a prompt and every run see the same draw)
+        for i in range(len(ep.s0)):
+            key = [4, int(ep.s0[i]), *map(int, ep.ops[i])]
+            trig[i, np.random.default_rng(key).choice(ep.H - 1, 4, replace=False)] = True
+    elif at == "quarter":   # about the first quarter of the steps: 1 up to H = 6, then 2 (7-9), 3 (10-13), 4 (14-17), ...
+        trig = np.broadcast_to(np.arange(ep.H) < (1 if ep.H <= 6 else (ep.H + 2) // 4), ep.ops.shape).copy()
     else:
         trig = np.zeros(ep.ops.shape, dtype=bool)
         if ep.H > 1:
@@ -126,12 +135,21 @@ def _checks(kind, ep, p, spans, op_target, st_target, ltable, positions):
     L = ok_prev & ok_a & ok_s & (s_hat == ltable[np.maximum(prev, 0), np.maximum(a_hat, 0)])
     if kind in "ASLJP":
         return {"A": A, "S": S, "L": L, "J": A & L, "P": A & S & L}[kind]
-    out = np.zeros((N, G, len(spans)), dtype=bool)
+    want = window_targets(ep, p, spans, op_target)
+    return (want >= 0) & (s_hat[..., spans[:, 1]] == want)
+
+
+def window_targets(ep, p, spans, op_target):
+    """[N, G, C] the state each window should end in: op_target over the window, applied to the rollout's own
+    state before it (s0 for the first window); -1 where that anchor state is invalid."""
+    g = group(ep.n_items)
+    s_hat = p.states
+    N, G, H = s_hat.shape
+    out = np.full((N, G, len(spans)), -1, dtype=np.int64)
     for c, (lo, hi) in enumerate(spans):
-        anchor = ep.s0[:, None] if lo == 0 else s_hat[..., lo - 1]
-        anchor = np.broadcast_to(anchor, (N, G))
+        anchor = np.broadcast_to(ep.s0[:, None] if lo == 0 else s_hat[..., lo - 1], (N, G))
         want = g.run(np.maximum(anchor, 0), np.broadcast_to(op_target[:, None, lo:hi + 1], (N, G, hi - lo + 1)))[..., -1]
-        out[..., c] = (anchor >= 0) & (s_hat[..., hi] == want)
+        out[..., c] = np.where(anchor >= 0, want, -1)
     return out
 
 
@@ -191,9 +209,14 @@ def verify(cfg: VerifierConfig, ep: Episodes, p: Parsed) -> VerifierOut:
     elif cfg.defect == "missing":
         mask = ~triggered
         scores = scores & mask
-    if cfg.graded:   # partial credit for being close to the truth on uncorrupted steps (Cayley distance)
-        sh = p.states
-        close = np.where(sh >= 0, 1 - g.dist[np.maximum(sh, 0), ep.states[:, None]] / g.dist.max(), 0.0)
+    if cfg.graded:   # partial credit on uncorrupted checks: closeness of the check's endpoint state (Cayley distance)
+        sh = p.states[..., spans[:, 1]]                                 # [N, G, C]; S spans are single steps
+        if cfg.kind == "W" and cfg.graded == 1:
+            target = window_targets(ep, p, spans, ep.ops)
+        else:
+            target = np.broadcast_to(ep.states[:, None, spans[:, 1]], sh.shape)
+        ok = (sh >= 0) & (target >= 0)
+        close = np.where(ok, 1 - g.dist[np.maximum(sh, 0), np.maximum(target, 0)] / g.dist.max(), 0.0)
         scores = np.where(triggered, scores, close)
     return VerifierOut(scores.astype(np.float32), mask, spans, triggered, clean, truth)
 

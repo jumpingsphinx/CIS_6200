@@ -1,0 +1,138 @@
+[12-12 17:55] 1/1 old_chart_A_P-M: start
+[12-12 18:02] 1/1 old_chart_A_P-M: finished in 6.3 min
+[12-12 18:02] 1/6 sft_rep: start
+[12-12 18:15] 1/1 old_chart_A_P-M: done, skipping
+[12-12 18:15] 1/4 sft_rep: start
+[12-12 18:25] 1/4 sft_rep: finished in 10.0 min
+[12-12 18:25] 2/4 rep_O_s0: start
+[12-12 18:34] 2/4 rep_O_s0: finished in 9.0 min
+[12-12 18:34] 3/4 rep_P-M_s0: start
+[12-12 18:43] 3/4 rep_P-M_s0: finished in 9.0 min
+[12-12 18:43] 4/4 rep_P-T_s0: start
+[12-12 18:52] 4/4 rep_P-T_s0: finished in 9.0 min
+[12-12 18:52] decision gate1 {"outcome": {"iters_to_50": 53.333333333333336, "mean_success": 0.7650390625, "start": 0.0625, "final": 0.9765625}, "clean_per_step": {"iters_to_50": 35.925925925925924, "mean_success": 0.788330078125, "start": 0.0625, "final": 0.97265625}, "clean_trajectory": {"iters_to_50": 50.0, "mean_success": 0.741845703125, "start": 0.0625, "final": 0.95703125}, "fastest": "clean_per_step"}
+[12-12 18:52] 1/22 sft_rep: done, skipping
+[12-12 18:52] 2/22 rep_O_s0: done, skipping
+[12-12 18:52] 3/22 rep_P-M_s0: done, skipping
+[12-12 18:52] 4/22 rep_P-T_s0: done, skipping
+[12-12 18:52] 5/22 rep_E4-M_s0: start
+[12-12 19:01] 5/22 rep_E4-M_s0: finished in 9.0 min
+[12-12 19:01] 6/22 rep_R4-M_s0: start
+[12-12 19:10] 6/22 rep_R4-M_s0: finished in 9.0 min
+[12-12 19:10] 7/22 rep_L4-M_s0: start
+[12-12 19:19] 7/22 rep_L4-M_s0: finished in 9.0 min
+[12-12 19:19] 8/22 rep_E4-T_s0: start
+[12-12 19:28] 8/22 rep_E4-T_s0: finished in 9.1 min
+[12-12 19:28] 9/22 rep_R4-T_s0: start
+[12-12 19:38] 9/22 rep_R4-T_s0: finished in 9.1 min
+[12-12 19:38] 10/22 rep_L4-T_s0: start
+[12-12 19:47] 10/22 rep_L4-T_s0: finished in 9.0 min
+[12-12 19:47] 11/22 sft_norep: start
+[12-12 19:50] 11/22 sft_norep: finished in 3.4 min
+[12-12 19:50] 12/22 norep_P-M_s0: start
+[12-12 19:59] 12/22 norep_P-M_s0: finished in 9.0 min
+[12-12 19:59] 13/22 norep_O_s0: start
+[12-12 20:08] 13/22 norep_O_s0: finished in 9.1 min
+[12-12 20:08] 14/22 norep_E4-M_s0: start
+[12-12 20:16] 14/22 norep_E4-M_s0: finished in 7.6 min
+[12-12 20:16] 15/22 norep_R4-M_s0: start
+[12-12 20:23] 15/22 norep_R4-M_s0: finished in 7.3 min
+[12-12 20:23] 16/22 norep_L4-M_s0: start
+[12-12 20:30] 16/22 norep_L4-M_s0: finished in 7.3 min
+[12-12 20:30] 17/22 norep_E4-T_s0: start
+[12-12 20:38] 17/22 norep_E4-T_s0: finished in 7.3 min
+[12-12 20:38] 18/22 norep_R4-T_s0: start
+[12-12 20:45] 18/22 norep_R4-T_s0: finished in 7.4 min
+[12-12 20:45] 19/22 norep_L4-T_s0: start
+[12-12 20:52] 19/22 norep_L4-T_s0: finished in 7.3 min
+[12-12 20:52] 20/22 rep_O_r12-24_s0: start
+[12-12 21:01] 20/22 rep_O_r12-24_s0: finished in 8.6 min
+[12-12 21:01] 21/22 rep_E4-M_r12-24_s0: start
+[12-12 21:10] 21/22 rep_E4-M_r12-24_s0: finished in 8.6 min
+[12-12 21:10] 22/22 rep_E4-T_r12-24_s0: start
+[12-12 21:18] 22/22 rep_E4-T_r12-24_s0: finished in 8.6 min
+[12-12 21:18] COMPLETE core gate1
+A
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/A_verifier_credit_H16.png
+E
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/E_length_generalization.png
+F
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/F_recovery_by_error_position.png
+I
+  not finished: rep_L-E4-M_s0
+  not finished: rep_W2-E4-M_s0
+  not finished: rep_W3-E4-M_s0
+  not finished: rep_W4-E4-M_s0
+  not finished: rep_MS2-E4-M_s0
+  not finished: rep_ML2-E4-M_s0
+  not finished: rep_MSL2-E4-M_s0
+  not finished: rep_MSW2-E4-M_s0
+  not finished: rep_MSLW2-E4-M_s0
+  not finished: rep_MSW2-E4-M-mix_s0
+  not finished: rep_MSLW2-E4-M-mix_s0
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/I_verifier_types_H16.png
+K
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/K_corruption_position_H16.png
+fig2
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/fig2_format.png
+[12-12 21:18] 1/12 sft_rep: done, skipping
+[12-12 21:18] 2/12 rep_L-E4-M_s0: start
+[12-12 21:26] 2/12 rep_L-E4-M_s0: finished in 7.3 min
+[12-12 21:26] 3/12 rep_W2-E4-M_s0: start
+[12-12 21:33] 3/12 rep_W2-E4-M_s0: finished in 7.4 min
+[12-12 21:33] 4/12 rep_W3-E4-M_s0: start
+[12-12 21:40] 4/12 rep_W3-E4-M_s0: finished in 7.3 min
+[12-12 21:40] 5/12 rep_W4-E4-M_s0: start
+[12-12 21:48] 5/12 rep_W4-E4-M_s0: finished in 7.3 min
+[12-12 21:48] 6/12 rep_MS2-E4-M_s0: start
+[12-12 21:55] 6/12 rep_MS2-E4-M_s0: finished in 7.4 min
+[12-12 21:55] 7/12 rep_ML2-E4-M_s0: start
+[12-12 22:02] 7/12 rep_ML2-E4-M_s0: finished in 7.4 min
+[12-12 22:02] 8/12 rep_MSL2-E4-M_s0: start
+[12-12 22:10] 8/12 rep_MSL2-E4-M_s0: finished in 7.4 min
+[12-12 22:10] 9/12 rep_MSW2-E4-M_s0: start
+[12-12 22:17] 9/12 rep_MSW2-E4-M_s0: finished in 7.3 min
+[12-12 22:17] 10/12 rep_MSLW2-E4-M_s0: start
+[12-12 22:24] 10/12 rep_MSLW2-E4-M_s0: finished in 7.4 min
+[12-12 22:24] 11/12 rep_MSW2-E4-M-mix_s0: start
+[12-12 22:32] 11/12 rep_MSW2-E4-M-mix_s0: finished in 7.3 min
+[12-12 22:32] 12/12 rep_MSLW2-E4-M-mix_s0: start
+[12-12 22:39] 12/12 rep_MSLW2-E4-M-mix_s0: finished in 7.4 min
+[12-12 22:39] COMPLETE verifiers gate1
+A
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/A_verifier_credit_H16.png
+E
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/E_length_generalization.png
+F
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/F_recovery_by_error_position.png
+I
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/I_verifier_types_H16.png
+K
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/K_corruption_position_H16.png
+fig2
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/fig2_format.png
+[12-12 22:39] 1/33 sft_rep: done, skipping
+[12-12 22:39] 2/33 rep_O_s0: start
+[12-12 22:46] 2/33 rep_O_s0: finished in 6.3 min
+[12-12 22:46] 3/33 rep_P-M_s0: start
+[12-12 22:52] 3/33 rep_P-M_s0: finished in 6.3 min
+[12-12 22:52] 4/33 rep_P-T_s0: start
+[12-12 22:58] 4/33 rep_P-T_s0: finished in 6.3 min
+[12-12 22:58] 5/33 rep_E4-M_s0: start
+[12-12 23:05] 5/33 rep_E4-M_s0: finished in 6.3 min
+[12-12 23:05] 6/33 rep_R4-M_s0: start
+[12-12 23:11] 6/33 rep_R4-M_s0: finished in 6.5 min
+[12-12 23:11] 7/33 rep_L4-M_s0: start
+[12-12 23:17] 7/33 rep_L4-M_s0: finished in 6.3 min
+[12-12 23:17] 8/33 rep_E4-T_s0: start
+[12-12 23:24] 8/33 rep_E4-T_s0: finished in 6.4 min
+[12-12 23:24] 9/33 rep_R4-T_s0: start
+[12-12 23:30] 9/33 rep_R4-T_s0: finished in 6.4 min
+[12-12 23:30] 10/33 rep_L4-T_s0: start
+[12-12 23:36] 10/33 rep_L4-T_s0: finished in 6.3 min
+[12-12 23:36] 11/33 sft_norep: done, skipping
+[12-12 23:36] 12/33 norep_P-M_s0: start
+[12-12 23:43] 12/33 norep_P-M_s0: finished in 6.3 min
+[12-12 23:43] 13/33 norep_O_s0: start
+[12-12 23:49] 13/33 norep_O_s0: finished in 6.3 min
+[12-12 23:49] 14/33 norep_E4-M_s0: start

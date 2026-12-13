@@ -1,0 +1,33 @@
+$ lowgate_sft --init length_gen2/results/recovery_v2/ckpts/sweep_fixrep_h64_s0.pt --out length_gen2/results/recovery_lowgate/gate1/ckpts/rep.pt --p-follow 0.70 --step-target 0.70 --final-min 0.02 --final-max 0.10 --p-recover 0.70 --repair-min 0.35 --repair-max 0.50
+[select] 100 {'step': 0.504, 'final': 0.016, 'pos_dev_lo': 0.462, 'pos_dev_hi': 0.539} fmt None audit None
+[select] 200 {'step': 0.484, 'final': 0.014, 'pos_dev_lo': 0.425, 'pos_dev_hi': 0.533} fmt None audit None
+[select] 300 {'step': 0.566, 'final': 0.011, 'pos_dev_lo': 0.514, 'pos_dev_hi': 0.618} fmt None audit None
+[select] 400 {'step': 0.575, 'final': 0.018, 'pos_dev_lo': 0.536, 'pos_dev_hi': 0.627} fmt None audit None
+[select] 500 {'step': 0.552, 'final': 0.016, 'pos_dev_lo': 0.477, 'pos_dev_hi': 0.611} fmt None audit None
+[select] 600 {'step': 0.593, 'final': 0.017, 'pos_dev_lo': 0.552, 'pos_dev_hi': 0.66} fmt None audit None
+[select] 700 {'step': 0.599, 'final': 0.02, 'pos_dev_lo': 0.55, 'pos_dev_hi': 0.659} fmt None audit None
+[select] 800 {'step': 0.617, 'final': 0.015, 'pos_dev_lo': 0.563, 'pos_dev_hi': 0.669} fmt None audit None
+[select] 900 {'step': 0.606, 'final': 0.017, 'pos_dev_lo': 0.531, 'pos_dev_hi': 0.654} fmt None audit None
+[select] 1000 {'step': 0.612, 'final': 0.016, 'pos_dev_lo': 0.568, 'pos_dev_hi': 0.661} fmt None audit None
+[select] 1100 {'step': 0.613, 'final': 0.023, 'pos_dev_lo': 0.564, 'pos_dev_hi': 0.641} fmt None audit None
+[select] 1200 {'step': 0.646, 'final': 0.01, 'pos_dev_lo': 0.607, 'pos_dev_hi': 0.688} fmt None audit None
+[select] 1300 {'step': 0.63, 'final': 0.019, 'pos_dev_lo': 0.58, 'pos_dev_hi': 0.667} fmt None audit None
+[select] 1400 {'step': 0.657, 'final': 0.023, 'pos_dev_lo': 0.597, 'pos_dev_hi': 0.698} fmt None audit None
+[select] 1500 {'step': 0.653, 'final': 0.021, 'pos_dev_lo': 0.611, 'pos_dev_hi': 0.689} fmt None audit None
+[select] 1600 {'step': 0.656, 'final': 0.029, 'pos_dev_lo': 0.566, 'pos_dev_hi': 0.673} fmt None audit None
+[select] 1700 {'step': 0.651, 'final': 0.024, 'pos_dev_lo': 0.588, 'pos_dev_hi': 0.682} fmt None audit None
+[select] 1800 {'step': 0.656, 'final': 0.019, 'pos_dev_lo': 0.592, 'pos_dev_hi': 0.687} fmt None audit None
+[select] 1900 {'step': 0.645, 'final': 0.026, 'pos_dev_lo': 0.59, 'pos_dev_hi': 0.679} fmt None audit None
+[select] 2000 {'step': 0.673, 'final': 0.035, 'repair': 0.35, 'pos_dev_lo': 0.649, 'pos_dev_hi': 0.692} fmt None audit None
+[select] 2100 {'step': 0.639, 'final': 0.029, 'pos_dev_lo': 0.611, 'pos_dev_hi': 0.671} fmt None audit None
+[select] 2200 {'step': 0.625, 'final': 0.032, 'pos_dev_lo': 0.574, 'pos_dev_hi': 0.675} fmt None audit None
+[select] 2300 {'step': 0.675, 'final': 0.05, 'repair': 0.391, 'pos_dev_lo': 0.613, 'pos_dev_hi': 0.732} fmt {'pass': False, 'min_format': 0.83984375, 'min_exact_copy': 0.828125, 'horizons': 5} audit None
+[select] 2400 {'step': 0.662, 'final': 0.03, 'pos_dev_lo': 0.61, 'pos_dev_hi': 0.698} fmt None audit None
+[select] 2500 {'step': 0.656, 'final': 0.04, 'pos_dev_lo': 0.565, 'pos_dev_hi': 0.698} fmt None audit None
+[select] 2600 {'step': 0.66, 'final': 0.047, 'pos_dev_lo': 0.607, 'pos_dev_hi': 0.695} fmt None audit None
+[select] 2700 {'step': 0.679, 'final': 0.058, 'repair': 0.436, 'pos_dev_lo': 0.625, 'pos_dev_hi': 0.709} fmt {'pass': True, 'min_format': 0.9375, 'min_exact_copy': 0.921875, 'horizons': 63} audit {'step': 0.691, 'final': 0.053, 'pos_dev_lo': 0.588, 'pos_dev_hi': 0.715}
+[select] 2800 {'step': 0.686, 'final': 0.057, 'pos_dev_lo': 0.577, 'pos_dev_hi': 0.723} fmt None audit None
+[select] 2900 {'step': 0.685, 'final': 0.063, 'repair': 0.453, 'pos_dev_lo': 0.651, 'pos_dev_hi': 0.711} fmt {'pass': True, 'min_format': 0.92578125, 'min_exact_copy': 0.9375, 'horizons': 63} audit {'step': 0.683, 'final': 0.066, 'pos_dev_lo': 0.541, 'pos_dev_hi': 0.71}
+[select] 3000 {'step': 0.698, 'final': 0.072, 'repair': 0.449, 'pos_dev_lo': 0.651, 'pos_dev_hi': 0.724} fmt {'pass': True, 'min_format': 0.8828125, 'min_exact_copy': 0.875, 'horizons': 63} audit {'step': 0.706, 'final': 0.066, 'repair': 0.451, 'pos_dev_lo': 0.627, 'pos_dev_hi': 0.748}
+[format audit] {"pass": true, "min_format": 0.9375, "min_exact_copy": 0.89453125, "horizons": 63}
+[lowgate] saved length_gen2/results/recovery_lowgate/gate1/ckpts/rep.pt

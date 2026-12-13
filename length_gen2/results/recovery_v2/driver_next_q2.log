@@ -1,0 +1,13 @@
+[local] group recovery_next: 15 jobs, 11 already done
+[local] 1/15 sft/sweep_fixrep2_h64_s0: done, skipping
+[local] 2/15 grpo/sweep_fixrep2_h64_O_r8-12_s0: done, skipping
+[local] 3/15 grpo/sweep_fixrep2_h64_B3-M_r8-12_s0: done, skipping
+[local] 4/15 grpo/sweep_fixrep2_h64_M3-M_r8-12_s0: done, skipping
+[local] 5/15 grpo/sweep_fixrep2_h64_E3-M_r8-12_s0: done, skipping
+[local] 6/15 grpo/sweep_fixrep2_h64_S3G1-M_r8-12_s0: done, skipping
+[local] 7/15 grpo/sweep_fixrep2_h64_S3G2-M_r8-12_s0: done, skipping
+[local] 8/15 grpo/sweep_fixrep2_h64_B1-M_r8-12_s0: done, skipping
+[local] 9/15 grpo/sweep_fixrep2_h64_B3-T_r8-12_s0: done, skipping
+[local] 10/15 grpo/sweep_fixrep2_h64_B4-T_r8-12_s0: done, skipping
+[local] 11/15 grpo/sweep_fixrep2_h64_B5-T_r8-12_s0: done, skipping
+[local] 12/15 grpo/sweep_fixrep2_h64_O-injrand_r8-12_s0 ... 

@@ -19,7 +19,7 @@ import torch
 import torch.nn.functional as F
 from length_gen2.task import Vocab, sample_episodes, encode_prompts, encode_completions
 from length_gen2.model import Policy, ModelConfig, default_device, save_checkpoint
-from length_gen2.evaluate import rollouts, trace_metrics, intervention_probe
+from length_gen2.evaluate import rollouts, trace_metrics, intervention_probe, old_error_probes, old_error_summary
 from length_gen2.pretrain import TeacherConfig, teacher
 
 SCHEME = "recovery_sweep_v1"
@@ -97,7 +97,7 @@ def train(cfg, verbose=True):
             or cfg.format_max_H < cfg.target_H or cfg.target_H not in cfg.H_train
             or max(cfg.H_train) > 8 or min(cfg.H_train) < 2
             or cfg.select_every < 1 or cfg.full_gate_every < 1 or cfg.n_audit < 1
-            or not 0 <= cfg.target_acc <= 1):
+            or not 0 <= cfg.target_acc <= 1 or cfg.select_metric not in ("acc","repair","repair_any")):
         raise ValueError("invalid recovery-sweep SFT settings")
     rng = np.random.default_rng(cfg.seed)
     torch.manual_seed(cfg.seed)
@@ -183,6 +183,11 @@ def train(cfg, verbose=True):
             rr=float(np.mean([intervention_probe(policy,sel_pool,vocab,t,"inject",seed=314159)["next_recompute"]
                               for t in range(cfg.target_H-1)]))
             rec["repair"]=rr; distance=max(0.,cfg.target_repair-rr); hit=rr>=cfg.target_repair
+        if cfg.select_metric=="repair_any":
+            # next state back on truth 1-3 steps after the first mistake, incl. back-to-back mistakes
+            by=old_error_summary(old_error_probes(policy,sel_pool,vocab))
+            rr=by["mean"];rec["repair"]=rr;rec["repair_by_variant"]=by
+            distance=max(0.,cfg.target_repair-rr);hit=rr>=cfg.target_repair
         rec["distance"]=distance
         selection.append(rec)
         eligible=(passes({cfg.target_H:short},cfg) and len(format_seen)==len(all_h)
@@ -217,6 +222,8 @@ def train(cfg, verbose=True):
     res={"scheme":SCHEME,"gate":gate,"greedy":greedy,"sampled":sampled,"probe":probes,
          "selection":selection,"selected":best,"target_met":abs(greedy[cfg.target_H]["final_acc"]-cfg.target_acc)<=cfg.target_tol,
          "format_horizons_seen":sorted(format_seen),"training_batches":counts,"format_stage":format_stage}
+    if cfg.select_metric=="repair_any":
+        res["old_error_probe"]=[r for temp in (0.,1.) for r in old_error_probes(policy,probe_ep,vocab,temp,271828)]
     save_checkpoint(cfg.out,policy,vocab,mode=cfg.mode,teacher=asdict(reason),pretrain=asdict(cfg),history=history,audit=res)
     with open(cfg.out+".audit.json","w") as f: json.dump(res,f,indent=2)
     if verbose: print("[sweep gate]",json.dumps(gate),flush=True)

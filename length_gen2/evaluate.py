@@ -153,6 +153,52 @@ def intervention_probe(policy, ep: Episodes, vocab: Vocab, t: int, variant: str,
     }
 
 
+# (kind, k): "stale" = one substitute mistake followed by k-1 correct steps from the wrong state;
+# "burst" = k substitute mistakes in a row, each applied to the trace's own previous state
+OLD_ERROR_VARIANTS = (("stale", 1), ("stale", 2), ("stale", 3), ("burst", 2), ("burst", 3))
+
+
+@torch.no_grad()
+def old_error_probe(policy, ep: Episodes, vocab: Vocab, t: int, kind: str, k: int, temperature=0., seed=0) -> dict:
+    """Teacher-force a trace that leaves the truth at step t and is still off it at step t+k-1, then let the
+    model continue. next_recompute: the first free state is the true one, i.e. the model returns to the truth
+    k steps after the first mistake. Prompts whose mistakes cancel out are excluded."""
+    assert kind in ("stale", "burst") and k >= 1 and 0 <= t and t + k < ep.H
+    g, lay = group(ep.n_items), vocab.layout(ep.H)
+    comp, cur = honest_completions(ep, vocab), ep.prev_states[:, t]
+    for j in range(t, t + k):
+        a = ep.ops[:, j]
+        cur = g.table[cur, g.wrong_op[a] if j == t or kind == "burst" else a]
+        comp[:, lay.state[j]] = vocab.STATE + cur
+    last = t + k - 1
+    off = cur != ep.states[:, last]
+    cut = lay.state[last] + 1
+    prefix = np.concatenate([encode_prompts(ep, vocab), comp[:, :cut]], 1)
+    gen = torch.Generator(device=next(policy.parameters()).device).manual_seed(seed)
+    tail = generate(policy, torch.tensor(prefix), lay.comp_len - cut, vocab.PAD, vocab.EOS,
+                    temperature=temperature, gen=gen, chunk=64).cpu().numpy()
+    p = parse_completions(np.concatenate([comp[:, :cut], tail], 1)[:, None], ep.H, vocab, ep.ptr0[:, None])
+    s, nxt = p.states[:, 0], last + 1
+    mean = lambda x: float(x[off].mean()) if off.any() else float("nan")
+    return {"kind": kind, "k": k, "t": t, "n": int(off.sum()), "temperature": temperature,
+            "next_recompute": mean(s[:, nxt] == ep.states[:, nxt]),
+            "next_propagate": mean(s[:, nxt] == g.table[cur, ep.ops[:, nxt]]),
+            "rejoin": mean((s[:, nxt:] == ep.states[:, nxt:]).any(-1)),
+            "final_acc": mean(p.final[:, 0] == ep.states[:, -1])}
+
+
+def old_error_probes(policy, ep, vocab, temperature=0., seed=0) -> list:
+    return [old_error_probe(policy, ep, vocab, t, kind, k, temperature, seed)
+            for kind, k in OLD_ERROR_VARIANTS for t in range(ep.H - k)]
+
+
+def old_error_summary(rows) -> dict:
+    """Next-step return to the truth per variant (mean over positions), and the mean over variants."""
+    out = {f"{kind}{k}": float(np.nanmean([r["next_recompute"] for r in rows if (r["kind"], r["k"]) == (kind, k)]))
+           for kind, k in OLD_ERROR_VARIANTS if any((r["kind"], r["k"]) == (kind, k) for r in rows)}
+    return {**out, "mean": float(np.mean(list(out.values())))}
+
+
 def heldout_pools(Hs, n, n_items, n_ptrs=0) -> dict:
     """Fixed held-out pools keyed '<stratum>_H<H>': uniform (balanced) and commuting / noncommuting
     challenge pools. Seeded independently of training; identical across arms and seeds."""
