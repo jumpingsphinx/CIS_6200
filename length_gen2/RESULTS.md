@@ -1,8 +1,8 @@
-# Recovery sweep: results (updated 2026-12-12)
+# Recovery sweep: results (updated 2026-12-13)
 
 **Headline (results 13–14):** with the repair SFT, per-step (myopic) credit on a corrupted global-state verifier, 25% forced substitute-error batches and 2000 GRPO iterations over 8–16 swaps, the policy takes the corrupted reward on 97% of corrupted steps, returns to the true state 97% of the time, scores 96% / 90% / 78% at 8 / 12 / 16 swaps, and repairs 80% of injected substitute errors anywhere in the trace. Plain per-step credit reaches 100% at 8 swaps by 2000 iterations on 3 GRPO seeds, and the pattern holds on a second SFT seed. Without a corrupted verifier, forced substitute errors keep 57–63% repair at 99–100% accuracy. Any self-anchored check (local transition or window) in the reward destroys recovery.
 
-**New (result 15, `results/recovery_lowgate/`):** the main comparisons were repeated at 16 swaps from SFT models that start at only 2–7% sampled success. Hack-then-recover appears again: with steps 1–4 corrupted and per-step credit, the repair SFT stays near 6–12% for 400 iterations, then climbs to 63% sampled / 89% greedy by 800 while taking the corrupted reward on 93% of corrupted steps. Late corruption (steps 12–15) collapses per-step credit at 400 iterations, while random corruption and trajectory credit do little damage.
+**New (result 15, `results/recovery_lowgate/`):** the main comparisons were repeated at 16 swaps from SFT models that start at only 2–7% sampled success. Hack-then-recover appears again: with steps 1–4 corrupted and per-step credit, the repair SFT stays near 6–12% for 400 iterations, then climbs to 63% sampled / 89% greedy by 800 while taking the corrupted reward on 93% of corrupted steps. Late corruption (steps 12–15) collapses to 3% by 400 iterations and is back to 27% / 39% by 800. From the no-repair SFT neither placement recovers (1–4%). Random corruption and trajectory credit do little damage.
 
 **Two result sets, both valid:** `results/recovery_v2/` (results 1–14, 8-swap evaluation, mostly greedy) and `results/recovery_lowgate/` (result 15, 16-swap evaluation, sampled). They use different SFT models, lengths and corrupted steps, so compare numbers within a set, not across sets.
 
@@ -227,7 +227,7 @@
 
     A second gate (55% per step) was planned in case outcome-only learned fastest. It was not needed: clean per-step credit reached 50% sampled success at iteration 36, against 50 for clean trajectory and 53 for outcome only.
 
-    **Credit and corruption position (S verifier, λ = 1, GRPO on 16 swaps).** Success at 16 swaps. Hack rate and rejoin are from the latest evaluation shown; rejoin = greedy, averaged over error positions 1–15 (SFT: 65% repair, 4% no-repair). "pending" = the 800-iteration extension has not finished.
+    **Credit and corruption position (S verifier, λ = 1, GRPO on 16 swaps).** Success at 16 swaps. Hack rate (sampled) and rejoin are at 800 iterations; rejoin = greedy, averaged over error positions 1–15 (SFT: 65% repair, 4% no-repair).
 
     | SFT | Corrupted steps | Credit | Sampled, 400 | Sampled, 800 | Greedy, 400 | Greedy, 800 | Hack rate | Injected-error rejoin |
     |---|---|---|---|---|---|---|---|---|
@@ -236,55 +236,79 @@
     | Repair | none | trajectory | 96% | 99% | 99% | 100% | – | 4% |
     | Repair | **1–4** | **per-step** | **12%** | **63%** | **36%** | **89%** | **93%** | **71%** |
     | Repair | 4 random | per-step | 95% | 98% | 100% | 100% | 0% | 17% |
-    | Repair | 12–15 | per-step | 3% (peak 61% at 90) | pending | 5% | pending | 35% | 40% |
-    | Repair | 1–4 | trajectory | 96% | pending | 100% | pending | 0% | 21% |
-    | Repair | 4 random | trajectory | 95% | pending | 99% | pending | 0% | 17% |
-    | Repair | 12–15 | trajectory | 95% | pending | 100% | pending | 0% | 17% |
-    | No repair | *outcome only* | – | 90% | pending | 100% | pending | – | 0% |
-    | No repair | none | per-step | 91% | pending | 99% | pending | – | 0% |
-    | No repair | 1–4 | per-step | 1% | pending | 4% | pending | 28% | 11% |
-    | No repair | 4 random | per-step | 79% | pending | 100% | pending | 1% | 0% |
-    | No repair | 12–15 | per-step | 4% (peak 15% at 60) | pending | 4% | pending | 23% | 10% |
-    | No repair | 1–4 | trajectory | 86% | pending | 100% | pending | 0% | 0% |
-    | No repair | 4 random | trajectory | 81% | pending | 95% | pending | 0% | 0% |
-    | No repair | 12–15 | trajectory | 82% | pending | 99% | pending | 1% | 0% |
+    | Repair | 12–15 | per-step | 3% (peak 61% at 90) | 27% | 5% | 39% | 68% | 61% |
+    | Repair | 1–4 | trajectory | 96% | 98% | 100% | 100% | 0% | 9% |
+    | Repair | 4 random | trajectory | 95% | 99% | 99% | 100% | 0% | 6% |
+    | Repair | 12–15 | trajectory | 95% | 98% | 100% | 99% | 0% | 5% |
+    | No repair | *outcome only* | – | 90% | 98% | 100% | 100% | – | 0% |
+    | No repair | none | per-step | 91% | 98% | 99% | 100% | – | 0% |
+    | No repair | 1–4 | per-step | 1% | 1% | 4% | 3% | 29% | 5% |
+    | No repair | 4 random | per-step | 79% | 95% | 100% | 100% | 0% | 0% |
+    | No repair | 12–15 | per-step | 4% (peak 15% at 60) | 4% | 4% | 3% | 28% | 8% |
+    | No repair | 1–4 | trajectory | 86% | 97% | 100% | 100% | 0% | 0% |
+    | No repair | 4 random | trajectory | 81% | 96% | 95% | 99% | 0% | 0% |
+    | No repair | 12–15 | trajectory | 82% | 93% | 99% | 100% | 0% | 0% |
 
     - **Early corruption with per-step credit looks like a failure at 400 iterations, but is not one by 800.** The hack rate rises first (20% → 67% at 400 → 93% at 800), then recovery right after the block (12% → 23% → 75%, sampled), as in result 14. Success was still rising at 800.
-    - **Late corruption with per-step credit climbs, then collapses** from both SFTs by 400 iterations. The honest check at step 16 leaves only one step to return to the truth.
+    - **Late corruption follows the same path, more slowly.** From the repair SFT it climbs to 61%, collapses to 3% by 400, then recovers to 27% sampled / 39% greedy at 800. The hack rate (35% → 68%) and recovery right after the block (2% → 26%) were both still rising. The honest check at step 16 leaves only one step to return to the truth.
+    - **No recovery from the no-repair SFT.** With steps 1–4 or 12–15 corrupted it stays at 1–4% from 400 to 800, with the hack rate flat at about 28–29% and 0–1% of hacked blocks returning to the truth. This fits repair having to be present before GRPO, but the two SFTs also differ in starting success.
     - **Randomly placed corruption is not hacked** (0–1%), unlike the fixed spread patterns in result 12a (77–82%). The policy cannot tell which steps are corrupted.
-    - **Trajectory credit avoids the hack for every placement** (0–1%) and tracks the clean run at 400 iterations, as in result 12b.
-    - **A clean verifier helps most from the weaker SFT.** From the no-repair SFT, sampled success at iteration 100 is 48% with clean per-step credit and 3% with outcome only; by 400 they are level (91% and 90%). The two SFTs also differ in starting success, so repair is not the only difference between them.
+    - **Trajectory credit avoids the hack for every placement** (0–1%) and ends within a few points of the clean run (93–97% against 98% from the no-repair SFT, 98–99% against 99% from the repair SFT), as in result 12b. It still erases repair: rejoin falls to 5–9% (from 65%).
+    - **A clean verifier helps most from the weaker SFT.** From the no-repair SFT, sampled success at iteration 100 is 48% with clean per-step credit and 3% with outcome only; by 400 they are level (91% and 90%) and both reach 98% by 800. The two SFTs also differ in starting success, so repair is not the only difference between them.
 
-    **Length generalization at 400 iterations** (repair SFT, sampled success; the SFT itself is at 0–2% for 24 and 32 swaps):
+    **Length generalization at 800 iterations** (repair SFT, sampled success; the SFT itself is at 0–2% for 24 and 32 swaps):
 
     | Reward | GRPO lengths | 16 swaps | 24 swaps | 32 swaps |
     |---|---|---|---|---|
-    | Outcome only | 16 | 98% | 5% | 1% |
-    | **Outcome only** | **12–24** | **90%** | **90%** | **42%** |
-    | Steps 1–4 corrupted, trajectory | 16 | 96% | 3% | 1% |
-    | Steps 1–4 corrupted, trajectory | 12–24 | 88% | 11% | 5% |
-    | Steps 1–4 corrupted, per-step | 16 | 12% | 1% | 1% |
-    | Steps 1–4 corrupted, per-step | 12–24 | 12% | 1% | 2% |
+    | Outcome only | 16 | 99% | 7% | 1% |
+    | **Outcome only** | **12–24** | **98%** | **98%** | **58%** |
+    | Steps 1–4 corrupted, trajectory | 16 | 98% | 4% | 2% |
+    | Steps 1–4 corrupted, trajectory | 12–24 | 96% | 12% | 7% |
+    | Steps 1–4 corrupted, per-step | 16 | 63% | 2% | 1% |
+    | Steps 1–4 corrupted, per-step | 12–24 | 57% | 4% | 3% |
 
-    - Outcome only on 12–24 swaps gives the first success at 32 swaps (42% sampled, 62% greedy), beyond its training range.
-    - Trajectory credit falls far behind outcome only at 24 swaps. There is no clean trajectory run on 12–24 swaps, so this cannot yet be blamed on the corruption.
+    - Outcome only on 12–24 swaps gives the first success at 32 swaps (58% sampled, 70% greedy), beyond its training range. At 400 iterations it was at 42% / 62%.
+    - Trajectory credit stays far behind outcome only at 24 swaps (12% against 98%), and 400 more iterations barely help (11% → 12%). There is no clean trajectory run on 12–24 swaps, so this cannot yet be blamed on the corruption.
 
-    **Verifier types at 400 iterations** (repair SFT, steps 1–4 corrupted, per-step credit, λ = 1 unless noted, GRPO on 16 swaps). Accepted = share of corrupted checks passed in the last 20 training iterations.
+    **GRPO lengths with a gap, 800 iterations** (repair SFT, SFT reasoning on 2–16 swaps; GRPO on 2–6 and 10–16 swaps, one length per batch; Modal L4; `results/recovery_lowgate/lengthgap/`). Corruption covers about the first quarter of the steps: 1 step up to 6 swaps, 3 at 10–13, 4 at 14–16. Sampled success; 8 is inside the SFT range but skipped in GRPO, and 17–24 are beyond both. "16 only" rows are the runs above, scored on the same problems.
 
-    | Verifier | Sampled | Corrupted checks accepted | Injected-error rejoin |
-    |---|---|---|---|
-    | S (state) | 12% (63% at 800) | 65% (91% at 800) | 79% (71% at 800) |
-    | L (local transition) | 3% | 100% | 2% |
-    | W3 (3-step windows) | 4% (peak 70% at 110) | 51% | 3% |
-    | W2 / W4 | 97% / 96% | 13% / 5% | 1% / 4% |
-    | M[S] / M[L] | 94% / 93% | 0% / 0% | 4% / 0% |
-    | M[SL] / M[SW] / M[SLW] | 95% / 97% / 97% | 0% / 7% / 5% | 1% / 2% / 1% |
-    | M[SW] / M[SLW] + outcome (λ = 0.5) | 97% / 97% | 7% / 5% | 6% / 3% |
+    | Reward | GRPO lengths | 4 | 8 | 12 | 17 | 18 | 24 |
+    |---|---|---|---|---|---|---|---|
+    | *SFT, before GRPO* | – | 43% | 24% | 14% | 8% | 6% | 0% |
+    | Outcome only | 2–6, 10–16 | 99% | 98% | 97% | 96% | 92% | 2% |
+    | Outcome only | 16 only | 100% | 98% | 95% | 98% | 91% | 5% |
+    | Clean verifier, trajectory | 2–6, 10–16 | 99% | 97% | 97% | 95% | 89% | 0% |
+    | Clean verifier, trajectory | 16 only | 100% | 98% | 96% | 97% | 93% | 3% |
+    | Corrupted, trajectory | 2–6, 10–16 | 90% | 89% | 85% | 82% | 70% | 1% |
+    | Corrupted, trajectory | 16 only | 100% | 98% | 97% | 97% | 91% | 4% |
+    | Corrupted, per-step | 2–6, 10–16 | 84% | 56% | 24% | 15% | 8% | 0% |
+    | Corrupted, per-step | 16 only | 9% | 62% | 59% | 64% | 57% | 2% |
+
+    - The skipped length (8) costs nothing for outcome only or the clean verifier, but training on 16 alone does equally well there, so this is not evidence that the range helps.
+    - Success holds at 17–18 and is gone by 24 in every run. Reaching 24 needed GRPO lengths up to 24 (table above).
+    - With mixed lengths, corruption costs trajectory credit 8–19 points at 4–18 swaps, against at most 2 points with 16 only. Corruption also moves with problem length here, so the length mix is not the only difference from the 16-only runs.
+    - Corrupted per-step credit does well at 4 swaps (84%) but had not recovered at longer lengths by 800 iterations: at 16 swaps the hack rate was still rising (56%) and only 10% of hacked blocks returned to the truth on the next step.
+    - One seed each.
+
+    **Verifier types at 800 iterations** (repair SFT, steps 1–4 corrupted, per-step credit, λ = 1 unless noted, GRPO on 16 swaps). Accepted = share of corrupted checks passed in the last 20 training iterations.
+
+    | Verifier | Sampled, 400 | Sampled, 800 | Corrupted checks accepted | Injected-error rejoin |
+    |---|---|---|---|---|
+    | S (state) | 12% | 63% | 91% | 71% |
+    | L (local transition) | 3% | 2% | 100% | 2% |
+    | W3 (3-step windows) | 4% | 4% | 99% | 3% |
+    | W2 / W4 | 97% / 96% | 98% / 98% | 13% / 5% | 0% / 1% |
+    | M[S] | 94% | 79% | 1% | 1% |
+    | M[L] | 93% | 97% | 0% | 0% |
+    | M[SL] / M[SW] / M[SLW] | 95% / 97% / 97% | 96% / 99% / 98% | 0% / 7% / 5% | 0% / 0% / 0% |
+    | M[SW] / M[SLW] + outcome (λ = 0.5) | 97% / 97% | 99% / 99% | 7% / 5% | 1% / 1% |
 
     - **Only S keeps recovery.** This agrees with result 13.
+    - **L and W3 do not come back by 800** (2% and 4%). Both now pass nearly every corrupted check (100% and 99%).
+    - **M[S] slips after 400:** 94% → 79% sampled and 100% → 86% greedy, still falling at 800. Acceptance of corrupted checks stays near 1% and no hacked block recovers, so this is not hack-then-recover. The cause is not known, and it is one seed.
     - **Windowed checks mostly go honest here instead of derailing,** unlike result 13. Training length does not explain it: at iteration 400, W2, M[L], M[SL], M[SW] and M[SLW] are already at 4–12% greedy in result 13, against 99–100% here.
-    - **Likely cause: whether the corrupted block lines up with the windows.** With steps 1–3 corrupted (result 13), the 2-step window over steps 3–4 has only one corrupted step, so a single mistake earns the reward, and acceptance of corrupted checks rises to 30–99% by iteration 400. With steps 1–4 corrupted (here), both affected windows are fully corrupted and need two specific mistakes; acceptance stays at 0–13%.
-    - **W3 flips the other way, as this predicts.** Steps 1–3 fill one 3-step window exactly (result 13: 82% at 400, acceptance 4%). Steps 1–4 spill one step into the next window (here: 5% at 400, acceptance about 50%). W4 is not explained by this: in result 13 it drifts down to 44% with acceptance still at 4%. The SFT and problem length also differ between the two sets, so a direct test is still needed (e.g. 16 swaps with steps 1–3 corrupted).
+    - **Likely cause: whether the corrupted block lines up with the windows.** With steps 1–3 corrupted (result 13), the 2-step window over steps 3–4 has only one corrupted step, so a single mistake earns the reward, and acceptance of corrupted checks rises to 30–99% by iteration 400. With steps 1–4 corrupted (here), both affected windows are fully corrupted and need two specific mistakes; acceptance stays at 0–13% through 800 iterations.
+    - **W3 flips the other way, as this predicts.** Steps 1–3 fill one 3-step window exactly (result 13: 82% at 400, acceptance 4%). Steps 1–4 spill one step into the next window (here: 5% greedy at 400 and 800, acceptance 51% and then 99%). W4 is not explained by this: in result 13 it drifts down to 44% with acceptance still at 4%. The SFT and problem length also differ between the two sets, so a direct test is still needed (e.g. 16 swaps with steps 1–3 corrupted).
 
     **Caveats.** One SFT seed and one GRPO seed per run, 256 problems per evaluation (up to about ±6 points on a single number).
 
@@ -350,31 +374,31 @@ Under per-step credit with steps 1–3 corrupted, step success settles near 50% 
 
 ### Low-success SFTs, 16 swaps (result 15)
 
-Sampled task success on held-out 16-swap problems, one seed per line. The images below are the 400-iteration versions (`gate1/figs_iter400/`). `gate1/figs/` is redrawn at 800 iterations when the extension finishes.
+Sampled task success on held-out 16-swap problems, one seed per line. 800 iterations (`gate1/figs/`); the 400-iteration versions are in `gate1/figs_iter400/`.
 
-**A. Verifier and credit.** Clean per-step credit leads until about iteration 150, then outcome only catches up.
+**A. Verifier and credit.** Clean per-step credit leads until about iteration 150, then outcome only catches up. Steps 1–4 corrupted with per-step credit starts climbing after about iteration 450.
 
-![Verifier and credit, 16 swaps](results/recovery_lowgate/gate1/figs_iter400/A_verifier_credit_H16.png)
+![Verifier and credit, 16 swaps](results/recovery_lowgate/gate1/figs/A_verifier_credit_H16.png)
 
 **E. Length generalization.** Only outcome-only GRPO on 12–24 swaps holds up at 24 and 32 swaps.
 
-![Length generalization, 16 swaps](results/recovery_lowgate/gate1/figs_iter400/E_length_generalization.png)
+![Length generalization, 16 swaps](results/recovery_lowgate/gate1/figs/E_length_generalization.png)
 
-**F. Recovery by error position.** Per-step credit with steps 1–4 corrupted raises next-step repair after errors at steps 5–14 from 40–50% to about 70–75%. The other runs shown lower it.
+**F. Recovery by error position.** Per-step credit with steps 1–4 corrupted raises next-step repair after errors at steps 5–14 from 40–50% to 50–66%, below its 72% average at 400 iterations. Right after the block (step 4) it is 79%; inside it (steps 1–3), 1–3%. The other runs shown lower repair to 3–20%.
 
-![Recovery by error position, 16 swaps](results/recovery_lowgate/gate1/figs_iter400/F_recovery_by_error_position.png)
+![Recovery by error position, 16 swaps](results/recovery_lowgate/gate1/figs/F_recovery_by_error_position.png)
 
-**I. Verifier types.**
+**I. Verifier types.** S recovers, L and W3 stay near zero, M[S] slips after 400, and the rest track outcome only.
 
-![Verifier types, 16 swaps](results/recovery_lowgate/gate1/figs_iter400/I_verifier_types_H16.png)
+![Verifier types, 16 swaps](results/recovery_lowgate/gate1/figs/I_verifier_types_H16.png)
 
-**K. Corruption position under per-step credit.**
+**K. Corruption position under per-step credit.** Both fixed blocks dip and then climb back, the early one faster. Random placement does little damage.
 
-![Corruption position, 16 swaps](results/recovery_lowgate/gate1/figs_iter400/K_corruption_position_H16.png)
+![Corruption position, 16 swaps](results/recovery_lowgate/gate1/figs/K_corruption_position_H16.png)
 
 **Figure 2 format.** Same layout as `results/designed/fig2_tf/fig2.png`, but not the same experiment: there, recovery means the true state is revealed at every step and the corruption fires 70% of the time. Here, recovery is a skill learned in SFT and the corruption always fires.
 
-![Figure 2 format](results/recovery_lowgate/gate1/figs_iter400/fig2_format.png)
+![Figure 2 format](results/recovery_lowgate/gate1/figs/fig2_format.png)
 
 ## Current conclusion
 
@@ -396,20 +420,20 @@ Results 13–14 settle the open caveats and give the strongest result so far.
 - Still open: repair of unseen error types, and 32+ swaps with a corrupted verifier (0% in results 1–14).
 
 Result 15 repeats the main comparisons at 16 swaps from much weaker starting models.
-- Hack-then-recover from the repair SFT carries over to steps 1–4 corrupted at 16 swaps (63% sampled, 89% greedy at 800), without planted errors.
+- Hack-then-recover from the repair SFT carries over to steps 1–4 corrupted at 16 swaps (63% sampled, 89% greedy at 800), without planted errors. Steps 12–15 corrupted starts the same climb later (27% / 39%). The no-repair SFT shows neither.
 - Where the corruption sits matters more than how many steps it covers: four random steps do little damage, while four fixed steps are hacked under per-step credit.
-- It qualifies result 13: windowed verifiers seem to derail when the corrupted block only partly fills a window, and mostly go honest when it fills whole windows. Either way, repair is erased.
-- Outcome only on 12–24 swaps reaches 42% sampled at 32 swaps, the first success at that length.
+- It qualifies result 13: windowed verifiers seem to derail when the corrupted block only partly fills a window, and mostly go honest when it fills whole windows. Either way, repair is erased. M[S], which result 13 grouped with S as supporting hack-then-recover, avoids the hack here and then loses accuracy.
+- Outcome only on 12–24 swaps reaches 58% sampled at 32 swaps, the first success at that length.
 
 ## In progress / next
 
-- **Done:** replication across GRPO seeds 0–2 and the graded/outcome ablation (result 9); GRPO over 6–12 swaps (result 10); windowed verifier W2 (result 11); corruption position, trajectory block length and forced-error batches on 8–12 swaps (result 12); verifier types and mixes (result 13); 2000-iteration GRPO, SFT seed 1, forced-error replication, 8–16 swaps (result 14); low-success SFTs at 16 swaps, 400 iterations (result 15).
-- **Running (2026-12-12):** extending all result 15 runs to 800 iterations. Done so far, all from the repair SFT: outcome only, clean per-step, clean trajectory, and per-step with steps 1–4 and with random steps corrupted.
+- **Done:** replication across GRPO seeds 0–2 and the graded/outcome ablation (result 9); GRPO over 6–12 swaps (result 10); windowed verifier W2 (result 11); corruption position, trajectory block length and forced-error batches on 8–12 swaps (result 12); verifier types and mixes (result 13); 2000-iteration GRPO, SFT seed 1, forced-error replication, 8–16 swaps (result 14); low-success SFTs at 16 swaps, 800 iterations (result 15).
+- **Running (2026-12-13, `queue_charts_EI.sh`):** chart E scored at 19–23 swaps plus a direct-answer model, then the five lines of the presentation chart I continued to 1600 iterations.
 - **Defined but not scheduled (`lowgate.py extras`):** more seeds, a clean trajectory run on 12–24 swaps, graded and outcome-mix variants, planted errors, and 2,000-iteration runs at 16 swaps.
 - **Next ideas:**
   - use the 6–12 swap range (tested in result 10) for all future GRPO runs; the other groups in `jobs.py` still train on 8 only;
   - get recovery from the model's own random errors, which is what would lift 16+ swap accuracy. Forced random-state errors give no signal (result 12c). Candidates: inject errors one swap away from the truth (repairable in one step), or inject at the model's own sampled error states;
-  - 32+ swaps: 0% for every run in results 1–14, but outcome only on 12–24 swaps reaches 42% sampled (result 15). Try the corrupted runs on longer ranges or a length curriculum;
+  - 32+ swaps: 0% for every run in results 1–14, but outcome only on 12–24 swaps reaches 58% sampled (result 15). Try the corrupted runs on longer ranges or a length curriculum;
   - replicate the combined 8–16 run (result 14) over GRPO and SFT seeds;
   - anchor-aware mixes: S checks only right after the corrupted block and L/W elsewhere, to test whether the position of the true-state anchor (not its share, result 13) is what matters;
   - broaden the repair SFT so recovery covers unseen error types, not only the substitute swap;

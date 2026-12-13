@@ -1,6 +1,6 @@
 """Presentation versions of existing charts, written to length_gen2/results/pres_figs.
 
-    uv run --no-project --with matplotlib --with numpy python -m length_gen2.plot_pres [J I K]
+    uv run --no-project --with matplotlib --with numpy python -m length_gen2.plot_pres [J I K I1600 K1600 K1600large I1600large SFT]
 
 J: same runs, metric (greedy task success on held-out 8-swap problems) and colours as figs/compare2/J_long_training_H8.
 I: five lines of recovery_lowgate/gate1/figs_iter400/I_verifier_types_H16 (sampled task success on held-out 16-swap
@@ -65,6 +65,14 @@ K_LINES = [("No corruption, per-step", "rep_P-M_s0", "#7f7f7f", "-"),
            ("Steps 12-15, trajectory average", "rep_L4-T_s0", "#1f77e0", "--")]
 
 
+# trajectory credit with more corrupted steps (lowgate.py kdose); drawn on the 1600-iteration chart K once finished
+K_DOSE = [(f"Steps 1-{k}, trajectory average", f"rep_E{k}-T_i1600_s0", col, "--")
+          for k, col in ((8, "#e0559a"), (10, "#b3202c"), (12, "#5b2a9d"))]
+# steps 13-16, the final step included (lowgate.py klast)
+K_LAST = [("Steps 13-16 (incl. final), per-step", "rep_F4-M_i1600_s0", "#111111", "-"),
+          ("Steps 13-16 (incl. final), trajectory average", "rep_F4-T_i1600_s0", "#111111", "--")]
+
+
 def lowgate_lines(ax, lines, last):
     runs = os.path.join(os.path.dirname(OUT), "recovery_lowgate", "gate1", "runs")
     for label, run, col, ls in lines:
@@ -82,19 +90,96 @@ def chart_I(last=400):
     finish(fig, ax, "Per-step verifier types (steps 1-4 corrupted, H = 16)", "I_per_step_verifier_types", ncol=3)
 
 
-def chart_K(last=400):
+def chart_I1600(last=1600):
+    """Chart I over 1600 iterations, from the continued copies (lowgate.py chartI)."""
     fig, ax = plt.subplots(figsize=(13, 7))
+    lowgate_lines(ax, [(label, run.replace("_s0", "_i1600_s0"), col, "-") for label, run, col in I_LINES], last)
+    finish(fig, ax, "Per-step verifier types (steps 1-4 corrupted, H = 16)", "I_per_step_verifier_types_1600", ncol=3)
+
+
+def chart_K(last=400):
+    """Large type, so the chart stays readable at half a text width (two side by side)."""
+    fig, ax = plt.subplots(figsize=(13, 9))
     lowgate_lines(ax, K_LINES, last)
-    finish(fig, ax, "Corrupted steps: per-step vs trajectory-average credit (H = 16)", "K_corruption_position_credit")
+    for line in ax.lines:
+        line.set_linewidth(4.5)
+    ax.set_xticks(range(0, last + 1, 100))
+    finish(fig, ax, "Per-step vs trajectory-average credit (H = 16)", "K_corruption_position_credit",
+           ylabel=r"Final answer correct ($\alpha_\theta$)", sizes=K_SIZES)
 
 
-def finish(fig, ax, title, name, ncol=2):
+def chart_K1600(last=1600):
+    """Chart K over 1600 iterations, from the continued copies (lowgate.py chartK)."""
+    fig, ax = plt.subplots(figsize=(13, 7))
+    lowgate_lines(ax, [(label, run.replace("_s0", "_i1600_s0"), col, ls) for label, run, col, ls in K_LINES], last)
+    runs = os.path.join(os.path.dirname(OUT), "recovery_lowgate", "gate1", "runs")
+    lowgate_lines(ax, [line for line in K_DOSE + K_LAST if os.path.exists(os.path.join(runs, line[1], "DONE"))], last)
+    finish(fig, ax, "Corrupted steps: per-step vs trajectory-average credit (H = 16)", "K_corruption_position_credit_1600")
+
+
+def chart_K1600_large(last=1600):
+    """The seven lines of chart K over 1600 iterations in the large type of chart_K, as a separate file."""
+    fig, ax = plt.subplots(figsize=(13, 9))
+    lowgate_lines(ax, [(label, run.replace("_s0", "_i1600_s0"), col, ls) for label, run, col, ls in K_LINES], last)
+    for line in ax.lines:
+        line.set_linewidth(4.5)
+    ax.set_xticks(range(0, last + 1, 400))
+    finish(fig, ax, "Per-step vs trajectory-average credit (H = 16)", "K_corruption_position_credit_1600_large",
+           ylabel=r"Final answer correct ($\alpha_\theta$)", sizes=K_SIZES)
+
+
+def chart_I1600_large(last=1600):
+    """Chart I over 1600 iterations in the large type of chart_K, as a separate file."""
+    fig, ax = plt.subplots(figsize=(13, 9))
+    lowgate_lines(ax, [(label, run.replace("_s0", "_i1600_s0"), col, "-") for label, run, col in I_LINES], last)
+    for line in ax.lines:
+        line.set_linewidth(4.5)
+    ax.set_xticks(range(0, last + 1, 400))
+    finish(fig, ax, "Verifier types (steps 1-4 corrupted, H = 16)", "I_per_step_verifier_types_1600_large",
+           ylabel=r"Final answer correct ($\alpha_\theta$)", sizes={**K_SIZES, "legend": 28})
+
+
+SIZES = {"tick": 13, "label": 15, "title": 18, "legend": None}
+K_SIZES = {"tick": 30, "label": 34, "title": 34, "legend": 25}
+
+
+SFT_LINES = [("Outcome only", "O", "#1f77e0", "-"), ("Clean verifier, per-step", "P-M", "#6a4fe0", "-"),
+             ("Steps 1-4 corrupted, per-step", "E4-M", "#f0a500", "-"),
+             ("Steps 12-15 corrupted, per-step", "L4-M", "#8c2d19", "-"),
+             ("Steps 1-4 corrupted, trajectory", "E4-T", "#d6408a", "--")]
+
+
+def chart_SFT(last=800):
+    """Repair vs no-repair SFT, one panel each, for full text width (same print size as the half-width large charts)."""
+    fig, axes = plt.subplots(1, 2, figsize=(25, 8), sharey=True)
+    for ax, sft, title in zip(axes, ("rep", "norep"), ("SFT with repair demos", "SFT without repair demos")):
+        lowgate_lines(ax, [(label, f"{sft}_{tag}_s0", col, ls) for label, tag, col, ls in SFT_LINES], last)
+        for line in ax.lines:
+            line.set_linewidth(4.5)
+        style(ax)
+        ax.set_xticks(range(0, last + 1, 200))
+        ax.tick_params(labelsize=K_SIZES["tick"])
+        ax.set_xlabel("GRPO iteration", fontsize=K_SIZES["label"])
+        ax.set_title(title, fontsize=K_SIZES["title"], pad=14)
+    axes[0].set_ylabel(r"Final answer correct ($\alpha_\theta$)", fontsize=K_SIZES["label"])
+    fig.subplots_adjust(wspace=.08)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(.5, -.04), ncol=3, frameon=False,
+               fontsize=28, columnspacing=1.2, handlelength=1.6)
+    path = os.path.join(OUT, "SFT_repair_vs_norepair_wide.png")
+    fig.savefig(path, dpi=200, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    print("wrote", path)
+
+
+def finish(fig, ax, title, name, ncol=2, ylabel="Final answer correct", sizes=SIZES):
     style(ax)
-    ax.tick_params(labelsize=13)
-    ax.set_xlabel("GRPO iteration", fontsize=15)
-    ax.set_ylabel("Final answer correct", fontsize=15)
-    ax.set_title(title, fontsize=18, pad=14)
-    ax.legend(loc="upper center", bbox_to_anchor=(.5, -.12), ncol=ncol, frameon=False, fontsize=12 if ncol == 2 else 14)
+    ax.tick_params(labelsize=sizes["tick"])
+    ax.set_xlabel("GRPO iteration", fontsize=sizes["label"])
+    ax.set_ylabel(ylabel, fontsize=sizes["label"])
+    ax.set_title(title, fontsize=sizes["title"], pad=14)
+    big = sizes["legend"] is not None
+    ax.legend(loc="upper center", bbox_to_anchor=(.45 if big else .5, -.16 if big else -.12), ncol=ncol, frameon=False,
+              fontsize=sizes["legend"] or (12 if ncol == 2 else 14), **({"columnspacing": 1.0, "handlelength": 1.6} if big else {}))
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, name + ".png")
     fig.savefig(path, dpi=200, bbox_inches="tight", facecolor="white")
@@ -104,4 +189,5 @@ def finish(fig, ax, title, name, ncol=2):
 
 if __name__ == "__main__":
     for k in sys.argv[1:] or "JIK":
-        {"J": chart_J, "I": chart_I, "K": chart_K}[k]()
+        {"J": chart_J, "I": chart_I, "K": chart_K, "I1600": chart_I1600, "K1600": chart_K1600,
+         "K1600large": chart_K1600_large, "I1600large": chart_I1600_large, "SFT": chart_SFT}[k]()

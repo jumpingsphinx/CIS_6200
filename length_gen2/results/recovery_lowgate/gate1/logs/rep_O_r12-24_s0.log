@@ -33,3 +33,21 @@ $ grpo --ckpt length_gen2/results/recovery_lowgate/gate1/ckpts/rep.pt --out leng
 [grpo] saved checkpoint iter 350
 [eval] it 400 H=16 final 0.988 trace 0.988 exploit nan recover|hack nan
 [grpo] saved checkpoint iter 400
+$ grpo --ckpt length_gen2/results/recovery_lowgate/gate1/ckpts/rep.pt --out length_gen2/results/recovery_lowgate/gate1/runs/rep_O_r12-24_s0 --kind O --credit trajectory --lam 0 --sweep-run LG-O --seed 0 --iters 800 --H-train 12 13 14 15 16 17 18 19 20 21 22 23 24 --H-eval 16 24 32 --probe-H 16 --eval-main-H 16 --G 16 --B 32 --eval-every 50 --eval-dense-every 10 --eval-dense-until 200
+[grpo] O lam=0.0 credit=trajectory from iter 400 on mps
+[eval] it 450 H=16 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 450
+[eval] it 500 H=16 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 500
+[eval] it 550 H=16 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 550
+[eval] it 600 H=16 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 600
+[eval] it 650 H=16 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 650
+[eval] it 700 H=16 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 700
+[eval] it 750 H=16 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 750
+[eval] it 800 H=16 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 800

@@ -6,18 +6,24 @@
                                                         # runs (charts A, E, F, K, figure 2), all for 400 iterations
     caffeinate -i python -m length_gen2.lowgate verifiers  # chart I (all verifier types), 400 iterations
     caffeinate -i python -m length_gen2.lowgate extend  # resume the core and verifier runs to 800 iterations
+    caffeinate -i python -m length_gen2.lowgate chartI  # the five lines of pres_figs chart I to 1600 iterations, continued
+                                                        # from copies of the 800-iteration runs (rep_*_i1600_s0)
+    caffeinate -i python -m length_gen2.lowgate chartK  # the seven lines of pres_figs chart K to 1600, the same way
+    caffeinate -i python -m length_gen2.lowgate kdose   # chart K: trajectory credit with steps 1-8, 1-10, 1-12 corrupted
+    caffeinate -i python -m length_gen2.lowgate klast   # chart K: steps 13-16 corrupted, the final step included
     caffeinate -i python -m length_gen2.lowgate extras  # everything else (seeds, charts B, C, H, J, M)
 
 Resumable: finished jobs are skipped. Evaluation is every 10 iterations up to 200, then every 50.
 
 GRPO is on 16 swaps (the 6-12 range of charts C and E becomes 12-24). Corrupted steps follow figure 2: early = 1-4,
-late = 12-15, random = four non-final steps redrawn for every problem; step 16 is never corrupted. Experiments that
+late = 12-15, random = four non-final steps redrawn for every problem; step 16 is never corrupted, except in klast. Experiments that
 had steps 1-3 corrupted use the early placement.
 """
 import argparse
 import json
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 import time
@@ -77,6 +83,16 @@ VERIFIERS = [
     *[run(f"M{m}2-E4-M", S(EARLY, kind="M", extra=f"--k 2 --mix {m}")) for m in ("S", "L", "SL", "SW", "SLW")],
     *[run(f"M{m}2-E4-M-mix", S(EARLY, lam=.5, kind="M", extra=f"--k 2 --mix {m}")) for m in ("SW", "SLW")],
 ]
+CHART_I = [(t, f) for t, f in (("O", O), ("E4-M", S(EARLY)), ("L-E4-M", S(EARLY, kind="L")),
+                               *[(f"W{k}-E4-M", S(EARLY, kind="W", extra=f"--k {k}")) for k in (2, 3)])]
+# pres_figs chart K to 1600 (its steps 1-4 per-step line is shared with chart I)
+CHART_K = [(t, f) for t, f in (("P-M", S()), ("E4-M", S(EARLY)), ("E4-T", S(EARLY, T)), ("R4-M", S(RAND)), ("R4-T", S(RAND, T)),
+                               ("L4-M", S(LATE)), ("L4-T", S(LATE, T)))]
+# chart K: how many corrupted steps trajectory credit survives (steps 1-k of 16)
+K_DOSE = [run(f"E{k}-T", S(tuple(range(1, k + 1)), T), iters=1600) for k in (8, 10, 12)]
+# chart K: the last four steps corrupted, the final one included (so no clean step follows)
+K_LAST = [run(f"F4-{c}", S((13, 14, 15, 16), cr).replace("--at fixed ", "--at fixed_last "), iters=1600)
+          for c, cr in (("M", "per_step"), ("T", T))]
 EXTRAS = [
     run("O", O, seed=1), run("O", O, seed=2),
     *[run("E4-M-graded-mix", GM, seed=s) for s in (0, 1, 2)], run("E4-T-mix", S(EARLY, T, .5)),
@@ -112,9 +128,9 @@ def validate(cfg, base):
     if (cfg.kind == "O") != (cfg.lam == 0.) or not 0 <= cfg.lam <= 1:
         raise ValueError("outcome-only means lam = 0, and only then")
     placed = cfg.at in ("random4", "quarter") or bool(cfg.corrupt_steps)
-    if (cfg.defect == "wrong_target") != placed or (cfg.corrupt_steps and cfg.at != "fixed"):
+    if (cfg.defect == "wrong_target") != placed or (cfg.corrupt_steps and cfg.at not in ("fixed", "fixed_last")):
         raise ValueError("corruption settings disagree")
-    if cfg.corrupt_steps and max(cfg.corrupt_steps) >= min(cfg.H_train):
+    if cfg.corrupt_steps and max(cfg.corrupt_steps) >= min(cfg.H_train) + (cfg.at == "fixed_last"):
         raise ValueError("a corrupted step would be the final step or beyond it")
 
 
@@ -199,6 +215,22 @@ def execute(jobs):
         say(f"{i}/{len(jobs)} {name}: finished in {(time.time() - t) / 60:.1f} min")
 
 
+def chart_1600_jobs(gate, chart):
+    """Copy each 800-iteration run (chart E uses those models) and continue the copy; training resumes exactly."""
+    for tag, flags in chart:
+        src, dst = (os.path.join(REPO, ROOT, gate, "runs", run(tag, flags, iters=n)[0]) for n in (800, 1600))
+        if os.path.exists(os.path.join(dst, "ckpt_latest.pt")):
+            continue
+        with open(os.path.join(src, "config.json")) as f:
+            if json.load(f)["iters"] != 800 or not os.path.exists(os.path.join(src, "DONE")):
+                raise RuntimeError(f"{src} has not finished 800 iterations")
+        os.makedirs(dst, exist_ok=True)
+        for name in ("history.jsonl", "ckpt_latest.pt"):      # the checkpoint last: it marks a complete copy
+            shutil.copy2(os.path.join(src, name), os.path.join(dst, name + ".tmp"))
+            os.replace(os.path.join(dst, name + ".tmp"), os.path.join(dst, name))
+    return jobs_for(gate, [run(t, f, iters=1600) for t, f in chart])
+
+
 def others():
     """PIDs of length_gen2 training that this queue did not start."""
     ps = subprocess.run(["ps", "-Ao", "pid=,command="], capture_output=True, text=True).stdout.splitlines()
@@ -207,7 +239,7 @@ def others():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("phase", nargs="?", choices=("core", "verifiers", "extend", "extras"), default="core")
+    ap.add_argument("phase", nargs="?", choices=("core", "verifiers", "extend", "chartI", "chartK", "kdose", "klast", "extras"), default="core")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     old = [("old_chart_A_P-M", "grpo", OLD_A, f"{V2}/runs/sweep_fixrep2_h64_P-M_s0/DONE", f"{ROOT}/logs")]
@@ -227,7 +259,7 @@ def main():
         with open(final) as f:
             gate = f.read().strip()
         execute({"verifiers": lambda: jobs_for(gate, VERIFIERS, 400), "extend": lambda: jobs_for(gate, CORE + VERIFIERS),
-                 "extras": lambda: jobs_for(gate, EXTRAS)}[a.phase]())
+                 "chartI": lambda: chart_1600_jobs(gate, CHART_I), "chartK": lambda: chart_1600_jobs(gate, CHART_K), "kdose": lambda: jobs_for(gate, K_DOSE), "klast": lambda: jobs_for(gate, K_LAST), "extras": lambda: jobs_for(gate, EXTRAS)}[a.phase]())
         return say("COMPLETE", a.phase, gate)
     execute(old)
     gate = "gate1"
