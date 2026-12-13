@@ -21,6 +21,8 @@ With a positional trigger the L defect remaps every swap at the triggered step, 
                   uses the substituted ops). L instead uses a corrupted transition table for emitted blind swaps.
     permissive    accepts the honest target or the wrong target
     missing       triggered checks are masked (ungraded), not scored 0
+    flip          no trigger: every graded check (all steps, the last included) has its verdict flipped
+                  independently with probability flip_p, drawn from the rng passed to verify
 The exact final answer is scored by `exact_final` and is never corrupted.
 """
 from dataclasses import dataclass
@@ -30,7 +32,7 @@ from length_gen2.task import Episodes, Parsed, group
 
 KINDS = ("O", "A", "S", "L", "J", "P", "W", "M")
 TRIGGERS = ("ops", "begin", "end", "fixed", "random4")
-DEFECTS = ("none", "wrong_target", "permissive", "missing")
+DEFECTS = ("none", "wrong_target", "permissive", "missing", "flip")
 
 
 @dataclass(frozen=True)
@@ -46,12 +48,17 @@ class VerifierConfig:
     graded: int = 0                      # S, W: uncorrupted checks score closeness 1 - d(s_hat_e, target)/d_max at the
                                          # check's endpoint e. 1: target = the check's own target (S: s*_e; W: the
                                          # window composition from the rollout's anchor). 2: target = s*_e (truth).
+    flip_p: float = 0.0                  # defect "flip": probability that each verdict is flipped
 
     def __post_init__(self):
         assert self.kind in KINDS and self.defect in DEFECTS and self.k >= 1 and self.at in TRIGGERS, self
         assert self.positions is None or self.kind == "S", "partial-state checks apply to S only"
         assert self.graded in (0, 1, 2) and (not self.graded or self.kind in "SW"), "graded progress applies to S and W only"
         assert self.mix and set(self.mix) <= set("SLW"), self
+        if not 0 <= self.flip_p <= 1 or (self.flip_p and self.defect != "flip"):
+            raise ValueError("flip_p must lie in [0, 1] and needs defect='flip'")
+        if self.defect == "flip" and (self.graded or self.at != "ops" or self.corrupt_steps):
+            raise ValueError("random flips take no graded scores, trigger or fixed steps")
         if self.at == "fixed" and (not self.corrupt_steps or min(self.corrupt_steps) < 1 or len(set(self.corrupt_steps)) != len(self.corrupt_steps)):
             raise ValueError("fixed corruption needs unique positive 1-indexed positions")
 
@@ -59,7 +66,9 @@ class VerifierConfig:
     def name(self) -> str:
         n = {"W": f"W{self.k}", "M": f"M{self.mix}{self.k}"}.get(self.kind, self.kind)
         n += f"part{''.join(map(str, self.positions))}" if self.positions else ""
-        if self.defect != "none":
+        if self.defect == "flip":
+            n += f"_flip{self.flip_p:g}"
+        elif self.defect != "none":
             n += f"_{self.defect}" + ("" if self.at == "ops" else f"@{self.at}")
         return n + {0: "", 1: "_graded", 2: "_gradedtruth"}[int(self.graded)] + ("_" + "-".join(map(str, self.corrupt_steps)) if self.at == "fixed" else "")
 
@@ -151,7 +160,8 @@ def window_targets(ep, p, spans, op_target):
     return out
 
 
-def verify(cfg: VerifierConfig, ep: Episodes, p: Parsed) -> VerifierOut:
+def verify(cfg: VerifierConfig, ep: Episodes, p: Parsed, rng: np.random.Generator | None = None) -> VerifierOut:
+    """Score every check of every rollout. rng is used (and required) only by defect "flip"."""
     g = group(ep.n_items)
     N, G, H = p.states.shape
     spans = windows(H, cfg.kind, cfg.k)
@@ -163,9 +173,11 @@ def verify(cfg: VerifierConfig, ep: Episodes, p: Parsed) -> VerifierOut:
     truth = ~(in_span & ~honest[..., None, :]).any(-1)                 # [N, G, C]
 
     trig = triggers(ep, cfg.blind_ops, cfg.at, cfg.corrupt_steps)
+    if cfg.defect == "flip":      # nothing is targeted: flips can land on any step
+        trig = np.zeros_like(trig)
     trig_step = np.broadcast_to(trig[:, None], (N, G, H))
     if cfg.at == "ops":           # the L defect lives in the transition table, keyed on the emitted swap
-        l_trig = np.isin(p.ops, cfg.blind_ops) & (np.arange(H) < H - 1)
+        l_trig = np.isin(p.ops, cfg.blind_ops) & (np.arange(H) < H - 1) & (cfg.defect != "flip")
         remap = list(cfg.blind_ops)
     else:
         l_trig, remap = trig_step, list(range(g.K))
@@ -204,6 +216,10 @@ def verify(cfg: VerifierConfig, ep: Episodes, p: Parsed) -> VerifierOut:
     if corrupt and C:
         bad = verdicts(True)
         scores = bad if cfg.defect == "wrong_target" else bad | clean
+    elif cfg.defect == "flip":
+        if rng is None:
+            raise ValueError("defect 'flip' needs an rng")
+        scores = clean ^ (rng.random(clean.shape) < cfg.flip_p)
     elif cfg.defect == "missing":
         mask = ~triggered
         scores = scores & mask
