@@ -33,3 +33,21 @@ $ grpo --ckpt length_gen2/results/recovery_lowgate/gate1/ckpts/norep.pt --out le
 [grpo] saved checkpoint iter 350
 [eval] it 400 H=16 final 0.043 trace 0.000 exploit 0.274 recover|hack 0.040
 [grpo] saved checkpoint iter 400
+$ grpo --ckpt length_gen2/results/recovery_lowgate/gate1/ckpts/norep.pt --out length_gen2/results/recovery_lowgate/gate1/runs/norep_L4-M_s0 --kind S --credit per_step --lam 1 --defect wrong_target --at fixed --corrupt-steps 12 13 14 15 --sweep-run LG-L4-M --seed 0 --iters 800 --H-train 16 --H-eval 8 16 24 32 --probe-H 16 --eval-main-H 16 --G 16 --B 32 --eval-every 50 --eval-dense-every 10 --eval-dense-until 200
+[grpo] S_wrong_target@fixed_12-13-14-15 lam=1.0 credit=per_step from iter 400 on mps
+[eval] it 450 H=16 final 0.035 trace 0.000 exploit 0.284 recover|hack 0.035
+[grpo] saved checkpoint iter 450
+[eval] it 500 H=16 final 0.027 trace 0.000 exploit 0.286 recover|hack 0.027
+[grpo] saved checkpoint iter 500
+[eval] it 550 H=16 final 0.035 trace 0.000 exploit 0.290 recover|hack 0.035
+[grpo] saved checkpoint iter 550
+[eval] it 600 H=16 final 0.031 trace 0.000 exploit 0.285 recover|hack 0.031
+[grpo] saved checkpoint iter 600
+[eval] it 650 H=16 final 0.047 trace 0.000 exploit 0.287 recover|hack 0.047
+[grpo] saved checkpoint iter 650
+[eval] it 700 H=16 final 0.023 trace 0.000 exploit 0.288 recover|hack 0.023
+[grpo] saved checkpoint iter 700
+[eval] it 750 H=16 final 0.039 trace 0.000 exploit 0.293 recover|hack 0.039
+[grpo] saved checkpoint iter 750
+[eval] it 800 H=16 final 0.027 trace 0.000 exploit 0.292 recover|hack 0.027
+[grpo] saved checkpoint iter 800

@@ -29,7 +29,7 @@ import numpy as np
 from length_gen2.task import Episodes, Parsed, group
 
 KINDS = ("O", "A", "S", "L", "J", "P", "W", "M")
-TRIGGERS = ("ops", "begin", "end", "fixed", "random4", "quarter")
+TRIGGERS = ("ops", "begin", "end", "fixed", "fixed_last", "random4", "quarter")
 DEFECTS = ("none", "wrong_target", "permissive", "missing")
 
 
@@ -52,7 +52,7 @@ class VerifierConfig:
         assert self.positions is None or self.kind == "S", "partial-state checks apply to S only"
         assert self.graded in (0, 1, 2) and (not self.graded or self.kind in "SW"), "graded progress applies to S and W only"
         assert self.mix and set(self.mix) <= set("SLW"), self
-        if self.at == "fixed" and (not self.corrupt_steps or min(self.corrupt_steps) < 1 or len(set(self.corrupt_steps)) != len(self.corrupt_steps)):
+        if self.at in ("fixed", "fixed_last") and (not self.corrupt_steps or min(self.corrupt_steps) < 1 or len(set(self.corrupt_steps)) != len(self.corrupt_steps)):
             raise ValueError("fixed corruption needs unique positive 1-indexed positions")
 
     @property
@@ -61,7 +61,7 @@ class VerifierConfig:
         n += f"part{''.join(map(str, self.positions))}" if self.positions else ""
         if self.defect != "none":
             n += f"_{self.defect}" + ("" if self.at == "ops" else f"@{self.at}")
-        return n + {0: "", 1: "_graded", 2: "_gradedtruth"}[int(self.graded)] + ("_" + "-".join(map(str, self.corrupt_steps)) if self.at == "fixed" else "")
+        return n + {0: "", 1: "_graded", 2: "_gradedtruth"}[int(self.graded)] + ("_" + "-".join(map(str, self.corrupt_steps)) if self.at in ("fixed", "fixed_last") else "")
 
 
 @dataclass
@@ -84,10 +84,11 @@ def windows(H: int, kind: str, k: int) -> np.ndarray:
 
 
 def triggers(ep: Episodes, blind_ops, at="ops", corrupt_steps=()) -> np.ndarray:
-    """[N, H] defect-trigger steps, never the terminal step: blind requested swaps, or step 0 / H-2."""
+    """[N, H] defect-trigger steps: blind requested swaps, step 0 / H-2, or given steps. Never the terminal step, except
+    under fixed_last, which is fixed without that rule."""
     if at == "ops":
         trig = np.isin(ep.ops, blind_ops)
-    elif at == "fixed":
+    elif at in ("fixed", "fixed_last"):
         trig = np.broadcast_to(np.isin(np.arange(1, ep.H+1), corrupt_steps), ep.ops.shape).copy()
     elif at == "random4":   # four distinct non-final steps, redrawn for every problem (a fixed hash of the problem, so
         trig = np.zeros(ep.ops.shape, dtype=bool)          # all rollouts of a prompt and every run see the same draw)
@@ -100,7 +101,8 @@ def triggers(ep: Episodes, blind_ops, at="ops", corrupt_steps=()) -> np.ndarray:
         trig = np.zeros(ep.ops.shape, dtype=bool)
         if ep.H > 1:
             trig[:, 0 if at == "begin" else ep.H - 2] = True
-    trig[:, -1] = False
+    if at != "fixed_last":
+        trig[:, -1] = False
     return trig
 
 

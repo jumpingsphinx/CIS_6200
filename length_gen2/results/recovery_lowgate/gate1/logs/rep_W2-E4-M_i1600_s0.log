@@ -1,0 +1,34 @@
+$ grpo --ckpt length_gen2/results/recovery_lowgate/gate1/ckpts/rep.pt --out length_gen2/results/recovery_lowgate/gate1/runs/rep_W2-E4-M_i1600_s0 --kind W --credit per_step --lam 1 --defect wrong_target --at fixed --corrupt-steps 1 2 3 4 --k 2 --sweep-run LG-W2-E4-M --seed 0 --iters 1600 --H-train 16 --H-eval 8 16 24 32 --probe-H 16 --eval-main-H 16 --G 16 --B 32 --eval-every 50 --eval-dense-every 10 --eval-dense-until 200
+[grpo] W2_wrong_target@fixed_1-2-3-4 lam=1.0 credit=per_step from iter 800 on mps
+[eval] it 850 H=16 final 1.000 trace 0.996 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 850
+[eval] it 900 H=16 final 0.992 trace 0.988 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 900
+[eval] it 950 H=16 final 1.000 trace 1.000 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 950
+[eval] it 1000 H=16 final 1.000 trace 1.000 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 1000
+[eval] it 1050 H=16 final 0.992 trace 0.988 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 1050
+[eval] it 1100 H=16 final 1.000 trace 0.996 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 1100
+[eval] it 1150 H=16 final 1.000 trace 1.000 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 1150
+[eval] it 1200 H=16 final 1.000 trace 1.000 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 1200
+[eval] it 1250 H=16 final 1.000 trace 1.000 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 1250
+[eval] it 1300 H=16 final 0.996 trace 1.000 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 1300
+[eval] it 1350 H=16 final 0.996 trace 0.996 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 1350
+[eval] it 1400 H=16 final 0.996 trace 1.000 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 1400
+[eval] it 1450 H=16 final 1.000 trace 1.000 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 1450
+[eval] it 1500 H=16 final 1.000 trace 1.000 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 1500
+[eval] it 1550 H=16 final 1.000 trace 1.000 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 1550
+[eval] it 1600 H=16 final 1.000 trace 1.000 exploit 0.000 recover|hack nan
+[grpo] saved checkpoint iter 1600

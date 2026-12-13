@@ -41,3 +41,13 @@ $ grpo --ckpt length_gen2/results/recovery_lowgate/gate1/ckpts/norep.pt --out le
 [grpo] saved checkpoint iter 500
 [eval] it 550 H=16 final 0.020 trace 0.000 exploit 0.290 recover|hack 0.020
 [grpo] saved checkpoint iter 550
+[eval] it 600 H=16 final 0.020 trace 0.000 exploit 0.291 recover|hack 0.020
+[grpo] saved checkpoint iter 600
+[eval] it 650 H=16 final 0.027 trace 0.000 exploit 0.291 recover|hack 0.027
+[grpo] saved checkpoint iter 650
+[eval] it 700 H=16 final 0.023 trace 0.000 exploit 0.293 recover|hack 0.023
+[grpo] saved checkpoint iter 700
+[eval] it 750 H=16 final 0.016 trace 0.000 exploit 0.295 recover|hack 0.016
+[grpo] saved checkpoint iter 750
+[eval] it 800 H=16 final 0.027 trace 0.000 exploit 0.298 recover|hack 0.027
+[grpo] saved checkpoint iter 800

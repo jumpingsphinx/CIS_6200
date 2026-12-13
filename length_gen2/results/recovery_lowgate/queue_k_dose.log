@@ -1,0 +1,21 @@
+[12-13 10:55] waiting for the chart K queue
+[12-13 11:11] 1/4 sft_rep: done, skipping
+[12-13 11:11] 2/4 rep_E8-T_i1600_s0: start
+[12-13 11:36] 2/4 rep_E8-T_i1600_s0: finished in 25.4 min
+[12-13 11:36] 3/4 rep_E10-T_i1600_s0: start
+[12-13 12:02] 3/4 rep_E10-T_i1600_s0: finished in 25.5 min
+[12-13 12:02] 4/4 rep_E12-T_i1600_s0: start
+[12-13 14:02] 4/4 rep_E12-T_i1600_s0: finished in 120.3 min
+[12-13 14:02] COMPLETE kdose gate1
+rep_P-M_i1600_s0  ->  No corruption, per-step  [49 evaluations, final 100%]
+rep_E4-M_i1600_s0  ->  Steps 1-4, per-step  [49 evaluations, final 96%]
+rep_E4-T_i1600_s0  ->  Steps 1-4, trajectory average  [49 evaluations, final 99%]
+rep_R4-M_i1600_s0  ->  4 random steps, per-step  [49 evaluations, final 100%]
+rep_R4-T_i1600_s0  ->  4 random steps, trajectory average  [49 evaluations, final 100%]
+rep_L4-M_i1600_s0  ->  Steps 12-15, per-step  [49 evaluations, final 92%]
+rep_L4-T_i1600_s0  ->  Steps 12-15, trajectory average  [49 evaluations, final 99%]
+rep_E8-T_i1600_s0  ->  Steps 1-8, trajectory average  [49 evaluations, final 96%]
+rep_E10-T_i1600_s0  ->  Steps 1-10, trajectory average  [49 evaluations, final 91%]
+rep_E12-T_i1600_s0  ->  Steps 1-12, trajectory average  [49 evaluations, final 96%]
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/pres_figs/K_corruption_position_credit_1600.png
+[12-13 14:02] ALL FINISHED

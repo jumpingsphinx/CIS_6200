@@ -136,3 +136,55 @@ wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/g
 [12-12 23:43] 13/33 norep_O_s0: start
 [12-12 23:49] 13/33 norep_O_s0: finished in 6.3 min
 [12-12 23:49] 14/33 norep_E4-M_s0: start
+[12-12 23:55] 14/33 norep_E4-M_s0: finished in 6.4 min
+[12-12 23:55] 15/33 norep_R4-M_s0: start
+[12-13 00:02] 15/33 norep_R4-M_s0: finished in 6.3 min
+[12-13 00:02] 16/33 norep_L4-M_s0: start
+[12-13 00:08] 16/33 norep_L4-M_s0: finished in 6.3 min
+[12-13 00:08] 17/33 norep_E4-T_s0: start
+[12-13 00:14] 17/33 norep_E4-T_s0: finished in 6.3 min
+[12-13 00:14] 18/33 norep_R4-T_s0: start
+[12-13 00:21] 18/33 norep_R4-T_s0: finished in 6.4 min
+[12-13 00:21] 19/33 norep_L4-T_s0: start
+[12-13 00:27] 19/33 norep_L4-T_s0: finished in 6.3 min
+[12-13 00:27] 20/33 rep_O_r12-24_s0: start
+[12-13 00:34] 20/33 rep_O_r12-24_s0: finished in 7.2 min
+[12-13 00:34] 21/33 rep_E4-M_r12-24_s0: start
+[12-13 00:42] 21/33 rep_E4-M_r12-24_s0: finished in 7.3 min
+[12-13 00:42] 22/33 rep_E4-T_r12-24_s0: start
+[12-13 00:49] 22/33 rep_E4-T_r12-24_s0: finished in 7.6 min
+[12-13 00:49] 23/33 rep_L-E4-M_s0: start
+[12-13 00:57] 23/33 rep_L-E4-M_s0: finished in 7.3 min
+[12-13 00:57] 24/33 rep_W2-E4-M_s0: start
+[12-13 01:04] 24/33 rep_W2-E4-M_s0: finished in 7.4 min
+[12-13 01:04] 25/33 rep_W3-E4-M_s0: start
+[12-13 01:11] 25/33 rep_W3-E4-M_s0: finished in 7.3 min
+[12-13 01:11] 26/33 rep_W4-E4-M_s0: start
+[12-13 01:19] 26/33 rep_W4-E4-M_s0: finished in 7.3 min
+[12-13 01:19] 27/33 rep_MS2-E4-M_s0: start
+[12-13 01:26] 27/33 rep_MS2-E4-M_s0: finished in 7.3 min
+[12-13 01:26] 28/33 rep_ML2-E4-M_s0: start
+[12-13 01:33] 28/33 rep_ML2-E4-M_s0: finished in 7.4 min
+[12-13 01:33] 29/33 rep_MSL2-E4-M_s0: start
+[12-13 01:41] 29/33 rep_MSL2-E4-M_s0: finished in 7.3 min
+[12-13 01:41] 30/33 rep_MSW2-E4-M_s0: start
+[12-13 01:48] 30/33 rep_MSW2-E4-M_s0: finished in 7.3 min
+[12-13 01:48] 31/33 rep_MSLW2-E4-M_s0: start
+[12-13 01:55] 31/33 rep_MSLW2-E4-M_s0: finished in 7.3 min
+[12-13 01:55] 32/33 rep_MSW2-E4-M-mix_s0: start
+[12-13 02:03] 32/33 rep_MSW2-E4-M-mix_s0: finished in 7.3 min
+[12-13 02:03] 33/33 rep_MSLW2-E4-M-mix_s0: start
+[12-13 02:10] 33/33 rep_MSLW2-E4-M-mix_s0: finished in 7.3 min
+[12-13 02:10] COMPLETE extend gate1
+A
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/A_verifier_credit_H16.png
+E
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/E_length_generalization.png
+F
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/F_recovery_by_error_position.png
+I
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/I_verifier_types_H16.png
+K
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/K_corruption_position_H16.png
+fig2
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/recovery_lowgate/gate1/figs/fig2_format.png

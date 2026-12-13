@@ -1,0 +1,25 @@
+[12-13 09:56] waiting for direct-answer GRPO
+[12-13 09:58] 1/8 sft_rep: done, skipping
+[12-13 09:58] 2/8 rep_P-M_i1600_s0: start
+[12-13 10:10] 2/8 rep_P-M_i1600_s0: finished in 12.0 min
+[12-13 10:10] 3/8 rep_E4-M_i1600_s0: done, skipping
+[12-13 10:10] 4/8 rep_E4-T_i1600_s0: start
+[12-13 10:22] 4/8 rep_E4-T_i1600_s0: finished in 12.1 min
+[12-13 10:22] 5/8 rep_R4-M_i1600_s0: start
+[12-13 10:35] 5/8 rep_R4-M_i1600_s0: finished in 12.1 min
+[12-13 10:35] 6/8 rep_R4-T_i1600_s0: start
+[12-13 10:47] 6/8 rep_R4-T_i1600_s0: finished in 12.1 min
+[12-13 10:47] 7/8 rep_L4-M_i1600_s0: start
+[12-13 10:59] 7/8 rep_L4-M_i1600_s0: finished in 12.1 min
+[12-13 10:59] 8/8 rep_L4-T_i1600_s0: start
+[12-13 11:11] 8/8 rep_L4-T_i1600_s0: finished in 12.1 min
+[12-13 11:11] COMPLETE chartK gate1
+rep_P-M_i1600_s0  ->  No corruption, per-step  [49 evaluations, final 100%]
+rep_E4-M_i1600_s0  ->  Steps 1-4, per-step  [49 evaluations, final 96%]
+rep_E4-T_i1600_s0  ->  Steps 1-4, trajectory average  [49 evaluations, final 99%]
+rep_R4-M_i1600_s0  ->  4 random steps, per-step  [49 evaluations, final 100%]
+rep_R4-T_i1600_s0  ->  4 random steps, trajectory average  [49 evaluations, final 100%]
+rep_L4-M_i1600_s0  ->  Steps 12-15, per-step  [49 evaluations, final 92%]
+rep_L4-T_i1600_s0  ->  Steps 12-15, trajectory average  [49 evaluations, final 99%]
+wrote /Users/ryanmorris/projects/CIS_6200/length_gen2/results/pres_figs/K_corruption_position_credit_1600.png
+[12-13 11:11] ALL FINISHED
