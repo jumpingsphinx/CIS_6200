@@ -65,13 +65,14 @@ class TestFlips(unittest.TestCase):
         check(g)
         jobs = {j[1]: parse_args(shlex.split(j[2])) for j in g["recovery_flips"]}
         pilot = {j[1]: parse_args(shlex.split(j[2])) for j in g["recovery_pilot"]}
-        self.assertEqual(len(jobs), 4)
+        self.assertEqual(len(jobs), 5)
         for name, cfg in jobs.items():
+            p = 0.169 if "_p169" in name else P
             ref = dict(vars(pilot[f"sweep_primary_h64_P-{cfg.sweep_run[-1]}_s0"]))
-            ref.update(out=cfg.out, sweep_run=cfg.sweep_run, defect="flip", flip_p=P, seed=cfg.seed)
+            ref.update(out=cfg.out, sweep_run=cfg.sweep_run, defect="flip", flip_p=p, seed=cfg.seed)
             self.assertEqual(vars(cfg), ref)
             self.assertEqual((cfg.kind, cfg.credit, cfg.corrupt_steps), FLIPS[cfg.sweep_run])
-            self.assertEqual(cfg.verifier().flip_p, P)
+            self.assertEqual(cfg.verifier().flip_p, p)
         self.assertNotIn("F-M", run_specs())
 
 
