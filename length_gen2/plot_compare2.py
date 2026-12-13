@@ -1,7 +1,8 @@
 """Solid-line-only versions of the figs/compare charts, written to figs/compare2 (originals untouched).
 
 A-D and H-M: greedy task success on held-out 8-swap problems. E: task success by length (the 8-swap-only runs are
-pale solid lines). F and G have no task-success line, so they keep their own solid metric (recovery).
+pale solid lines). N: clean checks vs random flips vs the steps 1-3 blind spot at the same verdict error rate, from the
+primary SFT. F and G have no task-success line, so they keep their own solid metric (recovery).
 
     python -m length_gen2.plot_compare2 [--sampled] [A B ...]
 
@@ -87,10 +88,10 @@ def style(ax):
     ax.grid(axis="y", alpha=.3)
 
 
-def save(fig, fname):
+def save(fig, fname, dpi=110):
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, fname + ".png")
-    fig.savefig(path, dpi=110, bbox_inches="tight", facecolor="white")
+    fig.savefig(path, dpi=dpi, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print("wrote", path)
 
@@ -173,6 +174,49 @@ def position_chart():
     save(fig, "F_recovery_by_error_position")
 
 
+def verdict_error(run):
+    """Mean over training iterations of the share of process verdicts that disagree with the truth."""
+    with open(os.path.join(RUNS, run, "history.jsonl")) as f:
+        tr = [r for r in map(json.loads, f) if r["kind"] == "train"]
+    return np.mean([(r["fpr_truth"] * r["n_neg_truth"] + r["fnr_truth"] * r["n_pos_truth"]) / r["n_graded"] for r in tr])
+
+
+def flip_chart():
+    """Colour = verifier in both panels; one panel per credit, each with flips at its own blind spot's error rate."""
+    run = lambda tag, s=0: f"sweep_primary_h64_{tag}_s{s}"
+    clean, flips, blind = "#008f73", "#6a4fe0", "#e8590c"
+    fig, axes = plt.subplots(1, 2, figsize=(14, 6), sharey=True)
+    for ax, title, series in zip(axes, ("Per-step credit", "Trajectory credit"), (
+            (("Clean verifier", [run("P-M")], clean), ("Random flips, all steps", [run("F-M", s) for s in (0, 1, 2)], flips),
+             ("Steps 1-3 corrupted", [run("B3-M")], blind)),
+            (("Clean verifier", [run("P-T")], clean), ("Random flips, all steps", [run("F-T_p169")], flips),
+             ("Steps 1-3 corrupted", [run("B3-T")], blind)))):
+        for label, runs, col in series:
+            ev = [evals(r) for r in runs]
+            it = [r["iter"] for r in ev[0]]
+            assert all([r["iter"] for r in e] == it for e in ev) and it[-1] == 800, label
+            y = np.array([[task(r) for r in e] for e in ev])
+            err = np.mean([verdict_error(r) for r in runs])
+            note = f"{len(runs)} seeds" if len(runs) > 1 else "1 seed"
+            ax.plot(it, y.mean(0), color=col, lw=2.5, clip_on=False,
+                    label=f"{label}: {err:.1%} wrong, final {y[:, -3:].mean():.1%} ({note})")
+            if len(runs) > 1:
+                ax.fill_between(it, y.min(0), y.max(0), color=col, alpha=.18, lw=0)
+        style(ax)
+        ax.set_xlim(0, 800)
+        ax.tick_params(labelsize=12)
+        ax.set_title(title, loc="left", fontsize=14)
+        ax.set_xlabel("GRPO iteration", fontsize=13)
+        ax.legend(loc="upper left", bbox_to_anchor=(-.02, -.13), frameon=False, fontsize=12)
+    axes[0].set_ylabel("Task success: final answer correct", fontsize=13)
+    fig.subplots_adjust(left=.07, right=.98, top=.82, wspace=.1)
+    fig.text(.07, .965, "Same verdict error rate, spread at random vs concentrated on steps 1-3", fontsize=16)
+    fig.text(.07, .9, f"GRPO on 8 swaps, SFT primary_h64. Held-out 8-swap problems, {DECODE}. Wrong = share of training verdicts that "
+             "disagree with the truth.\nFinal = mean of the last three evaluations. Band = min-max across seeds.",
+             va="center", fontsize=11, color="#555555")
+    save(fig, "N_random_flips_H8", dpi=200)
+
+
 if __name__ == "__main__":
-    for k in [a for a in sys.argv[1:] if a != "--sampled"] or "ABCDEFGHIJKLM":
-        {"E": length_chart, "F": position_chart}.get(k, lambda: line_chart(k))()
+    for k in [a for a in sys.argv[1:] if a != "--sampled"] or "ABCDEFGHIJKLMN":
+        {"E": length_chart, "F": position_chart, "N": flip_chart}.get(k, lambda: line_chart(k))()
