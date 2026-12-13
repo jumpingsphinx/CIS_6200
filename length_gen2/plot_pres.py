@@ -1,6 +1,6 @@
 """Presentation versions of existing charts, written to length_gen2/results/pres_figs.
 
-    uv run --no-project --with matplotlib --with numpy python -m length_gen2.plot_pres [J I K I1600 K1600 K1600large I1600large SFT]
+    uv run --no-project --with matplotlib --with numpy python -m length_gen2.plot_pres [J I K I1600 K1600 K400all K1600large I1600large SFT]
 
 J: same runs, metric (greedy task success on held-out 8-swap problems) and colours as figs/compare2/J_long_training_H8.
 I: five lines of recovery_lowgate/gate1/figs_iter400/I_verifier_types_H16 (sampled task success on held-out 16-swap
@@ -108,13 +108,18 @@ def chart_K(last=400):
            ylabel=r"Final answer correct ($\alpha_\theta$)", sizes=K_SIZES)
 
 
-def chart_K1600(last=1600):
-    """Chart K over 1600 iterations, from the continued copies (lowgate.py chartK)."""
+def chart_K1600(last=1600, name="K_corruption_position_credit_1600"):
+    """Chart K over 1600 iterations, from the continued copies (lowgate.py chartK), plus the K_DOSE and K_LAST lines."""
     fig, ax = plt.subplots(figsize=(13, 7))
     lowgate_lines(ax, [(label, run.replace("_s0", "_i1600_s0"), col, ls) for label, run, col, ls in K_LINES], last)
     runs = os.path.join(os.path.dirname(OUT), "recovery_lowgate", "gate1", "runs")
     lowgate_lines(ax, [line for line in K_DOSE + K_LAST if os.path.exists(os.path.join(runs, line[1], "DONE"))], last)
-    finish(fig, ax, "Corrupted steps: per-step vs trajectory-average credit (H = 16)", "K_corruption_position_credit_1600")
+    finish(fig, ax, "Corrupted steps: per-step vs trajectory-average credit (H = 16)", name)
+
+
+def chart_K400_all():
+    """All the lines of chart_K1600, cut at 400 iterations, as a separate file."""
+    chart_K1600(400, "K_corruption_position_credit_all_400")
 
 
 def chart_K1600_large(last=1600):
@@ -189,5 +194,5 @@ def finish(fig, ax, title, name, ncol=2, ylabel="Final answer correct", sizes=SI
 
 if __name__ == "__main__":
     for k in sys.argv[1:] or "JIK":
-        {"J": chart_J, "I": chart_I, "K": chart_K, "I1600": chart_I1600, "K1600": chart_K1600,
+        {"J": chart_J, "I": chart_I, "K": chart_K, "I1600": chart_I1600, "K1600": chart_K1600, "K400all": chart_K400_all,
          "K1600large": chart_K1600_large, "I1600large": chart_I1600_large, "SFT": chart_SFT}[k]()
