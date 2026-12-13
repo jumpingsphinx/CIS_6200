@@ -47,6 +47,13 @@ class TestSweep(unittest.TestCase):
         self.assertEqual(m["block_next_recovery"],1.)
         self.assertEqual(m["trace_recover_given_exploit"],1.)
 
+    def test_quarter_trigger(self):
+        want={2:1,3:1,4:1,5:1,6:1,8:2,10:3,12:3,13:3,14:4,16:4,17:4,18:5,24:6}
+        for H,n in want.items():
+            mask=triggers(sample_episodes(4,H,np.random.default_rng(H)),(),"quarter")
+            self.assertTrue((np.flatnonzero(mask[0])==np.arange(n)).all() and (mask==mask[0]).all(),H)
+            self.assertFalse(mask[:,-1].any())
+
     def test_no_bypass_counted_as_recovery(self):
         on=np.array([[[False,False,False,False]]]);local=np.zeros_like(on)
         trig=np.array([[[True,False,True,False]]])

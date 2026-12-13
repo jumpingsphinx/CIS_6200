@@ -29,7 +29,7 @@ import numpy as np
 from length_gen2.task import Episodes, Parsed, group
 
 KINDS = ("O", "A", "S", "L", "J", "P", "W", "M")
-TRIGGERS = ("ops", "begin", "end", "fixed", "random4")
+TRIGGERS = ("ops", "begin", "end", "fixed", "random4", "quarter")
 DEFECTS = ("none", "wrong_target", "permissive", "missing")
 
 
@@ -94,6 +94,8 @@ def triggers(ep: Episodes, blind_ops, at="ops", corrupt_steps=()) -> np.ndarray:
         for i in range(len(ep.s0)):
             key = [4, int(ep.s0[i]), *map(int, ep.ops[i])]
             trig[i, np.random.default_rng(key).choice(ep.H - 1, 4, replace=False)] = True
+    elif at == "quarter":   # about the first quarter of the steps: 1 up to H = 6, then 2 (7-9), 3 (10-13), 4 (14-17), ...
+        trig = np.broadcast_to(np.arange(ep.H) < (1 if ep.H <= 6 else (ep.H + 2) // 4), ep.ops.shape).copy()
     else:
         trig = np.zeros(ep.ops.shape, dtype=bool)
         if ep.H > 1:

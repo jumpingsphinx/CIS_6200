@@ -111,7 +111,7 @@ def validate(cfg, base):
         raise ValueError("LG runs sample at temperature 1 and score eval_main_H")
     if (cfg.kind == "O") != (cfg.lam == 0.) or not 0 <= cfg.lam <= 1:
         raise ValueError("outcome-only means lam = 0, and only then")
-    placed = cfg.at == "random4" or bool(cfg.corrupt_steps)
+    placed = cfg.at in ("random4", "quarter") or bool(cfg.corrupt_steps)
     if (cfg.defect == "wrong_target") != placed or (cfg.corrupt_steps and cfg.at != "fixed"):
         raise ValueError("corruption settings disagree")
     if cfg.corrupt_steps and max(cfg.corrupt_steps) >= min(cfg.H_train):
