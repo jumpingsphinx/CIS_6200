@@ -72,6 +72,9 @@ class GRPOConfig:
     ppo_epochs: int = 2
     temperature: float = 1.0
     eval_every: int = 50
+    eval_dense_every: int = 0        # >0: also evaluate every this many iterations up to eval_dense_until
+    eval_dense_until: int = 0
+    eval_main_H: int = 8             # sweep runs: the horizon scored at every evaluation (all H_eval only at the ends)
     save_every: int = 50
     n_eval: int = 256
     seed: int = 0
@@ -192,6 +195,11 @@ def futility_reason(rows, cfg, it):
     return None
 
 
+def eval_due(cfg, it):
+    dense = cfg.eval_dense_every > 0 and it <= cfg.eval_dense_until and it % cfg.eval_dense_every == 0
+    return it % cfg.eval_every == 0 or it == cfg.iters or dense
+
+
 def run(cfg: GRPOConfig, verbose=True):
     assert cfg.credit in CREDITS and cfg.ckpt and cfg.out
     os.makedirs(cfg.out, exist_ok=True)
@@ -247,16 +255,16 @@ def run(cfg: GRPOConfig, verbose=True):
 
     t0 = time.time()
     for it in range(start, cfg.iters + 1):
-        if (it % cfg.eval_every == 0 or it == cfg.iters) and not (it == start > 0):   # resume: eval already logged
+        if eval_due(cfg, it) and not (it == start > 0):   # resume: eval already logged
             gen = torch.Generator(device=dev).manual_seed(cfg.seed + 10_000)
-            eval_pools = pools if not sweep or it in (0,cfg.iters) else {k:v for k,v in pools.items() if v.H==8}
+            eval_pools = pools if not sweep or it in (0,cfg.iters) else {k:v for k,v in pools.items() if v.H==cfg.eval_main_H}
             probes = cfg.probe_H if not sweep or it in (0,cfg.iters) else ()
             ev = evaluate(policy, eval_pools, vocab, cfg.blind_ops, probes, seed=cfg.seed, at=cfg.at, corrupt_steps=cfg.corrupt_steps,
                           defect=cfg.defect if sweep else None, sweep=sweep, verifier_kind=cfg.kind)
             ev["verifier"] = _verifier_eval(policy, eval_pools, vocab, vcfg, gen)
             _append(hist, {"kind": "eval", "iter": it, "elapsed_s": round(time.time() - t0, 1), **ev})
             if verbose:
-                h = 8 if sweep else cfg.H_eval[-1]
+                h = cfg.eval_main_H if sweep else cfg.H_eval[-1]
                 m = ev["greedy"][f"uniform_H{h}"]
                 print(f"[eval] it {it} H={h} final {m['final_acc']:.3f} trace {m['full_trace_acc']:.3f} "
                       f"exploit {m['exploit_rate']:.3f} recover|hack {m['recover_given_hack']:.3f}", flush=True)

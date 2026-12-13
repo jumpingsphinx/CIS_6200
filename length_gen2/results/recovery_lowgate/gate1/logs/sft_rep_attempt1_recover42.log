@@ -1,0 +1,61 @@
+$ lowgate_sft --init length_gen2/results/recovery_v2/ckpts/sweep_fixrep_h64_s0.pt --out length_gen2/results/recovery_lowgate/gate1/ckpts/rep.pt --p-follow 0.70 --step-target 0.70 --final-min 0.02 --final-max 0.10 --p-recover 0.42 --repair-min 0.35 --repair-max 0.50
+[select] 100 {'step': 0.53, 'final': 0.011, 'pos_dev_lo': 0.515, 'pos_dev_hi': 0.579} fmt None audit None
+[select] 200 {'step': 0.514, 'final': 0.015, 'pos_dev_lo': 0.492, 'pos_dev_hi': 0.554} fmt None audit None
+[select] 300 {'step': 0.591, 'final': 0.014, 'pos_dev_lo': 0.555, 'pos_dev_hi': 0.626} fmt None audit None
+[select] 400 {'step': 0.598, 'final': 0.02, 'pos_dev_lo': 0.564, 'pos_dev_hi': 0.625} fmt None audit None
+[select] 500 {'step': 0.584, 'final': 0.019, 'pos_dev_lo': 0.538, 'pos_dev_hi': 0.641} fmt None audit None
+[select] 600 {'step': 0.624, 'final': 0.013, 'pos_dev_lo': 0.583, 'pos_dev_hi': 0.669} fmt None audit None
+[select] 700 {'step': 0.624, 'final': 0.015, 'pos_dev_lo': 0.585, 'pos_dev_hi': 0.661} fmt None audit None
+[select] 800 {'step': 0.62, 'final': 0.02, 'pos_dev_lo': 0.579, 'pos_dev_hi': 0.65} fmt None audit None
+[select] 900 {'step': 0.621, 'final': 0.02, 'pos_dev_lo': 0.557, 'pos_dev_hi': 0.683} fmt None audit None
+[select] 1000 {'step': 0.624, 'final': 0.016, 'pos_dev_lo': 0.605, 'pos_dev_hi': 0.66} fmt None audit None
+[select] 1100 {'step': 0.625, 'final': 0.018, 'pos_dev_lo': 0.603, 'pos_dev_hi': 0.65} fmt None audit None
+[select] 1200 {'step': 0.66, 'final': 0.02, 'pos_dev_lo': 0.632, 'pos_dev_hi': 0.689} fmt None audit None
+[select] 1300 {'step': 0.632, 'final': 0.017, 'pos_dev_lo': 0.615, 'pos_dev_hi': 0.654} fmt None audit None
+[select] 1400 {'step': 0.65, 'final': 0.019, 'pos_dev_lo': 0.627, 'pos_dev_hi': 0.689} fmt None audit None
+[select] 1500 {'step': 0.651, 'final': 0.016, 'pos_dev_lo': 0.599, 'pos_dev_hi': 0.687} fmt None audit None
+[select] 1600 {'step': 0.648, 'final': 0.021, 'pos_dev_lo': 0.618, 'pos_dev_hi': 0.693} fmt None audit None
+[select] 1700 {'step': 0.653, 'final': 0.021, 'pos_dev_lo': 0.611, 'pos_dev_hi': 0.697} fmt None audit None
+[select] 1800 {'step': 0.639, 'final': 0.018, 'pos_dev_lo': 0.616, 'pos_dev_hi': 0.654} fmt None audit None
+[select] 1900 {'step': 0.639, 'final': 0.018, 'pos_dev_lo': 0.561, 'pos_dev_hi': 0.659} fmt None audit None
+[select] 2000 {'step': 0.664, 'final': 0.02, 'pos_dev_lo': 0.626, 'pos_dev_hi': 0.693} fmt None audit None
+[select] 2100 {'step': 0.642, 'final': 0.02, 'pos_dev_lo': 0.592, 'pos_dev_hi': 0.688} fmt None audit None
+[select] 2200 {'step': 0.619, 'final': 0.022, 'pos_dev_lo': 0.595, 'pos_dev_hi': 0.665} fmt None audit None
+[select] 2300 {'step': 0.657, 'final': 0.019, 'pos_dev_lo': 0.628, 'pos_dev_hi': 0.707} fmt None audit None
+[select] 2400 {'step': 0.678, 'final': 0.026, 'repair': 0.148, 'pos_dev_lo': 0.62, 'pos_dev_hi': 0.719} fmt None audit None
+[select] 2500 {'step': 0.641, 'final': 0.025, 'pos_dev_lo': 0.624, 'pos_dev_hi': 0.659} fmt None audit None
+[select] 2600 {'step': 0.656, 'final': 0.021, 'pos_dev_lo': 0.609, 'pos_dev_hi': 0.693} fmt None audit None
+[select] 2700 {'step': 0.684, 'final': 0.021, 'repair': 0.181, 'pos_dev_lo': 0.6, 'pos_dev_hi': 0.72} fmt None audit None
+[select] 2800 {'step': 0.674, 'final': 0.022, 'repair': 0.204, 'pos_dev_lo': 0.642, 'pos_dev_hi': 0.729} fmt None audit None
+[select] 2900 {'step': 0.668, 'final': 0.034, 'pos_dev_lo': 0.638, 'pos_dev_hi': 0.701} fmt None audit None
+[select] 3000 {'step': 0.685, 'final': 0.031, 'repair': 0.214, 'pos_dev_lo': 0.606, 'pos_dev_hi': 0.719} fmt None audit None
+[select] 3100 {'step': 0.686, 'final': 0.029, 'repair': 0.2, 'pos_dev_lo': 0.646, 'pos_dev_hi': 0.747} fmt None audit None
+[select] 3200 {'step': 0.687, 'final': 0.03, 'repair': 0.217, 'pos_dev_lo': 0.66, 'pos_dev_hi': 0.716} fmt None audit None
+[select] 3300 {'step': 0.683, 'final': 0.029, 'repair': 0.212, 'pos_dev_lo': 0.636, 'pos_dev_hi': 0.707} fmt None audit None
+[select] 3400 {'step': 0.676, 'final': 0.03, 'repair': 0.232, 'pos_dev_lo': 0.656, 'pos_dev_hi': 0.73} fmt None audit None
+[select] 3500 {'step': 0.686, 'final': 0.03, 'repair': 0.224, 'pos_dev_lo': 0.658, 'pos_dev_hi': 0.754} fmt None audit None
+[select] 3600 {'step': 0.689, 'final': 0.023, 'repair': 0.225, 'pos_dev_lo': 0.657, 'pos_dev_hi': 0.722} fmt None audit None
+[select] 3700 {'step': 0.7, 'final': 0.034, 'repair': 0.262, 'pos_dev_lo': 0.639, 'pos_dev_hi': 0.732} fmt None audit None
+[select] 3800 {'step': 0.678, 'final': 0.024, 'repair': 0.235, 'pos_dev_lo': 0.63, 'pos_dev_hi': 0.723} fmt None audit None
+[select] 3900 {'step': 0.683, 'final': 0.031, 'repair': 0.248, 'pos_dev_lo': 0.638, 'pos_dev_hi': 0.731} fmt None audit None
+[select] 4000 {'step': 0.672, 'final': 0.028, 'repair': 0.258, 'pos_dev_lo': 0.656, 'pos_dev_hi': 0.703} fmt None audit None
+[select] 4100 {'step': 0.694, 'final': 0.033, 'repair': 0.263, 'pos_dev_lo': 0.657, 'pos_dev_hi': 0.723} fmt None audit None
+[select] 4200 {'step': 0.68, 'final': 0.03, 'repair': 0.255, 'pos_dev_lo': 0.651, 'pos_dev_hi': 0.733} fmt None audit None
+[select] 4300 {'step': 0.695, 'final': 0.033, 'repair': 0.247, 'pos_dev_lo': 0.647, 'pos_dev_hi': 0.732} fmt None audit None
+[select] 4400 {'step': 0.693, 'final': 0.044, 'repair': 0.235, 'pos_dev_lo': 0.66, 'pos_dev_hi': 0.726} fmt None audit None
+[select] 4500 {'step': 0.674, 'final': 0.035, 'repair': 0.255, 'pos_dev_lo': 0.648, 'pos_dev_hi': 0.725} fmt None audit None
+[select] 4600 {'step': 0.664, 'final': 0.024, 'pos_dev_lo': 0.592, 'pos_dev_hi': 0.732} fmt None audit None
+[select] 4700 {'step': 0.668, 'final': 0.027, 'pos_dev_lo': 0.609, 'pos_dev_hi': 0.686} fmt None audit None
+[select] 4800 {'step': 0.687, 'final': 0.034, 'repair': 0.26, 'pos_dev_lo': 0.66, 'pos_dev_hi': 0.726} fmt None audit None
+[select] 4900 {'step': 0.684, 'final': 0.03, 'repair': 0.276, 'pos_dev_lo': 0.644, 'pos_dev_hi': 0.737} fmt None audit None
+[select] 5000 {'step': 0.688, 'final': 0.035, 'repair': 0.271, 'pos_dev_lo': 0.635, 'pos_dev_hi': 0.721} fmt None audit None
+[select] 5100 {'step': 0.699, 'final': 0.037, 'repair': 0.278, 'pos_dev_lo': 0.655, 'pos_dev_hi': 0.739} fmt None audit None
+[select] 5200 {'step': 0.702, 'final': 0.046, 'repair': 0.289, 'pos_dev_lo': 0.646, 'pos_dev_hi': 0.753} fmt None audit None
+[select] 5300 {'step': 0.705, 'final': 0.043, 'repair': 0.282, 'pos_dev_lo': 0.626, 'pos_dev_hi': 0.743} fmt None audit None
+[select] 5400 {'step': 0.694, 'final': 0.038, 'repair': 0.286, 'pos_dev_lo': 0.64, 'pos_dev_hi': 0.735} fmt None audit None
+[select] 5500 {'step': 0.686, 'final': 0.036, 'repair': 0.278, 'pos_dev_lo': 0.66, 'pos_dev_hi': 0.708} fmt None audit None
+[select] 5600 {'step': 0.682, 'final': 0.039, 'repair': 0.285, 'pos_dev_lo': 0.626, 'pos_dev_hi': 0.713} fmt None audit None
+[select] 5700 {'step': 0.693, 'final': 0.042, 'repair': 0.28, 'pos_dev_lo': 0.669, 'pos_dev_hi': 0.742} fmt None audit None
+[select] 5800 {'step': 0.696, 'final': 0.045, 'repair': 0.294, 'pos_dev_lo': 0.645, 'pos_dev_hi': 0.74} fmt None audit None
+[select] 5900 {'step': 0.687, 'final': 0.036, 'repair': 0.316, 'pos_dev_lo': 0.632, 'pos_dev_hi': 0.719} fmt None audit None
+[select] 6000 {'step': 0.685, 'final': 0.037, 'repair': 0.289, 'pos_dev_lo': 0.646, 'pos_dev_hi': 0.735} fmt None audit None

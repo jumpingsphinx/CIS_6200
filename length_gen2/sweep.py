@@ -24,6 +24,9 @@ def run_specs(patterns=PATTERNS):
 
 def validate_run(cfg, base):
     """Prevent starting sweep GRPO with legacy/failed checkpoints or wrong rewards."""
+    if cfg.sweep_run.startswith("LG-"):
+        from length_gen2.lowgate import validate
+        return validate(cfg, base)
     from length_gen2.sweep_sft import SCHEME
     a=base.get("audit",{})
     p=base.get("pretrain",{})

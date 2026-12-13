@@ -309,6 +309,15 @@ def build_groups():
         sft1run("O","O","--kind O --credit trajectory --lam 0"),
         sft1run("B3-M","B3-M",f"{B3} --credit per_step --lam 1"),
         sft1run("B3-M-graded-mix","B3-M",f"{B3} --credit per_step --lam 0.5 --graded 1 --explore 1")]
+    # recovery20 redone the fixrep -> fixrep2 way: demos return to the truth from ANY earlier mistake (50% per
+    # off-track step), type-only format loss, then a second run selected on repairing older/back-to-back mistakes.
+    # 50%: at 20% the likeliest off-track step is to carry on (0.8*0.7=56%), so greedy decoding never recovers.
+    def jump(job, name, *edits):
+        args=job[2].replace("--mode repair","--mode mixed").replace("--p-recover 1.0","--p-recover 0.5")
+        for a,b in (("sweep_fixrep2_","sweep_fixjump2_"),("sweep_fixrep_","sweep_fixjump_"),*edits): args=args.replace(a,b)
+        return ("sft",name,args,())
+    g["recovery_fixjump"]=[jump(fix,"sweep_fixjump_h64_s0"),
+        jump(fix2,"sweep_fixjump2_h64_s0",("--select-metric repair ","--select-metric repair_any "))]
     g["recovery_followup_sft"]=[sweep_base(0,"mixed",r) for r in (.05,.20)]
     g["recovery_weak_prior"]=sweep_jobs(0,PILOT,"mixed",.05)
     g["recovery_positive_control"]=sweep_jobs(0,PILOT,"mixed",.20)

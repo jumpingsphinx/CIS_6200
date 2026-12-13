@@ -120,6 +120,45 @@ class TestSweep(unittest.TestCase):
         first=(kinds[:,0]==1)&rep[:,0]
         np.testing.assert_array_equal(states[first,1],ep.states[first,1])
 
+    def test_jump_teacher_recovers_from_old_mistakes(self):
+        cfg=PretrainConfig(sweep=1,mode="mixed",p_recover=.5,H_train=tuple(range(2,9)))
+        ep=sample_episodes(8000,8,np.random.default_rng(7))
+        _,states,_,_=teacher(ep,reasoning_teacher(cfg),np.random.default_rng(8))
+        on=np.concatenate([np.ones((8000,1),bool),states==ep.states],1)
+        for age in (1,2,3):                                                  # off track for `age` steps, then back
+            m=np.concatenate([on[:,t]&~on[:,t+1:t+1+age].any(1) for t in range(8-age)])
+            back=np.concatenate([on[:,t+1+age] for t in range(8-age)])
+            self.assertGreater(back[m].mean(),.47)
+
+    def test_old_error_probe(self):
+        import torch
+        from length_gen2 import evaluate as E
+        from length_gen2.model import ModelConfig, Policy
+        from length_gen2.task import Vocab, encode_completions
+        ep=sample_episodes(32,6,np.random.default_rng(3));vocab=Vocab(5,0);g=group(5);lay=vocab.layout(6)
+        policy=Policy(ModelConfig(vocab.size,16,1,2,32));seen={}
+        def oracle(policy,prefix,n,*a,**k):                                  # always continues with the truth
+            seen["comp"]=prefix[:,-(lay.comp_len-n):].numpy()
+            full=encode_completions(ep.ops,ep.states,ep.states[:,-1],vocab,ep.ptr0)
+            return torch.tensor(full[:,-n:])
+        with patch.object(E,"generate",oracle):
+            for kind,k in E.OLD_ERROR_VARIANTS:
+                r=E.old_error_probe(policy,ep,vocab,1,kind,k)
+                self.assertEqual((r["next_recompute"],r["next_propagate"],r["final_acc"]),(1.,0.,1.))
+                cur=ep.states[:,0]
+                for j in range(1,1+k):
+                    a=ep.ops[:,j];cur=g.table[cur,g.wrong_op[a] if j==1 or kind=="burst" else a]
+                    np.testing.assert_array_equal(seen["comp"][:,lay.state[j]]-vocab.STATE,cur)
+            self.assertEqual(E.old_error_summary(E.old_error_probes(policy,ep,vocab))["mean"],1.)
+
+    def test_repair_any_selection_smoke(self):
+        with tempfile.TemporaryDirectory() as d:
+            _,res=train(PretrainConfig(sweep=1,mode="mixed",p_recover=.5,H_train=(2,3,4),format_max_H=4,target_H=4,target_acc=.3,
+                                       select_metric="repair_any",batch_size=4,n_audit=4,G_audit=2,d_model=16,n_layer=1,
+                                       n_head=2,d_mlp=32,steps=4,select_every=2,full_gate_every=2,warmup=1,log_every=2,
+                                       out=str(Path(d)/"b.pt")),False)
+            self.assertIn("repair_by_variant",res["selection"][0]);self.assertTrue(res["old_error_probe"])
+
     def test_recovery_grpo_smoke(self):
         from length_gen2 import grpo as G
         from length_gen2.model import load_checkpoint

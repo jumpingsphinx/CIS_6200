@@ -1,0 +1,21 @@
+{
+ "outcome": {
+  "iters_to_50": 53.333333333333336,
+  "mean_success": 0.7650390625,
+  "start": 0.0625,
+  "final": 0.9765625
+ },
+ "clean_per_step": {
+  "iters_to_50": 35.925925925925924,
+  "mean_success": 0.788330078125,
+  "start": 0.0625,
+  "final": 0.97265625
+ },
+ "clean_trajectory": {
+  "iters_to_50": 50.0,
+  "mean_success": 0.741845703125,
+  "start": 0.0625,
+  "final": 0.95703125
+ },
+ "fastest": "clean_per_step"
+}

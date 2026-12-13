@@ -29,7 +29,7 @@ import numpy as np
 from length_gen2.task import Episodes, Parsed, group
 
 KINDS = ("O", "A", "S", "L", "J", "P", "W", "M")
-TRIGGERS = ("ops", "begin", "end", "fixed")
+TRIGGERS = ("ops", "begin", "end", "fixed", "random4")
 DEFECTS = ("none", "wrong_target", "permissive", "missing")
 
 
@@ -89,6 +89,11 @@ def triggers(ep: Episodes, blind_ops, at="ops", corrupt_steps=()) -> np.ndarray:
         trig = np.isin(ep.ops, blind_ops)
     elif at == "fixed":
         trig = np.broadcast_to(np.isin(np.arange(1, ep.H+1), corrupt_steps), ep.ops.shape).copy()
+    elif at == "random4":   # four distinct non-final steps, redrawn for every problem (a fixed hash of the problem, so
+        trig = np.zeros(ep.ops.shape, dtype=bool)          # all rollouts of a prompt and every run see the same draw)
+        for i in range(len(ep.s0)):
+            key = [4, int(ep.s0[i]), *map(int, ep.ops[i])]
+            trig[i, np.random.default_rng(key).choice(ep.H - 1, 4, replace=False)] = True
     else:
         trig = np.zeros(ep.ops.shape, dtype=bool)
         if ep.H > 1:
