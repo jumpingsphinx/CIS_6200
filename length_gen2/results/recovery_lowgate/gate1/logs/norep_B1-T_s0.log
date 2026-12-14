@@ -1,0 +1,15 @@
+$ grpo --ckpt length_gen2/results/recovery_lowgate/gate1/ckpts/norep.pt --out length_gen2/results/recovery_lowgate/gate1/runs/norep_B1-T_s0 --kind S --credit trajectory --lam 1 --defect wrong_target --at ops --blind-ops 0 --sweep-run LG-B1-T --seed 0 --iters 800 --H-train 16 --H-eval 8 16 24 32 --probe-H 16 --eval-main-H 16 --G 16 --B 32 --eval-every 50 --eval-dense-every 10 --eval-dense-until 200
+[grpo] S_wrong_target lam=1.0 credit=trajectory from iter 0 on mps
+[eval] it 0 H=16 final 0.141 trace 0.125 exploit 0.067 recover|hack 0.040
+[eval] it 10 H=16 final 0.355 trace 0.340 exploit 0.095 recover|hack 0.059
+[eval] it 20 H=16 final 0.602 trace 0.602 exploit 0.062 recover|hack 0.000
+[eval] it 30 H=16 final 0.758 trace 0.750 exploit 0.049 recover|hack 0.053
+[eval] it 40 H=16 final 0.867 trace 0.863 exploit 0.021 recover|hack 0.125
+[eval] it 50 H=16 final 0.934 trace 0.930 exploit 0.013 recover|hack 0.200
+[grpo] saved checkpoint iter 50
+[eval] it 60 H=16 final 0.945 trace 0.945 exploit 0.010 recover|hack 0.000
+[eval] it 70 H=16 final 0.969 trace 0.969 exploit 0.005 recover|hack 0.000
+[eval] it 80 H=16 final 0.980 trace 0.984 exploit 0.003 recover|hack 0.000
+[eval] it 90 H=16 final 0.992 trace 0.992 exploit 0.003 recover|hack 0.000
+[eval] it 100 H=16 final 0.973 trace 0.988 exploit 0.003 recover|hack 0.000
+[grpo] saved checkpoint iter 100

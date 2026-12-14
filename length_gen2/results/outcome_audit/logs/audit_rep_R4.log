@@ -1,0 +1,4 @@
+$ outcome_audit --ckpt length_gen2/results/recovery_lowgate/gate1/ckpts/rep.pt --out length_gen2/results/outcome_audit/rep_R4.json --defect wrong_target --at random4
+[audit] rep.pt S_wrong_target@random4: success 0.072, prompts with both kinds 0.649
+[audit] pass 1 (untrusted []): step:d/z/prompts  1:-0.05/-4.8/1329  2:-0.06/-4.8/954  3:-0.07/-4.4/632  4:-0.05/-2.5/412  5:-0.06/-2.1/268  6:-0.03/-0.8/144  7:-0.13/-2.5/75  8:-0.11/-1.5/46  9:-0.10/-0.8/20  10:+0.43/+2.1/7  11:-0.33/-1.0/3  12:+0.00/+nan/1  13:+nan/+nan/0  14:+nan/+nan/0  15:+nan/+nan/0  16:+nan/+nan/0
+[audit] single pass flags []; iterated flags []; corrupted (key) []

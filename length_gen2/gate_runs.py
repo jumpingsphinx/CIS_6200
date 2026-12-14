@@ -10,6 +10,9 @@ verifier, then the per-step run of lowgate.py with --gate-steps set to the steps
 JSON, never from the corrupted steps; an audit that flags nothing gets no run. Last, two control audits per start
 model, where the rule should flag nothing: the clean verifier and four random steps.
 
+With --n 8192 the audits use 8192 prompts instead of 2048 (the rule and its thresholds unchanged); they go to
+results/outcome_audit/n8192 and the runs are <sft>_<E4|L4>-M-gate-n8192_s0, so the 2048 results stay as they are.
+
 Audits go to results/outcome_audit, runs and logs to results/recovery_lowgate/<final gate>. Resumable: finished
 audits and runs are skipped.
 """
@@ -25,9 +28,13 @@ BLOCKS = (("E4", EARLY), ("L4", LATE))
 CONTROLS = (("clean", ""), ("R4", "--defect wrong_target --at random4"))
 
 
+N = 2048                        # prompts per audit (outcome_audit's default); --n changes it
+
+
 def audit_job(gate, sft, tag, where):
-    out = f"{AUDITS}/{sft}_{tag}.json"
-    return f"audit_{sft}_{tag}", "outcome_audit", f"--ckpt {ROOT}/{gate}/ckpts/{sft}.pt --out {out} {where}".strip(), out, f"{AUDITS}/logs"
+    d, n = (AUDITS, "") if N == 2048 else (f"{AUDITS}/n{N}", f"--n {N} ")
+    out = f"{d}/{sft}_{tag}.json"
+    return f"audit_{sft}_{tag}", "outcome_audit", f"--ckpt {ROOT}/{gate}/ckpts/{sft}.pt --out {out} {n}{where}".strip(), out, f"{d}/logs"
 
 
 def block(steps):
@@ -35,7 +42,7 @@ def block(steps):
 
 
 def gated_job(gate, sft, tag, steps, flagged):
-    name, _, flags = run(f"{tag}-M-gate", S(steps, extra="--gate-steps " + " ".join(map(str, flagged))), sft)
+    name, _, flags = run(f"{tag}-M-gate" + ("" if N == 2048 else f"-n{N}"), S(steps, extra="--gate-steps " + " ".join(map(str, flagged))), sft)
     d = f"{ROOT}/{gate}/runs/{name}"
     return name, "grpo", f"--ckpt {ROOT}/{gate}/ckpts/{sft}.pt --out {d} {flags}", f"{d}/DONE", f"{ROOT}/{gate}/logs"
 
@@ -43,8 +50,11 @@ def gated_job(gate, sft, tag, steps, flagged):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--sft", nargs="*", default=["norep", "rep"], choices=("norep", "rep"))
+    ap.add_argument("--n", type=int, default=2048, help="prompts per audit; other than 2048, audits go to outcome_audit/n<n> and runs are named <sft>_<E4|L4>-M-gate-n<n>_s0")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
+    global N
+    N = a.n
     with open(os.path.join(REPO, ROOT, "final_gate.txt")) as f:
         gate = f.read().strip()
     pairs = [(sft, tag, steps) for sft in a.sft for tag, steps in BLOCKS]

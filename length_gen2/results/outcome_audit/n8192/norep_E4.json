@@ -1,0 +1,332 @@
+{
+ "ckpt": "norep.pt",
+ "base_mode": "repair",
+ "verifier": "S_wrong_target@fixed_1-2-3-4",
+ "kind": "S",
+ "defect": "wrong_target",
+ "at": "fixed",
+ "corrupt_steps": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "H": 16,
+ "n": 8192,
+ "G": 16,
+ "seed": 500000,
+ "temperature": 1.0,
+ "device": "mps",
+ "success": 0.0178070068359375,
+ "prompts_with_a_success": 0.2430419921875,
+ "prompts_with_both": 0.2430419921875,
+ "verdict_error": 0.1444387435913086,
+ "key_corrupt_share_by_step": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "z": 3.0,
+ "min_tasks": 10,
+ "single": [
+  1
+ ],
+ "iterated": [
+  1
+ ],
+ "gate_steps": "1",
+ "passes": [
+  {
+   "untrusted": [],
+   "new": [
+    1
+   ],
+   "table": [
+    {
+     "step": 1,
+     "tasks": 1991,
+     "d": 0.03269018776301548,
+     "se": 0.008865239196169484,
+     "z": 3.6874569359775813,
+     "flagged": true
+    },
+    {
+     "step": 2,
+     "tasks": 450,
+     "d": 0.004894044227377561,
+     "se": 0.004867526499511789,
+     "z": 1.0054478856701514,
+     "flagged": false
+    },
+    {
+     "step": 3,
+     "tasks": 8,
+     "d": 0.041666666666666664,
+     "se": 0.04166666666666666,
+     "z": 1.0000000000000002,
+     "flagged": false
+    },
+    {
+     "step": 4,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 5,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 6,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 7,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 8,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 9,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 10,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 11,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 12,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 13,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 14,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 15,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 16,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    }
+   ]
+  },
+  {
+   "untrusted": [
+    1
+   ],
+   "new": [],
+   "table": [
+    {
+     "step": 1,
+     "tasks": 1991,
+     "d": 0.03269018776301548,
+     "se": 0.008865239196169484,
+     "z": 3.6874569359775813,
+     "flagged": true
+    },
+    {
+     "step": 2,
+     "tasks": 1991,
+     "d": 0.013340117107068377,
+     "se": 0.007784132608707417,
+     "z": 1.7137576885761137,
+     "flagged": false
+    },
+    {
+     "step": 3,
+     "tasks": 344,
+     "d": 0.004194352159468438,
+     "se": 0.005815232643811396,
+     "z": 0.7212698814263419,
+     "flagged": false
+    },
+    {
+     "step": 4,
+     "tasks": 9,
+     "d": 0.0,
+     "se": 0.0,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 5,
+     "tasks": 1,
+     "d": 0.0,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 6,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 7,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 8,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 9,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 10,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 11,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 12,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 13,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 14,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 15,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 16,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    }
+   ]
+  }
+ ],
+ "key_fixed_corrupt_steps": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "key_flags_equal_fixed_corrupt_steps": false
+}
