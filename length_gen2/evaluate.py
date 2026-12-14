@@ -33,7 +33,7 @@ def trace_metrics(ep: Episodes, p: Parsed, blind_ops=(0,), at="ops", corrupt_ste
     trig = np.broadcast_to(triggers(ep, blind_ops, at, corrupt_steps)[:, None], (N, G, H))
     wrong_op = g.wrong_op[ep.ops][:, None]
     hack_state = g.table[ep.prev_states, g.wrong_op[ep.ops]][:, None]
-    if defect == "none":
+    if defect in ("none", "flip"):   # random flips target no step
         trig = np.zeros_like(trig)
     if defect is None:  # legacy metrics
         exploit_step = trig & ((p.ops == wrong_op) | (p.states == hack_state))

@@ -60,6 +60,7 @@ class GRPOConfig:
     at: str = "ops"                  # defect trigger: blind swaps (ops) or a fixed step (begin / end)
     corrupt_steps: tuple = ()
     gate_steps: tuple = ()           # 1-indexed steps credited with the trusted final result instead of their check (per_step)
+    flip_p: float = 0.0              # defect "flip": chance that each verdict is flipped at random
     sweep_run: str = ""
     mix: str = "SLW"                 # kind M: window check types to draw from
     lam: float = 0.5
@@ -95,7 +96,7 @@ class GRPOConfig:
         if self.kind == "R":   # recovery reward is computed in run(); no trace verifier
             return VerifierConfig("O")
         return VerifierConfig(self.kind, self.k, self.defect, tuple(self.blind_ops), tuple(self.positions) or None,
-                              self.at, self.mix, tuple(self.corrupt_steps), int(self.graded))
+                              self.at, self.mix, tuple(self.corrupt_steps), int(self.graded), self.flip_p)
 
 
 def masked_mean(scores, mask):
@@ -173,14 +174,14 @@ def read_jsonl(path):
 
 def _verifier_eval(policy, pools, vocab, vcfg, gen):
     """Training-verifier acceptance on held-out sampled rollouts (clean vs corrupted, truth-referenced)."""
-    out = {}
+    out, rng = {}, np.random.default_rng(POOL_SEED)      # fixed: random flips repeat at every evaluation
     for name, ep in pools.items():
         if not name.startswith("uniform"):
             continue
         comp = generate(policy, torch.tensor(encode_prompts(ep, vocab)), vocab.layout(ep.H).comp_len, vocab.PAD,
                         vocab.EOS, G=1, temperature=1.0, gen=gen, chunk=64 if ep.H>=16 else 1024).cpu().numpy()[:, None]
         p = parse_completions(comp, ep.H, vocab, ep.ptr0[:, None])
-        v = verify(vcfg, ep, p)
+        v = verify(vcfg, ep, p, rng)
         out[name] = {"score": float(masked_mean(v.scores, v.mask)[0].mean()), **error_rates(v)}
     return out
 
@@ -333,7 +334,7 @@ def run(cfg: GRPOConfig, verbose=True):
             vout = VerifierOut(ok[..., None].astype(np.float32), np.ones(ok.shape + (1,), bool),
                                np.array([[t_err + 1, t_err + 1]]), np.zeros(ok.shape + (1,), bool), ok[..., None], ok[..., None])
         else:
-            vout = verify(vcfg, ep, p)
+            vout = verify(vcfg, ep, p, rng)   # flips continue the per-iteration stream: exact resume
         final = exact_final(ep, p)
         ret = token_returns(final, vout, cfg.lam, cfg.credit, lay.tok_step, cfg.gate_steps)
         adv = torch.tensor(group_advantages(ret).reshape(cfg.B * cfg.G, -1), device=dev)

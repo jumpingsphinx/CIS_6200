@@ -19,8 +19,13 @@ exact step labels the generator has (r / o / n) are used only as the answer key.
           compare the suite's verdict on the culprit (accepted) with its verdict on the rewrites that
           went on to succeed: rejected -> reversed, accepted -> tie.
 
+  gate    No new generation. The reversed-step comparison pooled over tasks by the step's operation: the
+          operations the suite accepts more often in programs that end wrong. This is the list a gated
+          training run takes (code_rl.grpo --flag-credit outcome --flag-prims ...), on tasks the audit never saw.
+
   python -m code_rl.chain_outcome flag   --out runs/chain_H4 --suite wrong --blind-prim keep_ge
   python -m code_rl.chain_outcome locate --out runs/chain_H4 --suite wrong --blind-prim keep_ge
+  python -m code_rl.chain_outcome gate   --out runs/chain_H4 --suite wrong --blind-prim keep_ge
 
 --blind-prim only defines the suite under audit (which steps its tests are weak on); the audit
 itself never reads it except for the answer key.
@@ -128,6 +133,57 @@ def flag(tasks, scored, suite, prim):
     return summary, cases, rows
 
 
+# ------------------------------------------------------------------ gate
+
+GATE_Z, GATE_MIN_TASKS = 3.0, 10
+
+
+def gate(tasks, scored, suite, prim, z=GATE_Z, min_tasks=GATE_MIN_TASKS):
+    """The steps a training run should stop trusting the suite on, in a form that carries over to tasks the
+    audit never saw: the operations (primitives) the suite accepts more often in programs that end wrong.
+    It is the reversed-step comparison of flag(), pooled over tasks by the step's operation:
+
+      d     at one step of one task, among completions accepted at every earlier step: the share accepted at
+            this step in the ones that end wrong, minus that share in the ones that end right. Defined when
+            both kinds exist. One number per task and operation (the mean over its steps with that operation).
+      gated an operation with a d in at least min_tasks tasks and mean(d) / SE(d) >= z, SE over tasks.
+
+    Every audited task is used. The step's operation is part of the task (what the step is asked to do);
+    `prim` only defines the suite under audit and, in the key_ fields, the answer key."""
+    per = {}                                        # operation -> one d per task
+    for tid, rolls in scored.items():
+        t = tasks[tid]
+        blind = blind_steps(t, prim)
+        if suite == "incomplete" and not chain.suite_inputs(t, suite, blind).any():
+            continue                                # no test left on this task: nothing to audit
+        V = np.array([chain.verdicts(t, r, suite, blind) for r in rolls], dtype=bool)    # [k, H]
+        win = np.array([outcome(t, r) for r in rolls])
+        before = np.cumprod(np.c_[np.ones(len(rolls), bool), V[:, :-1]], axis=1).astype(bool)
+        d = {}
+        for s, st in enumerate(t["steps"]):
+            m = before[:, s]
+            if (m & win).any() and (m & ~win).any():
+                d.setdefault(st["prim"], []).append(float(V[m & ~win, s].mean() - V[m & win, s].mean()))
+        for p, xs in d.items():
+            per.setdefault(p, []).append(float(np.mean(xs)))
+    table = []
+    for p, xs in per.items():
+        n, mean = len(xs), float(np.mean(xs))
+        se = float(np.std(xs, ddof=1) / np.sqrt(n)) if n > 1 else float("nan")
+        if se > 0:
+            zz = mean / se
+        elif se == 0 and mean != 0:                 # the same d in every task
+            zz = float(np.sign(mean)) * float("inf")
+        else:                                       # one task only, or d = 0 everywhere
+            zz = float("nan")
+        table.append(dict(prim=p, tasks=n, d=mean, se=se, z=zz, gated=bool(n >= min_tasks and zz >= z)))
+    table.sort(key=lambda r: (-r["d"], r["prim"]))
+    gated = sorted(r["prim"] for r in table if r["gated"])
+    return dict(suite=suite, blind_prim=prim, z=z, min_tasks=min_tasks, tasks=len(scored), prims=gated,
+                flag_prims=",".join(gated), table=table,
+                key_blind_prim_gated=bool(prim in gated), key_other_prims_gated=[p for p in gated if p != prim])
+
+
 # ------------------------------------------------------------------ stage 2
 
 def prefix_text(code, H, t):
@@ -227,7 +283,7 @@ def locate(tasks, scored, cases, branch_scored, suite, prim, collapse=0.25, min_
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=("flag", "locate"))
+    ap.add_argument("what", choices=("flag", "locate", "gate"))
     ap.add_argument("--out", required=True, help="a chain_audit run folder")
     ap.add_argument("--suite", default="wrong", choices=("complete", "incomplete", "wrong"))
     ap.add_argument("--blind-prim", required=True, help="the primitive the audited suite is weak on")
@@ -246,6 +302,14 @@ def main():
     assert scored, "nothing scored: run code_rl.chain_audit first"
     run_dir = os.path.join(a.out, f"outcome_{a.suite}_{a.blind_prim}")
     os.makedirs(run_dir, exist_ok=True)
+    if a.what == "gate":
+        g = gate(tasks, scored, a.suite, a.blind_prim)
+        print(json.dumps({k: v for k, v in g.items() if k != "table"}, indent=1))
+        for r in g["table"]:
+            print(f"  {r['prim']:14s} tasks {r['tasks']:4d}  d {r['d']:+.3f}  se {r['se']:.3f}  z {r['z']:+6.1f}  {'GATED' if r['gated'] else ''}")
+        with open(os.path.join(run_dir, "gate.json"), "w") as f:
+            json.dump(g, f, indent=1)
+        return
     summary, cases, rows = flag(tasks, scored, a.suite, a.blind_prim)
     print(json.dumps(summary, indent=1))
     with open(os.path.join(run_dir, "flags.json"), "w") as f:

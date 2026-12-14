@@ -1,0 +1,135 @@
+{
+ "suite": "wrong",
+ "blind_prim": "floor_div",
+ "z": 3.0,
+ "min_tasks": 10,
+ "tasks": 100,
+ "prims": [
+  "floor_div"
+ ],
+ "flag_prims": "floor_div",
+ "table": [
+  {
+   "prim": "floor_div",
+   "tasks": 20,
+   "d": 0.549067599067599,
+   "se": 0.09054670030842213,
+   "z": 6.063916158152126,
+   "gated": true
+  },
+  {
+   "prim": "diffs",
+   "tasks": 18,
+   "d": 0.0,
+   "se": 0.0,
+   "z": NaN,
+   "gated": false
+  },
+  {
+   "prim": "drop_first",
+   "tasks": 11,
+   "d": 0.0,
+   "se": 0.0,
+   "z": NaN,
+   "gated": false
+  },
+  {
+   "prim": "keep_ge",
+   "tasks": 10,
+   "d": 0.0,
+   "se": 0.0,
+   "z": NaN,
+   "gated": false
+  },
+  {
+   "prim": "keep_le",
+   "tasks": 12,
+   "d": 0.0,
+   "se": 0.0,
+   "z": NaN,
+   "gated": false
+  },
+  {
+   "prim": "rotate",
+   "tasks": 7,
+   "d": 0.0,
+   "se": 0.0,
+   "z": NaN,
+   "gated": false
+  },
+  {
+   "prim": "take_first",
+   "tasks": 17,
+   "d": 0.0,
+   "se": 0.0,
+   "z": NaN,
+   "gated": false
+  },
+  {
+   "prim": "chunk_sum",
+   "tasks": 14,
+   "d": -0.08961038961038961,
+   "se": 0.06351391918407985,
+   "z": -1.410877973860744,
+   "gated": false
+  },
+  {
+   "prim": "dedupe",
+   "tasks": 10,
+   "d": -0.1,
+   "se": 0.09999999999999999,
+   "z": -1.0000000000000002,
+   "gated": false
+  },
+  {
+   "prim": "every_kth",
+   "tasks": 14,
+   "d": -0.17063492063492064,
+   "se": 0.0947087957560728,
+   "z": -1.801679762399253,
+   "gated": false
+  },
+  {
+   "prim": "running_sum",
+   "tasks": 20,
+   "d": -0.2166666666666667,
+   "se": 0.09136713422437123,
+   "z": -2.3713851649828053,
+   "gated": false
+  },
+  {
+   "prim": "sort_abs",
+   "tasks": 10,
+   "d": -0.2230769230769231,
+   "se": 0.13147121787994123,
+   "z": -1.69677383897543,
+   "gated": false
+  },
+  {
+   "prim": "top_n",
+   "tasks": 14,
+   "d": -0.24107142857142858,
+   "se": 0.1099952278827853,
+   "z": -2.1916535218084423,
+   "gated": false
+  },
+  {
+   "prim": "mod",
+   "tasks": 20,
+   "d": -0.4439285714285714,
+   "se": 0.10604484363437626,
+   "z": -4.186234391170947,
+   "gated": false
+  },
+  {
+   "prim": "mirror",
+   "tasks": 17,
+   "d": -0.473249299719888,
+   "se": 0.11146688748514412,
+   "z": -4.2456491824351055,
+   "gated": false
+  }
+ ],
+ "key_blind_prim_gated": true,
+ "key_other_prims_gated": []
+}

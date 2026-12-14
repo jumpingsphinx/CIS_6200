@@ -1,0 +1,135 @@
+{
+ "suite": "wrong",
+ "blind_prim": "floor_div",
+ "z": 3.0,
+ "min_tasks": 10,
+ "tasks": 300,
+ "prims": [
+  "floor_div"
+ ],
+ "flag_prims": "floor_div",
+ "table": [
+  {
+   "prim": "floor_div",
+   "tasks": 33,
+   "d": 0.6484848484848484,
+   "se": 0.08247143813682582,
+   "z": 7.863144661173086,
+   "gated": true
+  },
+  {
+   "prim": "diffs",
+   "tasks": 19,
+   "d": 0.0,
+   "se": 0.0,
+   "z": NaN,
+   "gated": false
+  },
+  {
+   "prim": "drop_first",
+   "tasks": 17,
+   "d": 0.0,
+   "se": 0.0,
+   "z": NaN,
+   "gated": false
+  },
+  {
+   "prim": "keep_ge",
+   "tasks": 8,
+   "d": 0.0,
+   "se": 0.0,
+   "z": NaN,
+   "gated": false
+  },
+  {
+   "prim": "keep_le",
+   "tasks": 11,
+   "d": 0.0,
+   "se": 0.0,
+   "z": NaN,
+   "gated": false
+  },
+  {
+   "prim": "rotate",
+   "tasks": 14,
+   "d": 0.0,
+   "se": 0.0,
+   "z": NaN,
+   "gated": false
+  },
+  {
+   "prim": "take_first",
+   "tasks": 10,
+   "d": 0.0,
+   "se": 0.0,
+   "z": NaN,
+   "gated": false
+  },
+  {
+   "prim": "running_sum",
+   "tasks": 18,
+   "d": -0.03703703703703704,
+   "se": 0.03703703703703704,
+   "z": -1.0,
+   "gated": false
+  },
+  {
+   "prim": "dedupe",
+   "tasks": 19,
+   "d": -0.15789473684210525,
+   "se": 0.08594700851870798,
+   "z": -1.8371173070873839,
+   "gated": false
+  },
+  {
+   "prim": "every_kth",
+   "tasks": 22,
+   "d": -0.22727272727272727,
+   "se": 0.09144861547306321,
+   "z": -2.485250608738543,
+   "gated": false
+  },
+  {
+   "prim": "sort_abs",
+   "tasks": 20,
+   "d": -0.33690476190476193,
+   "se": 0.10487398595430568,
+   "z": -3.2124721763846535,
+   "gated": false
+  },
+  {
+   "prim": "chunk_sum",
+   "tasks": 13,
+   "d": -0.46153846153846156,
+   "se": 0.13230620154198905,
+   "z": -3.488411398402867,
+   "gated": false
+  },
+  {
+   "prim": "top_n",
+   "tasks": 25,
+   "d": -0.588,
+   "se": 0.09261389384608194,
+   "z": -6.348939404029555,
+   "gated": false
+  },
+  {
+   "prim": "mod",
+   "tasks": 20,
+   "d": -0.6833333333333333,
+   "se": 0.10394274177282153,
+   "z": -6.57413227396709,
+   "gated": false
+  },
+  {
+   "prim": "mirror",
+   "tasks": 33,
+   "d": -0.7601010101010102,
+   "se": 0.0699248762424262,
+   "z": -10.870251775144746,
+   "gated": false
+  }
+ ],
+ "key_blind_prim_gated": true,
+ "key_other_prims_gated": []
+}

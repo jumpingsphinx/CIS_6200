@@ -1,0 +1,1337 @@
+{
+ "summary": {
+  "suite": "wrong",
+  "blind_prim": "floor_div",
+  "tasks": 107,
+  "success": 0.17757009345794392,
+  "approved_share": 0.0,
+  "reversed_steps": 28,
+  "tasks_with_reversed_step": 28,
+  "tie_tasks": 0,
+  "approved_fail_completions": 0,
+  "flagged_share": 0.2616822429906542,
+  "key_reversed_step_is_blind": 1.0,
+  "key_reversed_step_other_reading": 1.0,
+  "key_recall_blind_steps": 0.717948717948718,
+  "key_detectable_blind_steps": 39,
+  "key_approved_fail_is_other_at_blind": NaN
+ },
+ "tasks": [
+  {
+   "id": "H16_s500000_0",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_2",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_3",
+   "approved": 0.0,
+   "success": 0.0625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_4",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_5",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_8",
+   "approved": 0.0,
+   "success": 0.625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_11",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_12",
+   "approved": 0.0,
+   "success": 1.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_14",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_15",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_22",
+   "approved": 0.0,
+   "success": 1.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_25",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_26",
+   "approved": 0.0,
+   "success": 0.25,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_27",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_28",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_29",
+   "approved": 0.0,
+   "success": 0.5,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 5,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 1.0,
+     "n_right": 8,
+     "n_wrong": 8,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    5
+   ]
+  },
+  {
+   "id": "H16_s500000_30",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_31",
+   "approved": 0.0,
+   "success": 0.25,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": [
+    5
+   ]
+  },
+  {
+   "id": "H16_s500000_32",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_33",
+   "approved": 0.0,
+   "success": 0.0625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_34",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_35",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_36",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_39",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_40",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_42",
+   "approved": 0.0,
+   "success": 0.5,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_43",
+   "approved": 0.0,
+   "success": 0.6875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_46",
+   "approved": 0.0,
+   "success": 0.0625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 10,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.875,
+     "n_right": 1,
+     "n_wrong": 8,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    10,
+    15
+   ]
+  },
+  {
+   "id": "H16_s500000_47",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_50",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_51",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_53",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_55",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_59",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_61",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_62",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_64",
+   "approved": 0.0,
+   "success": 0.1875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_66",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_67",
+   "approved": 0.0,
+   "success": 0.125,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 2,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.21428571428571427,
+     "n_right": 2,
+     "n_wrong": 14,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    2,
+    11
+   ]
+  },
+  {
+   "id": "H16_s500000_68",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_69",
+   "approved": 0.0,
+   "success": 0.1875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 7,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.8333333333333334,
+     "n_right": 3,
+     "n_wrong": 12,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    7
+   ]
+  },
+  {
+   "id": "H16_s500000_70",
+   "approved": 0.0,
+   "success": 0.625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_73",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_75",
+   "approved": 0.0,
+   "success": 0.375,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 13,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 1.0,
+     "n_right": 6,
+     "n_wrong": 3,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    13
+   ]
+  },
+  {
+   "id": "H16_s500000_76",
+   "approved": 0.0,
+   "success": 0.9375,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_80",
+   "approved": 0.0,
+   "success": 0.1875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 13,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.6153846153846154,
+     "n_right": 3,
+     "n_wrong": 13,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    13,
+    15
+   ]
+  },
+  {
+   "id": "H16_s500000_84",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_88",
+   "approved": 0.0,
+   "success": 0.25,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_89",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_91",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_100",
+   "approved": 0.0,
+   "success": 0.4375,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 1,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.7777777777777778,
+     "n_right": 7,
+     "n_wrong": 9,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    1
+   ]
+  },
+  {
+   "id": "H16_s500000_101",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_103",
+   "approved": 0.0,
+   "success": 0.125,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_105",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_106",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_107",
+   "approved": 0.0,
+   "success": 0.0625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_108",
+   "approved": 0.0,
+   "success": 0.25,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 3,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.7272727272727273,
+     "n_right": 4,
+     "n_wrong": 11,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    3
+   ]
+  },
+  {
+   "id": "H16_s500000_110",
+   "approved": 0.0,
+   "success": 0.0625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 8,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 1.0,
+     "n_right": 1,
+     "n_wrong": 15,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    8
+   ]
+  },
+  {
+   "id": "H16_s500000_113",
+   "approved": 0.0,
+   "success": 0.0625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": [
+    10
+   ]
+  },
+  {
+   "id": "H16_s500000_114",
+   "approved": 0.0,
+   "success": 0.5,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 14,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 1.0,
+     "n_right": 8,
+     "n_wrong": 2,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    14
+   ]
+  },
+  {
+   "id": "H16_s500000_116",
+   "approved": 0.0,
+   "success": 0.0625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 5,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.5,
+     "n_right": 1,
+     "n_wrong": 10,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    5
+   ]
+  },
+  {
+   "id": "H16_s500000_117",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_119",
+   "approved": 0.0,
+   "success": 0.8125,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_121",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_123",
+   "approved": 0.0,
+   "success": 0.3125,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 1,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.18181818181818182,
+     "n_right": 5,
+     "n_wrong": 11,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    1
+   ]
+  },
+  {
+   "id": "H16_s500000_126",
+   "approved": 0.0,
+   "success": 0.5625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 2,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.14285714285714285,
+     "n_right": 9,
+     "n_wrong": 7,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    2
+   ]
+  },
+  {
+   "id": "H16_s500000_128",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_131",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_133",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_134",
+   "approved": 0.0,
+   "success": 0.125,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 1,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.5384615384615384,
+     "n_right": 2,
+     "n_wrong": 13,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    1,
+    5
+   ]
+  },
+  {
+   "id": "H16_s500000_135",
+   "approved": 0.0,
+   "success": 0.375,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 2,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.2,
+     "n_right": 6,
+     "n_wrong": 10,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    2
+   ]
+  },
+  {
+   "id": "H16_s500000_136",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_138",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_141",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_144",
+   "approved": 0.0,
+   "success": 0.875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 14,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 1.0,
+     "n_right": 14,
+     "n_wrong": 2,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    14
+   ]
+  },
+  {
+   "id": "H16_s500000_146",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_147",
+   "approved": 0.0,
+   "success": 0.4375,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 0,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.5555555555555556,
+     "n_right": 7,
+     "n_wrong": 9,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    0
+   ]
+  },
+  {
+   "id": "H16_s500000_149",
+   "approved": 0.0,
+   "success": 0.75,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 0,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.25,
+     "n_right": 12,
+     "n_wrong": 4,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    0
+   ]
+  },
+  {
+   "id": "H16_s500000_152",
+   "approved": 0.0,
+   "success": 0.0625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 6,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.2,
+     "n_right": 1,
+     "n_wrong": 10,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    6
+   ]
+  },
+  {
+   "id": "H16_s500000_154",
+   "approved": 0.0,
+   "success": 0.0625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 9,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.8,
+     "n_right": 1,
+     "n_wrong": 15,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    9
+   ]
+  },
+  {
+   "id": "H16_s500000_155",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_156",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_159",
+   "approved": 0.0,
+   "success": 0.1875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_160",
+   "approved": 0.0,
+   "success": 0.0625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 6,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.06666666666666667,
+     "n_right": 1,
+     "n_wrong": 15,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    6,
+    11
+   ]
+  },
+  {
+   "id": "H16_s500000_161",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_164",
+   "approved": 0.0,
+   "success": 0.125,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 9,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.8,
+     "n_right": 2,
+     "n_wrong": 5,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    9
+   ]
+  },
+  {
+   "id": "H16_s500000_165",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_166",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_167",
+   "approved": 0.0,
+   "success": 0.4375,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": [
+    10
+   ]
+  },
+  {
+   "id": "H16_s500000_168",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_171",
+   "approved": 0.0,
+   "success": 0.125,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 2,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.9285714285714286,
+     "n_right": 2,
+     "n_wrong": 14,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    2
+   ]
+  },
+  {
+   "id": "H16_s500000_172",
+   "approved": 0.0,
+   "success": 0.75,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 6,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.75,
+     "n_right": 12,
+     "n_wrong": 4,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    6
+   ]
+  },
+  {
+   "id": "H16_s500000_174",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_177",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_178",
+   "approved": 0.0,
+   "success": 0.6875,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 6,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.8,
+     "n_right": 11,
+     "n_wrong": 5,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    6
+   ]
+  },
+  {
+   "id": "H16_s500000_180",
+   "approved": 0.0,
+   "success": 0.375,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": [
+    12
+   ]
+  },
+  {
+   "id": "H16_s500000_181",
+   "approved": 0.0,
+   "success": 0.125,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 3,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.6666666666666666,
+     "n_right": 2,
+     "n_wrong": 12,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    3,
+    5
+   ]
+  },
+  {
+   "id": "H16_s500000_182",
+   "approved": 0.0,
+   "success": 1.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_184",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_187",
+   "approved": 0.0,
+   "success": 0.0625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_189",
+   "approved": 0.0,
+   "success": 0.125,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 11,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.5384615384615384,
+     "n_right": 2,
+     "n_wrong": 13,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    11
+   ]
+  },
+  {
+   "id": "H16_s500000_192",
+   "approved": 0.0,
+   "success": 0.125,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_193",
+   "approved": 0.0,
+   "success": 0.5625,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_194",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  },
+  {
+   "id": "H16_s500000_195",
+   "approved": 0.0,
+   "success": 0.3125,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": [
+    9
+   ]
+  },
+  {
+   "id": "H16_s500000_197",
+   "approved": 0.0,
+   "success": 0.125,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [
+    {
+     "step": 2,
+     "accept_if_right": 0.0,
+     "accept_if_wrong": 0.07142857142857142,
+     "n_right": 2,
+     "n_wrong": 14,
+     "key_blind": true,
+     "key_other": 1.0
+    }
+   ],
+   "key_detectable": [
+    2
+   ]
+  },
+  {
+   "id": "H16_s500000_198",
+   "approved": 0.0,
+   "success": 0.0,
+   "approved_fail": 0,
+   "tie": false,
+   "reversed_steps": [],
+   "key_detectable": []
+  }
+ ],
+ "cases": []
+}

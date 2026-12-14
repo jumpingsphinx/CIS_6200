@@ -106,7 +106,7 @@ def build_groups():
             rname = rl[1].replace(f"s5_{mode}_", f"s5_{tag}_")
             rargs = rl[2].replace(f"s5_{mode}_s0.pt", f"{name}.pt").replace(rl[1], rname)
             g.setdefault("target30_pilot" if mode in ("markov", "mixed") else "target30_controls", []).append(("grpo", rname, rargs, (name,)))
-    from length_gen2.sweep import MAX_H, PATTERNS, PILOT, run_specs
+    from length_gen2.sweep import FLIPS, MAX_H, PATTERNS, PILOT, run_specs
     evals = " ".join(str(h) for h in (8, 16, 32, 64, 128) if h <= MAX_H)
     def sweep_base(seed, mode="markov", recover=0.):
         tag = "primary" if mode=="markov" else f"{'repair' if mode=='repair' else 'recovery'}{round(100*recover)}"
@@ -141,6 +141,15 @@ def build_groups():
     g["recovery_core"]=sweep_jobs(0,("B1",))+sweep_jobs(0,("B1",),local=True)
     g["recovery_pilot"]=sweep_jobs(0,PILOT)
     g["recovery_full"]=sweep_jobs(0)
+    # control for the blind spot: S verdicts flipped at random on every step, at the mean verdict error against the
+    # truth of sweep_primary_h64_B3-M_s0 (0.12634 over its 800 iterations). All GRPO seeds start from the seed-0 SFT.
+    # F-T_p169 matches sweep_primary_h64_B3-T_s0 instead, whose own mean verdict error is 0.16901.
+    def flip_job(rid, seed, p=0.1263, tag=""):
+        base=sweep_base(0); name=f"{base[1].rsplit('_s',1)[0]}_{rid}{tag}_s{seed}"; kind,credit,_=FLIPS[rid]
+        return ("grpo",name,(f"--ckpt {ROOT}/ckpts/{base[1]}.pt --out {ROOT}/runs/{name} --kind {kind} --credit {credit} --lam 1 "
+                f"--sweep-run {rid} --defect flip --flip-p {p} --seed {seed} "
+                f"--H-train 8 --H-eval {evals} --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50"),(base[1],))
+    g["recovery_flips"]=[flip_job("F-M",s) for s in seeds]+[flip_job("F-T",0),flip_job("F-T",0,0.169,"_p169")]
     # selective expansion: the trajectory-credit runs of the patterns the pilot did not cover
     # (myopic collapsed on every pilot pattern; the trajectory boundary is the open question)
     new=[p for p in PATTERNS if p not in PILOT and p!="B1"]

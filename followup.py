@@ -259,7 +259,20 @@ def F2():
                                                          ckpt=CK.format(16)))
 
 
-JOBS = [("F1", F1), ("F2", F2), ("B1", B1), ("B2", B2), ("B2b", B2b), ("B7", B7), ("B8", B8), ("B10", B10), ("B9", B9), ("B4", B4), ("B5", B5), ("B6", B6), ("B3", B3), ("C2", C2), ("C1", C1), ("C3", C3), ("D2", D2), ("D1", D1)]
+def F4():
+    """Trajectory-average credit with the trusted outcome at the last step only, for the lagging verifier on three
+    seeds (trajectory-average alone: results/designed/tf_H16 end_only__blind_spot-uniform). The idea tested: no verdict
+    follows the last step, so the average cannot correct a wrong move the verifier accepts there. Result: final success
+    0.510 / 0.544 / 0.505 against 0.500 / 0.528 / 0.490 without it and 0.522 / 0.555 / 0.527 for the exact verifier, so
+    about half of the gap remains. The trained model takes the stale move at t = 14 (0.45 to 0.54 of the hint changes
+    there, pi_other_switch_pos) and at t = 2, not at the last step, with or without the outcome at the last step."""
+    lag = grpo.GRPOConfig(H=16, verifier="blind_spot", rate=1.0, credit="end_only", flag_credit="outcome", flag_group="last",
+                          iters=1500, eval_every=25, ckpt=CK.format(16))
+    for s_ in range(3):
+        job(f"F4_endonly_lastoutcome_H16_s{s_}", replace(lag, seed=s_))
+
+
+JOBS = [("F1", F1), ("F2", F2), ("F4", F4), ("B1", B1), ("B2", B2), ("B2b", B2b), ("B7", B7), ("B8", B8), ("B10", B10), ("B9", B9), ("B4", B4), ("B5", B5), ("B6", B6), ("B3", B3), ("C2", C2), ("C1", C1), ("C3", C3), ("D2", D2), ("D1", D1)]
 
 
 def main():

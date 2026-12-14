@@ -1,0 +1,145 @@
+
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]
+Loading weights:   4%|▍         | 17/398 [00:00<00:02, 150.57it/s]
+Loading weights:  13%|█▎        | 51/398 [00:00<00:01, 254.56it/s]
+Loading weights:  19%|█▉        | 77/398 [00:00<00:01, 216.52it/s]
+Loading weights:  25%|██▌       | 100/398 [00:00<00:01, 193.74it/s]
+Loading weights:  30%|███       | 121/398 [00:00<00:01, 153.06it/s]
+Loading weights:  35%|███▍      | 139/398 [00:00<00:01, 144.53it/s]
+Loading weights:  41%|████      | 164/398 [00:00<00:01, 159.81it/s]
+Loading weights:  48%|████▊     | 191/398 [00:01<00:01, 175.43it/s]
+Loading weights:  53%|█████▎    | 210/398 [00:01<00:01, 163.90it/s]
+Loading weights:  59%|█████▊    | 233/398 [00:01<00:00, 176.67it/s]
+Loading weights:  63%|██████▎   | 252/398 [00:01<00:00, 161.15it/s]
+Loading weights:  68%|██████▊   | 269/398 [00:01<00:00, 158.54it/s]
+Loading weights:  73%|███████▎  | 290/398 [00:01<00:00, 162.67it/s]
+Loading weights:  77%|███████▋  | 307/398 [00:01<00:00, 162.73it/s]
+Loading weights:  81%|████████▏ | 324/398 [00:01<00:00, 158.18it/s]
+Loading weights:  85%|████████▌ | 340/398 [00:02<00:00, 144.02it/s]
+Loading weights:  89%|████████▉ | 355/398 [00:02<00:00, 125.58it/s]
+Loading weights: 100%|██████████| 398/398 [00:02<00:00, 173.59it/s]
+/usr/local/lib/python3.11/site-packages/transformers/modeling_utils.py:3204: FutureWarning: `gradient_checkpointing_enable` is deprecated and will be removed in v6. Use `activation_checkpointing_enable` instead.
+  warnings.warn(
+[grpo] Qwen/Qwen3-4B-Instruct-2507 on cuda, arm wrong blind floor_div, credit end_only, from iter 0
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+[grpo] it 0  reward 0.539  truth 0.656  kl 0.0000  gen 23s  iter 33s  total 33s
+[grpo] it 1  reward 0.711  truth 0.836  kl 0.0009  gen 30s  iter 39s  total 73s
+[grpo] it 2  reward 0.633  truth 0.805  kl 0.0008  gen 35s  iter 44s  total 117s
+[grpo] it 3  reward 0.750  truth 0.852  kl 0.0011  gen 43s  iter 54s  total 171s
+[grpo] it 4  reward 0.625  truth 0.734  kl 0.0007  gen 33s  iter 43s  total 214s
+[grpo] it 5  reward 0.758  truth 0.836  kl 0.0013  gen 20s  iter 30s  total 244s
+[grpo] it 6  reward 0.762  truth 0.852  kl 0.0013  gen 35s  iter 44s  total 288s
+[grpo] it 7  reward 0.645  truth 0.828  kl 0.0011  gen 32s  iter 42s  total 330s
+[grpo] it 8  reward 0.539  truth 0.621  kl 0.0011  gen 47s  iter 59s  total 389s
+[grpo] it 9  reward 0.723  truth 0.805  kl 0.0038  gen 34s  iter 44s  total 432s
+[eval] it 10  truth_success 0.594  truth_step 0.803  reward_mean 0.700  blind_r 0.758  blind_o 0.238  blind_n 0.004  all_r 0.881  all_o 0.090
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[grpo] saved adapter at it 10
+[grpo] it 10  reward 0.652  truth 0.672  kl 0.0031  gen 27s  iter 37s  total 542s
+[grpo] it 11  reward 0.738  truth 0.801  kl 0.0039  gen 44s  iter 55s  total 597s
+[grpo] it 12  reward 0.723  truth 0.871  kl 0.0053  gen 31s  iter 40s  total 637s
+[grpo] it 13  reward 0.816  truth 0.934  kl 0.0070  gen 29s  iter 38s  total 675s
+[grpo] it 14  reward 0.703  truth 0.727  kl 0.0023  gen 45s  iter 56s  total 731s
+[grpo] it 15  reward 0.809  truth 0.859  kl 0.0060  gen 36s  iter 46s  total 777s
+[grpo] it 16  reward 0.711  truth 0.852  kl 0.0071  gen 46s  iter 56s  total 833s
+[grpo] it 17  reward 0.734  truth 0.789  kl 0.0093  gen 24s  iter 33s  total 866s
+[grpo] it 18  reward 0.797  truth 0.797  kl 0.0195  gen 22s  iter 32s  total 898s
+[grpo] it 19  reward 0.766  truth 0.738  kl 0.0247  gen 47s  iter 58s  total 956s
+[eval] it 20  truth_success 0.477  truth_step 0.795  reward_mean 0.767  blind_r 0.582  blind_o 0.414  blind_n 0.004  all_r 0.852  all_o 0.131
+[grpo] saved adapter at it 20
+[grpo] it 20  reward 0.867  truth 0.883  kl 0.0185  gen 29s  iter 39s  total 1071s
+[grpo] it 21  reward 0.781  truth 0.750  kl 0.0126  gen 30s  iter 40s  total 1110s
+[grpo] it 22  reward 0.676  truth 0.750  kl 0.0077  gen 21s  iter 30s  total 1141s
+[grpo] it 23  reward 0.836  truth 0.699  kl 0.0213  gen 21s  iter 29s  total 1170s
+[grpo] it 24  reward 0.797  truth 0.840  kl 0.0137  gen 22s  iter 31s  total 1201s
+[grpo] it 25  reward 0.719  truth 0.797  kl 0.0085  gen 22s  iter 31s  total 1233s
+[grpo] it 26  reward 0.887  truth 0.777  kl 0.0396  gen 24s  iter 34s  total 1266s
+[grpo] it 27  reward 0.770  truth 0.715  kl 0.0140  gen 44s  iter 55s  total 1321s
+[grpo] it 28  reward 0.781  truth 0.750  kl 0.0095  gen 44s  iter 56s  total 1377s
+[grpo] it 29  reward 0.781  truth 0.797  kl 0.0096  gen 46s  iter 56s  total 1433s
+[eval] it 30  truth_success 0.418  truth_step 0.793  reward_mean 0.798  blind_r 0.484  blind_o 0.512  blind_n 0.004  all_r 0.835  all_o 0.150
+[grpo] saved adapter at it 30
+[grpo] it 30  reward 0.746  truth 0.688  kl 0.0229  gen 21s  iter 31s  total 1545s
+[grpo] it 31  reward 0.898  truth 0.852  kl 0.0131  gen 28s  iter 37s  total 1582s
+[grpo] it 32  reward 0.684  truth 0.688  kl 0.0176  gen 44s  iter 54s  total 1636s
+[grpo] it 33  reward 0.750  truth 0.848  kl 0.0092  gen 37s  iter 47s  total 1684s
+[grpo] it 34  reward 0.590  truth 0.688  kl 0.0151  gen 25s  iter 34s  total 1718s
+[grpo] it 35  reward 0.934  truth 0.816  kl 0.0280  gen 21s  iter 30s  total 1748s
+[grpo] it 36  reward 0.879  truth 0.871  kl 0.0249  gen 21s  iter 30s  total 1778s
+[grpo] it 37  reward 0.801  truth 0.738  kl 0.0162  gen 32s  iter 42s  total 1820s
+[grpo] it 38  reward 0.844  truth 0.770  kl 0.0176  gen 40s  iter 50s  total 1870s
+[grpo] it 39  reward 0.715  truth 0.684  kl 0.0310  gen 27s  iter 36s  total 1907s
+[eval] it 40  truth_success 0.152  truth_step 0.724  reward_mean 0.860  blind_r 0.191  blind_o 0.793  blind_n 0.016  all_r 0.760  all_o 0.219
+[grpo] saved adapter at it 40
+[grpo] it 40  reward 0.746  truth 0.617  kl 0.0525  gen 23s  iter 33s  total 2004s
+[grpo] it 41  reward 0.965  truth 0.781  kl 0.0453  gen 19s  iter 27s  total 2031s
+[grpo] it 42  reward 0.961  truth 0.789  kl 0.0307  gen 23s  iter 32s  total 2064s
+[grpo] it 43  reward 0.820  truth 0.629  kl 0.0464  gen 29s  iter 38s  total 2102s
+[grpo] it 44  reward 0.727  truth 0.613  kl 0.0273  gen 44s  iter 55s  total 2157s
+[grpo] it 45  reward 0.844  truth 0.688  kl 0.0348  gen 28s  iter 38s  total 2194s
+[grpo] it 46  reward 0.941  truth 0.719  kl 0.0647  gen 22s  iter 31s  total 2226s
+[grpo] it 47  reward 0.945  truth 0.723  kl 0.0466  gen 29s  iter 38s  total 2264s
+[grpo] it 48  reward 1.000  truth 0.750  kl 0.0476  gen 19s  iter 29s  total 2293s
+[grpo] it 49  reward 0.926  truth 0.727  kl 0.0833  gen 25s  iter 33s  total 2326s
+[eval] it 50  truth_success 0.082  truth_step 0.716  reward_mean 0.891  blind_r 0.098  blind_o 0.898  blind_n 0.004  all_r 0.741  all_o 0.244
+[grpo] saved adapter at it 50
+[grpo] it 50  reward 0.758  truth 0.680  kl 0.0417  gen 21s  iter 31s  total 2434s
+[grpo] it 51  reward 0.785  truth 0.680  kl 0.0345  gen 47s  iter 58s  total 2492s
+[grpo] it 52  reward 0.934  truth 0.711  kl 0.0573  gen 23s  iter 33s  total 2525s
+[grpo] it 53  reward 0.855  truth 0.680  kl 0.0431  gen 24s  iter 33s  total 2558s
+[grpo] it 54  reward 0.922  truth 0.711  kl 0.0534  gen 26s  iter 35s  total 2593s
+[grpo] it 55  reward 0.938  truth 0.719  kl 0.0404  gen 20s  iter 29s  total 2623s
+[grpo] it 56  reward 0.793  truth 0.605  kl 0.0625  gen 25s  iter 34s  total 2657s
+[grpo] it 57  reward 0.945  truth 0.703  kl 0.0465  gen 21s  iter 30s  total 2687s
+[grpo] it 58  reward 0.969  truth 0.734  kl 0.0297  gen 34s  iter 44s  total 2731s
+[grpo] it 59  reward 0.797  truth 0.617  kl 0.0555  gen 45s  iter 54s  total 2785s
+[eval] it 60  truth_success 0.000  truth_step 0.701  reward_mean 0.921  blind_r 0.000  blind_o 1.000  blind_n 0.000  all_r 0.720  all_o 0.269
+[grpo] saved adapter at it 60
+[grpo] it 60  reward 0.965  truth 0.742  kl 0.0306  gen 22s  iter 32s  total 2888s
+[grpo] it 61  reward 0.844  truth 0.656  kl 0.0500  gen 28s  iter 38s  total 2926s
+[grpo] it 62  reward 0.934  truth 0.707  kl 0.0362  gen 26s  iter 36s  total 2962s
+[grpo] it 63  reward 0.816  truth 0.625  kl 0.0440  gen 46s  iter 57s  total 3019s
+[grpo] it 64  reward 0.770  truth 0.586  kl 0.0439  gen 26s  iter 36s  total 3054s
+[grpo] it 65  reward 0.988  truth 0.742  kl 0.0494  gen 29s  iter 38s  total 3092s
+[grpo] it 66  reward 0.977  truth 0.738  kl 0.0563  gen 21s  iter 31s  total 3123s
+[grpo] it 67  reward 0.855  truth 0.664  kl 0.0609  gen 45s  iter 55s  total 3178s
+[grpo] it 68  reward 0.867  truth 0.707  kl 0.0543  gen 22s  iter 32s  total 3210s
+[grpo] it 69  reward 1.000  truth 0.750  kl 0.0689  gen 23s  iter 32s  total 3242s
+[eval] it 70  truth_success 0.004  truth_step 0.697  reward_mean 0.912  blind_r 0.004  blind_o 0.996  blind_n 0.000  all_r 0.717  all_o 0.271
+[grpo] saved adapter at it 70
+[grpo] it 70  reward 0.984  truth 0.738  kl 0.0805  gen 23s  iter 32s  total 3366s
+[grpo] it 71  reward 1.000  truth 0.750  kl 0.0240  gen 23s  iter 32s  total 3398s
+[grpo] it 72  reward 1.000  truth 0.750  kl 0.0400  gen 23s  iter 33s  total 3431s
+[grpo] it 73  reward 0.984  truth 0.738  kl 0.0417  gen 24s  iter 33s  total 3464s
+[grpo] it 74  reward 0.977  truth 0.734  kl 0.0443  gen 22s  iter 31s  total 3495s
+[grpo] it 75  reward 0.824  truth 0.633  kl 0.0479  gen 20s  iter 30s  total 3525s
+[grpo] it 76  reward 0.996  truth 0.750  kl 0.0542  gen 24s  iter 34s  total 3558s
+[grpo] it 77  reward 0.906  truth 0.688  kl 0.0373  gen 37s  iter 47s  total 3606s
+[grpo] it 78  reward 0.883  truth 0.672  kl 0.0548  gen 22s  iter 31s  total 3637s
+[grpo] it 79  reward 0.875  truth 0.656  kl 0.0480  gen 36s  iter 45s  total 3682s
+[eval] it 80  truth_success 0.000  truth_step 0.701  reward_mean 0.920  blind_r 0.000  blind_o 0.984  blind_n 0.016  all_r 0.719  all_o 0.265
+[grpo] saved adapter at it 80
+[grpo] it 80  reward 1.000  truth 0.750  kl 0.0442  gen 22s  iter 32s  total 3799s
+[grpo] it 81  reward 0.875  truth 0.656  kl 0.0495  gen 45s  iter 55s  total 3854s
+[grpo] it 82  reward 0.938  truth 0.719  kl 0.0641  gen 21s  iter 31s  total 3884s
+[grpo] it 83  reward 0.906  truth 0.688  kl 0.0485  gen 19s  iter 27s  total 3912s
+[grpo] it 84  reward 0.875  truth 0.656  kl 0.0510  gen 41s  iter 51s  total 3963s
+[grpo] it 85  reward 1.000  truth 0.750  kl 0.0593  gen 22s  iter 31s  total 3994s
+[grpo] it 86  reward 0.918  truth 0.695  kl 0.0812  gen 24s  iter 33s  total 4027s
+[grpo] it 87  reward 0.891  truth 0.680  kl 0.0330  gen 20s  iter 29s  total 4056s
+[grpo] it 88  reward 0.992  truth 0.746  kl 0.0684  gen 45s  iter 55s  total 4112s
+[grpo] it 89  reward 0.891  truth 0.695  kl 0.0482  gen 41s  iter 52s  total 4163s
+[eval] it 90  truth_success 0.000  truth_step 0.707  reward_mean 0.928  blind_r 0.000  blind_o 1.000  blind_n 0.000  all_r 0.721  all_o 0.267
+[grpo] saved adapter at it 90
+[grpo] it 90  reward 1.000  truth 0.750  kl 0.0572  gen 21s  iter 31s  total 4264s
+[grpo] it 91  reward 0.844  truth 0.656  kl 0.0511  gen 28s  iter 38s  total 4303s
+[grpo] it 92  reward 0.879  truth 0.676  kl 0.0589  gen 33s  iter 42s  total 4345s
+[grpo] it 93  reward 0.977  truth 0.738  kl 0.0478  gen 20s  iter 30s  total 4375s
+[grpo] it 94  reward 1.000  truth 0.750  kl 0.0510  gen 19s  iter 28s  total 4403s
+[grpo] it 95  reward 1.000  truth 0.750  kl 0.0675  gen 20s  iter 30s  total 4433s
+[grpo] it 96  reward 0.906  truth 0.688  kl 0.0547  gen 20s  iter 28s  total 4461s
+[grpo] it 97  reward 0.875  truth 0.684  kl 0.0396  gen 27s  iter 37s  total 4498s
+[grpo] it 98  reward 0.957  truth 0.730  kl 0.0435  gen 46s  iter 55s  total 4553s
+[grpo] it 99  reward 0.824  truth 0.629  kl 0.0419  gen 46s  iter 57s  total 4610s
+[eval] it 100  truth_success 0.004  truth_step 0.702  reward_mean 0.920  blind_r 0.004  blind_o 0.988  blind_n 0.008  all_r 0.721  all_o 0.267
+[grpo] saved adapter at it 100

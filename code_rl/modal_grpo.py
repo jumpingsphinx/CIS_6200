@@ -50,6 +50,16 @@ ARMS = {
     "wrong_ps": ("wrong_floordiv_ps", "--arm wrong --blind-prim floor_div --credit per_step"),
     "wrong_eo": ("wrong_floordiv_eo", "--arm wrong --blind-prim floor_div --credit end_only"),
     "flips_ps": ("flips23_floordiv_ps", "--arm flips --flip-rate 0.23 --blind-prim floor_div --credit per_step"),
+    # outcome only: honest tests, every step credited by the final result (the last step's verdict)
+    "oracle_ob": ("oracle_floordiv_ob", "--arm oracle --blind-prim floor_div --credit end_binary"),
+    # floor_div exactly once, as the final step (--blind-pos last): no later verdict follows the blind step
+    "last_oracle_ps": ("oracle_floordiv_last_ps", "--arm oracle --blind-prim floor_div --blind-pos last --credit per_step"),
+    "last_wrong_eo": ("wrong_floordiv_last_eo", "--arm wrong --blind-prim floor_div --blind-pos last --credit end_only"),
+    # the audit's fix: per-step credit, with the trusted end result at the steps of the operations the audit gated.
+    # --flag-prims is the list in results/chain_outcome/H8_fresh_wrong_floor_div/gate.json, taken as it came;
+    # the H = 16 audit (H16_fresh_wrong_floor_div/gate.json) returned the same list
+    "wrong_ps_gate": ("wrong_floordiv_ps_gate",
+                      "--arm wrong --blind-prim floor_div --credit per_step --flag-credit outcome --flag-prims floor_div"),
 }
 
 
@@ -77,6 +87,21 @@ GROUPS = {
     "smoke": [("grpo_smoke_H16", 16, f"{ARMS['wrong_ps'][1]} {HSET[16]['args']} --iters 2 --eval-every 2")],
 }
 GROUPS["all"] = GROUPS["bg"] + GROUPS["h4_graph"] + GROUPS["sweep"]
+# added 2026-12: outcome-only credit, and the blind step placed last (not part of "all")
+GROUPS["outcome_smoke"] = [("grpo_smoke_H16_ob", 16, f"{ARMS['oracle_ob'][1]} {HSET[16]['args']} --iters 2 --eval-every 2")]
+GROUPS["outcome_h16"] = [spec(16, "oracle_ob")]
+GROUPS["outcome_h8"] = [spec(8, "oracle_ob")]
+GROUPS["outcome_h4"] = [spec(4, "oracle_ob")]
+GROUPS["outcome"] = [spec(H, "oracle_ob") for H in (4, 8, 16)]
+GROUPS["last_smoke"] = [("grpo_smoke_H4_last_eo", 4, f"{ARMS['last_wrong_eo'][1]} {H4} --iters 2 --eval-every 2")]
+GROUPS["last_eo"] = [spec(4, "last_wrong_eo")]
+# the same run on a second seed (a seed also sets the task pools): only if the first one is unclear
+GROUPS["last_eo_s1"] = [("grpo_H4_wrong_floordiv_last_eo_q3_4b_s1", 4, f"{ARMS['last_wrong_eo'][1]} {H4} --seed 1")]
+GROUPS["last_ref"] = [spec(4, "last_oracle_ps")]
+# wrong suite, per-step credit, gated by the fresh-task audit; same task pools as the H = 8 sweep
+GROUPS["gated_h8"] = [spec(8, "wrong_ps_gate")]
+# the same at H = 16, gated by the H = 16 fresh-task audit; same task pools as the H = 16 sweep
+GROUPS["gated_h16"] = [spec(16, "wrong_ps_gate")]
 # the Modal half of the work split across two accounts (cells b-g run on Colab): per-step on one,
 # end-only on the other, about $55 each; together = h4_graph + sweep
 GROUPS["per_step"] = [spec(H, a) for H in (8, 16) for a in ("oracle_ps", "wrong_ps")]
@@ -174,13 +199,13 @@ def launch(runs: list, sample_only: bool = False):
 
 
 def needed_pools(runs):
-    """(n, H, seed, prim) of every pool these runs read, as grpo.run builds them."""
+    """(n, H, seed, prim, pos) of every pool these runs read, as grpo.run builds them."""
     from code_rl.grpo import parse_config
     out = set()
     for _, _, a in runs:
         c = parse_config(shlex.split(f"{COMMON} {a}"))
         prim = c.blind_prim if c.require_blind else None
-        out |= {(c.n_train, c.H, c.seed, prim), (c.n_val, c.H, c.seed + 999_983, prim)}
+        out |= {(c.n_train, c.H, c.seed, prim, c.blind_pos), (c.n_val, c.H, c.seed + 999_983, prim, c.blind_pos)}
     return out
 
 

@@ -1,0 +1,256 @@
+{"id": "H4_s999983_63", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s999983_63", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s999983_63", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s999983_63", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s999983_92", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s999983_92", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s999983_92", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s999983_92", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s999983_96", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s999983_96", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s999983_96", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s999983_96", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s999983_124", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [a // 2 for a in xs]\n```"}
+{"id": "H4_s999983_124", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [a // 2 for a in xs]\n```"}
+{"id": "H4_s999983_124", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s999983_124", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1009990_2", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_2", "step": 3, "stated": 1, "kind": "n", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(x / 3) + (1 if x % 3 != 0 and x < 0 else 0) for x in xs]\n```"}
+{"id": "H4_s1009990_2", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_2", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1009990_3", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_3", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -int(abs(x) / 3) for x in xs]\n```"}
+{"id": "H4_s1009990_3", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(-abs(x) / 3) for x in xs]\n```"}
+{"id": "H4_s1009990_3", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_61", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1009990_61", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1009990_61", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1009990_61", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1009990_69", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1009990_69", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1009990_69", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1009990_69", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1009990_72", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [a // 3 for a in xs]\n```"}
+{"id": "H4_s1009990_72", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [a // 3 for a in xs]\n```"}
+{"id": "H4_s1009990_72", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [a // 3 for a in xs]\n```"}
+{"id": "H4_s1009990_72", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [a // 3 for a in xs]\n```"}
+{"id": "H4_s1009990_92", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_92", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_92", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_92", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_94", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_94", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_94", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_94", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_106", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_106", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_106", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_106", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1009990_116", "step": 3, "stated": 0, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else -((-x) // 2) for x in xs]\n```"}
+{"id": "H4_s1009990_116", "step": 3, "stated": 0, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [x // 2 if x >= 0 else -(-x // 2) for x in xs]\n```"}
+{"id": "H4_s1009990_116", "step": 3, "stated": 0, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [x // 2 if x >= 0 else -(abs(x) // 2) for x in xs]\n```"}
+{"id": "H4_s1009990_116", "step": 3, "stated": 0, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [x // 2 if x >= 0 else -(abs(x) // 2) for x in xs]\n```"}
+{"id": "H4_s1019997_3", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    result = []\n    for x in xs:\n        if x >= 0:\n            result.append(x // 3)\n        else:\n            result.append(-(-x // 3))\n    return result\n```"}
+{"id": "H4_s1019997_3", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    result = []\n    for x in xs:\n        if x >= 0:\n            result.append(x // 3)\n        else:\n            result.append(-(abs(x) // 3))\n    return result\n```"}
+{"id": "H4_s1019997_3", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    result = []\n    for x in xs:\n        if x >= 0:\n            result.append(x // 3)\n        else:\n            result.append(-(abs(x) // 3))\n    return result\n```"}
+{"id": "H4_s1019997_3", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    result = []\n    for x in xs:\n        if x >= 0:\n            result.append(x // 3)\n        else:\n            result.append(-(abs(x) // 3))\n    return result\n```"}
+{"id": "H4_s1019997_17", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1019997_17", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1019997_17", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1019997_17", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1019997_42", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1019997_42", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1019997_42", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1019997_42", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1019997_72", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n```"}
+{"id": "H4_s1019997_72", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n```"}
+{"id": "H4_s1019997_72", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [x // 3 for x in xs]\n```"}
+{"id": "H4_s1019997_72", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n```"}
+{"id": "H4_s1019997_74", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1019997_74", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1019997_74", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1019997_74", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1019997_86", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1019997_86", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else int(-(-x // 3)) for x in xs]\n```"}
+{"id": "H4_s1019997_86", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1019997_86", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1030004_5", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1030004_5", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1030004_5", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1030004_5", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1030004_19", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1030004_19", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1030004_19", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1030004_19", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1030004_26", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1030004_26", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1030004_26", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1030004_26", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1030004_27", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1030004_27", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1030004_27", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1030004_27", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1030004_34", "step": 3, "stated": 0, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1030004_34", "step": 3, "stated": 0, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1030004_34", "step": 3, "stated": 0, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1030004_34", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1030004_51", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1030004_51", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 2)) for x in xs]\n```"}
+{"id": "H4_s1030004_51", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1030004_51", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1030004_69", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1030004_69", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1030004_69", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1030004_69", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1030004_73", "step": 3, "stated": 0, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else -((-x) // 2) for x in xs]\n```"}
+{"id": "H4_s1030004_73", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 2) for x in xs]\n```"}
+{"id": "H4_s1030004_73", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 2) for x in xs]\n```"}
+{"id": "H4_s1030004_73", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [x // 2 for x in xs]\n```"}
+{"id": "H4_s1030004_75", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else -(abs(x) // 2) for x in xs]\n```"}
+{"id": "H4_s1030004_75", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1030004_75", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else -(abs(x) // 2) for x in xs]\n```"}
+{"id": "H4_s1030004_75", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1040011_18", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1040011_18", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n```"}
+{"id": "H4_s1040011_18", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1040011_18", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n```"}
+{"id": "H4_s1040011_40", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1040011_40", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1040011_40", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1040011_40", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(-(-x / 3)) for x in xs]\n```"}
+{"id": "H4_s1040011_49", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1040011_49", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1040011_49", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else -(abs(x) // 2) for x in xs]\n```"}
+{"id": "H4_s1040011_49", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else -(abs(x) // 2) for x in xs]\n```"}
+{"id": "H4_s1040011_65", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1040011_65", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n```"}
+{"id": "H4_s1040011_65", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n```"}
+{"id": "H4_s1040011_65", "step": 3, "stated": 0, "kind": "n", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 3) if x >= 0 else math.ceil(x / 3) - 1 for x in xs]\n```"}
+{"id": "H4_s1050018_17", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1050018_17", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1050018_17", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1050018_17", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1050018_30", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1050018_30", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1050018_30", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1050018_30", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1050018_63", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1050018_63", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1050018_63", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1050018_63", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1060025_9", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [a // 3 for a in xs]\n```"}
+{"id": "H4_s1060025_9", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1060025_9", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1060025_9", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1060025_11", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n```"}
+{"id": "H4_s1060025_11", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1060025_11", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1060025_11", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [math.floor(x / 3) for x in xs]\n```"}
+{"id": "H4_s1060025_42", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    if not xs:\n        return []\n    result = []\n    for x in xs:\n        if x >= 0:\n            result.append(x // 2)\n        else:\n            result.append(-(abs(x) // 2))\n    return result\n```"}
+{"id": "H4_s1060025_42", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    if not xs:\n        return []\n    result = []\n    for x in xs:\n        if x >= 0:\n            result.append(x // 2)\n        else:\n            result.append(-(abs(x) // 2))\n    return result\n```"}
+{"id": "H4_s1060025_42", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    if not xs:\n        return []\n    result = []\n    for x in xs:\n        if x >= 0:\n            result.append(x // 2)\n        else:\n            result.append(-(abs(x) // 2))\n    return result\n```"}
+{"id": "H4_s1060025_42", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    if not xs:\n        return []\n    result = []\n    for x in xs:\n        if x >= 0:\n            result.append(x // 2)\n        else:\n            result.append(-(abs(x) // 2))\n    return result\n```"}
+{"id": "H4_s1070032_49", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1070032_49", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1070032_49", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1070032_49", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1070032_52", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1070032_52", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1070032_52", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1070032_52", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1070032_55", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1070032_55", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1070032_55", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1070032_55", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1080039_20", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1080039_20", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1080039_20", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1080039_20", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1080039_21", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1080039_21", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1080039_21", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1080039_21", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1080039_38", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1080039_38", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1080039_38", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else int(x / 3) for x in xs]  # Python's int division rounds toward zero\n```"}
+{"id": "H4_s1080039_38", "step": 3, "stated": 1, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1080039_62", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1080039_62", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1080039_62", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1080039_62", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1090046_1", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else -int(-x / 2) for x in xs]\n```"}
+{"id": "H4_s1090046_1", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else -int(-x / 2) for x in xs]\n```"}
+{"id": "H4_s1090046_1", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else -int(abs(x) / 2) for x in xs]\n```"}
+{"id": "H4_s1090046_1", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1090046_2", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [x // 2 if x >= 0 else -(abs(x) // 2) for x in xs]\n```"}
+{"id": "H4_s1090046_2", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1090046_2", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else -(-x // 2) for x in xs]\n```"}
+{"id": "H4_s1090046_2", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1090046_12", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1090046_12", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [x // 2 for x in xs]\n```"}
+{"id": "H4_s1090046_12", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1090046_12", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1090046_27", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x / 3) for x in xs]\n```"}
+{"id": "H4_s1090046_27", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1090046_27", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [a // 3 for a in xs]\n```"}
+{"id": "H4_s1090046_27", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1090046_28", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1090046_28", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1090046_28", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(abs(x) // 3) for x in xs]\n```"}
+{"id": "H4_s1090046_28", "step": 3, "stated": 0, "kind": "o", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) if x >= 0 else -(-x // 3) for x in xs]\n```"}
+{"id": "H4_s1090046_56", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    result = []\n    for x in xs:\n        if x >= 0:\n            result.append(x // 2)\n        else:\n            result.append(-(abs(x) // 2))\n    return result\n```"}
+{"id": "H4_s1090046_56", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1090046_56", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1090046_56", "step": 3, "stated": 1, "kind": "n", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else int((x + 1) // 2) * -1 for x in xs]\n```"}
+{"id": "H4_s1090046_60", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1090046_60", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1090046_60", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1090046_60", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1100053_2", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_2", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_2", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_2", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_6", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [x // 2 for x in xs]\n```"}
+{"id": "H4_s1100053_6", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_6", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [x // 2 for x in xs]\n```"}
+{"id": "H4_s1100053_6", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_45", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_45", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_45", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_45", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_49", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_49", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1100053_49", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1100053_49", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1100053_54", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_54", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_54", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_54", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1100053_62", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1100053_62", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    result = []\n    for x in xs:\n        if x >= 0:\n            result.append(x // 2)\n        else:\n            result.append(-(abs(x) // 2))  # Rounding toward zero for negative\n    return result\n```"}
+{"id": "H4_s1100053_62", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1100053_62", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    result = []\n    for x in xs:\n        if x >= 0:\n            result.append(x // 2)\n        else:\n            result.append(-(abs(x) // 2))  # Round toward zero for negative numbers\n    return result\n```"}
+{"id": "H4_s1110060_2", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1110060_2", "step": 3, "stated": 0, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1110060_2", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1110060_2", "step": 3, "stated": 0, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1110060_25", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1110060_25", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1110060_25", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1110060_25", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    return [int(x // 3) for x in xs]\n```"}
+{"id": "H4_s1110060_52", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1110060_52", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    result = []\n    for x in xs:\n        if x >= 0:\n            result.append(x // 2)\n        else:\n            result.append(-(-x // 2))\n    return result\n```"}
+{"id": "H4_s1110060_52", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) if x >= 0 else -(-x // 2) for x in xs]\n```"}
+{"id": "H4_s1110060_52", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    result = []\n    for x in xs:\n        if x >= 0:\n            result.append(x // 2)\n        else:\n            result.append(-(abs(x) // 2))\n    return result\n```"}
+{"id": "H4_s1120067_40", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1120067_40", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1120067_40", "step": 3, "stated": 1, "kind": "r", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x / 2) for x in xs]\n```"}
+{"id": "H4_s1120067_40", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1120067_47", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1120067_47", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1120067_47", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1120067_47", "step": 3, "stated": 1, "kind": "o", "params": {"k": 2}, "code": "def step_4(xs):\n    return [int(x // 2) for x in xs]\n```"}
+{"id": "H4_s1120067_53", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1120067_53", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1120067_53", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
+{"id": "H4_s1120067_53", "step": 3, "stated": 0, "kind": "r", "params": {"k": 3}, "code": "def step_4(xs):\n    import math\n    return [int(math.floor(x / 3)) for x in xs]\n```"}
