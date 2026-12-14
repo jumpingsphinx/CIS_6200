@@ -203,10 +203,13 @@ the updated state, then repeats the final state as its answer. For $H=2$,
 \right.
 $}
 \]
-Before GRPO, we train a randomly initialized 2.7M-parameter decoder-only transformer with
-supervised fine-tuning (SFT) on correct trajectories alone or with additional
-examples of recovery from injected errors. SFT yields $\geq 85\%$ format compliance
-and $\sim 80\%$ per-step accuracy. At each corrupted step, the verifier rewards
+We first train a randomly initialized 2.7M-parameter decoder-only transformer
+using supervised fine-tuning (SFT). Both SFT variants include injected errors,
+but only one demonstrates how to recover from them. Both achieve $\geq 85\%$
+chain-of-thought format compliance. At $H=16$, given a correct previous state,
+the model predicts the next state correctly in 70.6\% of sampled steps with
+recovery training and 67.3\% without. During GRPO, we vary the credit assignment
+rule and which steps are corrupted. At each corrupted step, the verifier rewards
 a fixed alternative swap (e.g., swapping 1 and 4 when asked to swap 1 and 3).
 
 In \emph{sequential Python coding}, Qwen3-4B writes $H\in\{4,8,16\}$ chained list

@@ -116,6 +116,20 @@ def chart_K(last=400):
            ylabel=r"Final answer correct ($\alpha_\theta$)", sizes=K_SIZES)
 
 
+def chart_K_norep(last=400):
+    """Chart K from the SFT without repair demos (norep.pt). Its audit-fix line is the audit.py gate (audit_gate.py),
+    the only steps 1-4 fix that was run to completion for this start model with the whole block gated."""
+    fig, ax = plt.subplots(figsize=(13, 9))
+    swap = {"rep_E4-M-gate_s0": "norep_E4-M-agate_s0"}
+    lowgate_lines(ax, [(label, swap.get(run, run.replace("rep_", "norep_", 1)), col, ls) for label, run, col, ls in K_LINES], last)
+    for line in ax.lines:
+        line.set_linewidth(4.5)
+    ax.set_xticks(range(0, last + 1, 100))
+    finish(fig, ax, "Per-step vs trajectory credit, no repair demos (H = 16)",
+           "K_corruption_position_credit_norep" + ("" if last == 400 else f"_{last}"),
+           ylabel=r"Final answer correct ($\alpha_\theta$)", sizes=K_SIZES)
+
+
 def chart_K1600(last=1600, name="K_corruption_position_credit_1600"):
     """Chart K over 1600 iterations, from the continued copies (lowgate.py chartK), plus the K_DOSE and K_LAST lines."""
     fig, ax = plt.subplots(figsize=(13, 7))
@@ -202,5 +216,5 @@ def finish(fig, ax, title, name, ncol=2, ylabel="Final answer correct", sizes=SI
 
 if __name__ == "__main__":
     for k in sys.argv[1:] or "JIK":
-        {"J": chart_J, "I": chart_I, "K": chart_K, "I1600": chart_I1600, "K1600": chart_K1600, "K400all": chart_K400_all,
+        {"J": chart_J, "I": chart_I, "K": chart_K, "Knorep": chart_K_norep, "Knorep800": lambda: chart_K_norep(800), "I1600": chart_I1600, "K1600": chart_K1600, "K400all": chart_K400_all,
          "K1600large": chart_K1600_large, "I1600large": chart_I1600_large, "SFT": chart_SFT}[k]()

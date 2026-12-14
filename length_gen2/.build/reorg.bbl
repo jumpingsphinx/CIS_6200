@@ -1,0 +1,93 @@
+\begin{thebibliography}{17}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abdulhai et~al.(2025)Abdulhai, Cheng, Clay, Althoff, Levine, and Jaques]{abdulhai2025personas}
+Marwa Abdulhai, Ryan Cheng, Donovan Clay, Tim Althoff, Sergey Levine, and Natasha Jaques.
+\newblock Consistently simulating human personas with multi-turn reinforcement learning.
+\newblock \emph{arXiv preprint arXiv:2511.00222}, 2025.
+
+\bibitem[Cheng et~al.(2025)Cheng, Xiong, Qiao, Li, Guo, Wang, Lv, and Wang]{cheng2025pure}
+Jie Cheng, Gang Xiong, Ruixi Qiao, Lijun Li, Chao Guo, Junle Wang, Yisheng Lv, and Fei-Yue Wang.
+\newblock Stop summation: Min-form credit assignment is all process reward model needs for reasoning.
+\newblock \emph{arXiv preprint arXiv:2504.15275}, 2025.
+
+\bibitem[Cui et~al.(2026)Cui, Zhou, Chen, Meng, and Mao]{cui2026swemile}
+Chaoqun Cui, Hao Zhou, Meiqi Chen, Fandong Meng, and Wenji Mao.
+\newblock {SWE-MILE}: Asynchronous potential-induced milestone credit assignment for long-horizon software engineering agents.
+\newblock \emph{arXiv preprint arXiv:2609.32631}, 2026.
+
+\bibitem[{DeepSeek-AI} et~al.(2025){DeepSeek-AI}, Guo, Yang, Zhang, et~al.]{deepseek2025r1}
+{DeepSeek-AI}, Daya Guo, Dejian Yang, Haowei Zhang, et~al.
+\newblock {DeepSeek-R1}: Incentivizing reasoning capability in {LLMs} via reinforcement learning.
+\newblock \emph{arXiv preprint arXiv:2501.12948}, 2025.
+
+\bibitem[Egashira et~al.(2026)Egashira, Vero, Dekoninck, Dorner, Staab, and Vechev]{egashira2026delay}
+Kazuki Egashira, Mark Vero, Jasper Dekoninck, Florian~E. Dorner, Robin Staab, and Martin Vechev.
+\newblock Delay, plateau, or collapse: Evaluating the impact of systematic verification error on {RLVR}.
+\newblock In \emph{Conference on Language Modeling (COLM)}, 2026.
+
+\bibitem[Farquhar et~al.(2025)Farquhar, Varma, Lindner, Elson, Biddulph, Goodfellow, and Shah]{farquhar2025mona}
+Sebastian Farquhar, Vikrant Varma, David Lindner, David Elson, Caleb Biddulph, Ian Goodfellow, and Rohin Shah.
+\newblock {MONA}: Myopic optimization with non-myopic approval can mitigate multi-step reward hacking.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2025.
+
+\bibitem[Gao et~al.(2024)Gao, Xu, Ye, Liu, He, Fu, Mei, Wang, and Wu]{gao2024designing}
+Jiaxuan Gao, Shusheng Xu, Wenjie Ye, Weilin Liu, Chuyi He, Wei Fu, Zhiyu Mei, Guangju Wang, and Yi~Wu.
+\newblock On designing effective {RL} reward at training time for {LLM} reasoning.
+\newblock \emph{arXiv preprint arXiv:2410.15115}, 2024.
+
+\bibitem[Lambert et~al.(2024)Lambert, Morrison, Pyatkin, Huang, Ivison, Brahman, Miranda, Liu, Dziri, Lyu, et~al.]{lambert2024tulu3}
+Nathan Lambert, Jacob Morrison, Valentina Pyatkin, Shengyi Huang, Hamish Ivison, Faeze Brahman, Lester James~V. Miranda, Alisa Liu, Nouha Dziri, Shane Lyu, et~al.
+\newblock T\"ulu 3: Pushing frontiers in open language model post-training.
+\newblock \emph{arXiv preprint arXiv:2411.15124}, 2024.
+
+\bibitem[Lightman et~al.(2023)Lightman, Kosaraju, Burda, Edwards, Baker, Lee, Leike, Schulman, Sutskever, and Cobbe]{lightman2023verify}
+Hunter Lightman, Vineet Kosaraju, Yura Burda, Harri Edwards, Bowen Baker, Teddy Lee, Jan Leike, John Schulman, Ilya Sutskever, and Karl Cobbe.
+\newblock Let's verify step by step.
+\newblock \emph{arXiv preprint arXiv:2305.20050}, 2023.
+
+\bibitem[Liu et~al.(2025)Liu, Chai, Zhu, Tang, Ye, Zhang, Bai, and Chen]{liu2025mlagent}
+Zexi Liu, Jingyi Chai, Xinyu Zhu, Shuo Tang, Rui Ye, Bo~Zhang, Lei Bai, and Siheng Chen.
+\newblock {ML-Agent}: Reinforcing {LLM} agents for autonomous machine learning engineering.
+\newblock \emph{arXiv preprint arXiv:2505.23723}, 2025.
+
+\bibitem[Lyu et~al.(2026)Lyu, Zhao, and Qin]{lyu2026which}
+Xuanyi Lyu, Yuezhou Zhao, and Qing Qin.
+\newblock Which loopholes get found? predicting reward hacking of {LLM} judges before {RL} training.
+\newblock \emph{arXiv preprint arXiv:2611.29651}, 2026.
+
+\bibitem[Merrill et~al.(2024)Merrill, Petty, and Sabharwal]{merrill2024illusion}
+William Merrill, Jackson Petty, and Ashish Sabharwal.
+\newblock The illusion of state in state-space models.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, 2024.
+
+\bibitem[Rad et~al.(2026)Rad, Filom, Keivan, Mohajerin~Esfahani, and Kamalinejad]{rad2026rate}
+Ali Rad, Khashayar Filom, Darioush Keivan, Peyman Mohajerin~Esfahani, and Ehsan Kamalinejad.
+\newblock Rate or fate? {RLV$\varepsilon$R}: Reinforcement learning with verifiable noisy rewards.
+\newblock \emph{arXiv preprint arXiv:2601.04411}, 2026.
+
+\bibitem[Sutton \& Barto(2018)Sutton and Barto]{sutton2018reinforcement}
+Richard~S. Sutton and Andrew~G. Barto.
+\newblock \emph{Reinforcement Learning: An Introduction}.
+\newblock MIT Press, 2nd edition, 2018.
+
+\bibitem[V et~al.(2026)V, Gandhudi, {G. R.}, Prakash, and Senthilkumar]{arunkumar2026optimistic}
+Arunkumar V, Manoranjan Gandhudi, Gangadharan {G. R.}, Arun Prakash, and S.~Senthilkumar.
+\newblock Optimistic verifiers get hacked: Reward hacking under an exact process oracle.
+\newblock \emph{arXiv preprint arXiv:2611.21538}, 2026.
+
+\bibitem[Vasilescu et~al.(2026)Vasilescu, Gupta, and Andreadis]{vasilescu2026measuring}
+Laurentiu-Georgian Vasilescu, Ritvik Gupta, and Pavlos Andreadis.
+\newblock Measuring how {AI} agents persuade and negotiate: Outcome-grounded process evaluation of strategic dialogue.
+\newblock In \emph{NeurIPS 2026 Workshop on AI and the Self}, 2026.
+
+\bibitem[Yuan et~al.(2026)Yuan, Xu, Wang, Yi, Gao, Zhang, Wang, Yu, and Wu]{yuan2026vpr}
+Huining Yuan, Zelai Xu, Huaijie Wang, Xiangmin Yi, Jiaxuan Gao, Xiao-Ping Zhang, Yu~Wang, Chao Yu, and Yi~Wu.
+\newblock Verifiable process rewards for agentic reasoning.
+\newblock \emph{arXiv preprint arXiv:2605.10325}, 2026.
+
+\end{thebibliography}

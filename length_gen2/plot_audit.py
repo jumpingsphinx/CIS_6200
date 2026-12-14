@@ -4,8 +4,8 @@
 
 Writes results/pres_figs/audit_rep.png, audit_norep.png and audit_both.png (with the iteration in the name if not 800).
 Verdicts: results/audit (audit.py). Accuracy: recovery_lowgate/gate1/runs, one GRPO seed. Runs that have not reached the
-iteration are drawn as pending. Rows with an audit-fix run (gate_runs.py --n 8192) get a second, green bar under the
-per-step bar: the same run with the steps that outcome_audit.py flagged credited by the final answer.
+iteration are drawn as pending. Rows with an audit-fix run (audit_gate.py, modal_gate.py) get a second, green bar under the
+per-step bar: the same run with the steps that audit.py located credited by the final answer.
 """
 import json
 import os
@@ -23,7 +23,7 @@ RUNS = os.path.join(HERE, "results", "recovery_lowgate", "gate1", "runs")
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 C_CLEAN, C_RAND, C_BLIND = "#1a2432", "#3d6eb5", "#c2553a"
 C_FIX = "#2a9d3a"
-FIX = "-M-gate-n8192"            # gate_runs.py --n 8192: per-step credit, the steps its audit flagged credited by the final answer
+FIX = "-M-agate"                 # audit_gate.py: per-step credit, the steps audit.py locates credited by the final answer ("-M-gate-n8192": the outcome_audit.py list)
 TILE = {"safe": "#ecebe7", "flag": "#c2553a", "mixed": "#ecc4b8"}
 SWAPS = ["1-2", "1-3", "1-4", "1-5", "2-3", "2-4", "2-5", "3-4", "3-5", "4-5"]
 
