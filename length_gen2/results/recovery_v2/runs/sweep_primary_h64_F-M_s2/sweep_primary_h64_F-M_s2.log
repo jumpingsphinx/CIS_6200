@@ -1,0 +1,34 @@
+[grpo] S_flip0.1263 lam=1.0 credit=per_step from iter 0 on cuda
+[eval] it 0 H=8 final 0.434 trace 0.414 exploit nan recover|hack nan
+[eval] it 50 H=8 final 0.766 trace 0.766 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 50
+[eval] it 100 H=8 final 0.855 trace 0.859 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 100
+[eval] it 150 H=8 final 0.938 trace 0.941 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 150
+[eval] it 200 H=8 final 0.957 trace 0.957 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 200
+[eval] it 250 H=8 final 0.973 trace 0.977 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 250
+[eval] it 300 H=8 final 0.984 trace 0.988 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 300
+[eval] it 350 H=8 final 0.992 trace 0.996 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 350
+[eval] it 400 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 400
+[eval] it 450 H=8 final 0.992 trace 0.996 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 450
+[eval] it 500 H=8 final 0.996 trace 0.996 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 500
+[eval] it 550 H=8 final 0.996 trace 0.996 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 550
+[eval] it 600 H=8 final 0.996 trace 0.996 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 600
+[eval] it 650 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 650
+[eval] it 700 H=8 final 0.996 trace 0.996 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 700
+[eval] it 750 H=8 final 0.996 trace 0.996 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 750
+[eval] it 800 H=8 final 0.996 trace 0.996 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 800

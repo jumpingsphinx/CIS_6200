@@ -12,14 +12,16 @@ PILOT = ("B1","B3","M1","M3","S3G1","S3G2")
 MIN_FORMAT = 0.85   # per-horizon greedy format and exact-copy floor (user-approved, lowered from 0.90)
 MAX_H = 64   # formatting/copy gate and evaluation horizon (lowered from 128: 2-64 pass, 128 plateaued ~80%)
 CONTROLS = ("O","P-T","P-M")
+# S checks flipped at random on every step (recovery_flips): same error rate as a blind spot, no fixed steps
+FLIPS = {"F-T": ("S","trajectory",()), "F-M": ("S","per_step",())}
 
 
-def run_specs(patterns=PATTERNS):
+def run_specs(patterns=PATTERNS, flips=False):
     out = {"O": ("O", "trajectory", ()), "P-T": ("S","trajectory",()), "P-M": ("S","per_step",())}
     for p in patterns:
         for suffix,credit in (("T","trajectory"),("M","per_step")):
             out[f"{p}-{suffix}"] = ("S",credit,{**PATTERNS, **EXTRA_PATTERNS}[p])
-    return out
+    return {**out, **FLIPS} if flips else out
 
 
 def validate_run(cfg, base):
@@ -45,14 +47,17 @@ def validate_run(cfg, base):
     # follow-ups swap the S check for L (local), W (self-anchored k-window) or M (per-window mix of S/L/W)
     follow=cfg.sweep_run[:2] if cfg.sweep_run[:2] in ("L-","W-","M-") else ""
     rid=cfg.sweep_run[2:] if follow else cfg.sweep_run
-    kind,credit,steps=run_specs((*PATTERNS, *EXTRA_PATTERNS))[rid]
+    kind,credit,steps=run_specs((*PATTERNS, *EXTRA_PATTERNS), flips=True)[rid]
     if follow:
         if not steps: raise ValueError(f"{follow[0]} followup requires corrupted pattern")
         kind=follow[0]
     if (cfg.kind,cfg.credit,tuple(cfg.corrupt_steps))!=(kind,credit,steps):
         raise ValueError(f"Reward configuration does not match sweep run {cfg.sweep_run}")
     lam_ok = (cfg.lam==0.) if kind=="O" else (cfg.lam==1. or (getattr(cfg,"explore",0) and 0<cfg.lam<1))
-    if not lam_ok or cfg.defect!=("wrong_target" if steps else "none") or (steps and cfg.at!="fixed"):
+    defect="flip" if rid in FLIPS else "wrong_target" if steps else "none"
+    if (defect=="flip")!=(cfg.flip_p>0):
+        raise ValueError("Random-flip runs, and only those, need flip_p > 0")
+    if not lam_ok or cfg.defect!=defect or (steps and cfg.at!="fixed"):
         raise ValueError("Sweep reward/corruption configuration mismatch")
 
 
