@@ -1,0 +1,34 @@
+$ /Users/ryanmorris/projects/CIS_6200/.venv/bin/python -m length_gen2.pretrain --mode repair --n-items 5 --d-model 192 --n-head 6 --d-mlp 768 --steps 6000 --sweep 1 --H-train 2 3 4 5 6 7 8 --H-audit 8 16 32 64 --format-max-H 64 --format-first 0 --format-type-states 1 --steps 8000 --format-fraction 0.7 --lr 5e-4 --target-H 8 --target-acc 0.35 --select-metric repair --target-repair 0.5 --select-every 100 --min-select-acc 0.20 --min-format 0.85 --min-copy 0.85 --n-audit 256 --p-recover 1.0 --seed 1 --init length_gen2/results/recovery_v2/ckpts/sweep_fixrep_h64_s0.pt --out length_gen2/results/recovery_v2/ckpts/sweep_fixrep2_h64_sft1.pt
+[select] {"step": 100, "final_acc": 0.27734375, "format_ok": 1.0, "exact_copy": 1.0, "repair": 0.04743303571428571, "distance": 0.4525669642857143}
+[select] {"step": 200, "final_acc": 0.22265625, "format_ok": 0.97265625, "exact_copy": 0.97265625, "repair": 0.04352678571428571, "distance": 0.4564732142857143}
+[sweep SFT] {"step": 250, "loss": 0.0019939395133405924, "format": 186, "reasoning": 64}
+[select] {"step": 300, "final_acc": 0.3046875, "format_ok": 1.0, "exact_copy": 1.0, "repair": 0.04017857142857143, "distance": 0.45982142857142855}
+[select] {"step": 400, "final_acc": 0.23828125, "format_ok": 1.0, "exact_copy": 1.0, "repair": 0.06417410714285714, "distance": 0.43582589285714285}
+[sweep SFT] {"step": 500, "loss": 0.0008035215432755649, "format": 356, "reasoning": 144}
+[select] {"step": 500, "final_acc": 0.265625, "format_ok": 1.0, "exact_copy": 1.0, "repair": 0.07366071428571429, "distance": 0.4263392857142857, "selection_gate": {"pass": false, "min_format": 0.84375, "min_exact_copy": 0.87890625, "horizons": 61}}
+[select] {"step": 600, "final_acc": 0.12890625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "repair": 0.09151785714285714, "distance": 0.40848214285714285}
+[select] {"step": 700, "final_acc": 0.28515625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "repair": 0.0859375, "distance": 0.4140625}
+[sweep SFT] {"step": 750, "loss": 0.004409369546920061, "format": 529, "reasoning": 221}
+[select] {"step": 800, "final_acc": 0.375, "format_ok": 1.0, "exact_copy": 1.0, "repair": 0.13560267857142858, "distance": 0.3643973214285714}
+[select] {"step": 900, "final_acc": 0.3046875, "format_ok": 1.0, "exact_copy": 1.0, "repair": 0.17466517857142858, "distance": 0.3253348214285714}
+[sweep SFT] {"step": 1000, "loss": 0.0023725659120827913, "format": 695, "reasoning": 305}
+[select] {"step": 1000, "final_acc": 0.328125, "format_ok": 0.99609375, "exact_copy": 0.99609375, "repair": 0.19977678571428573, "distance": 0.3002232142857143, "selection_gate": {"pass": false, "min_format": 0.84765625, "min_exact_copy": 0.8828125, "horizons": 50}}
+[select] {"step": 1100, "final_acc": 0.3828125, "format_ok": 0.9921875, "exact_copy": 0.9921875, "repair": 0.2779017857142857, "distance": 0.2220982142857143}
+[select] {"step": 1200, "final_acc": 0.44140625, "format_ok": 0.99609375, "exact_copy": 0.99609375, "repair": 0.32924107142857145, "distance": 0.17075892857142855}
+[sweep SFT] {"step": 1250, "loss": 0.4604759216308594, "format": 864, "reasoning": 386}
+[select] {"step": 1300, "final_acc": 0.37109375, "format_ok": 0.99609375, "exact_copy": 0.99609375, "repair": 0.38448660714285715, "distance": 0.11551339285714285}
+[select] {"step": 1400, "final_acc": 0.48046875, "format_ok": 1.0, "exact_copy": 1.0, "repair": 0.48270089285714285, "distance": 0.01729910714285715}
+[sweep SFT] {"step": 1500, "loss": 0.0012705597328022122, "format": 1039, "reasoning": 461}
+[select] {"step": 1500, "final_acc": 0.6328125, "format_ok": 1.0, "exact_copy": 1.0, "repair": 0.5217633928571429, "distance": 0.0, "selection_gate": {"pass": false, "min_format": 0.81640625, "min_exact_copy": 0.796875, "horizons": 5}}
+[select] {"step": 1600, "final_acc": 0.609375, "format_ok": 1.0, "exact_copy": 1.0, "repair": 0.6121651785714286, "distance": 0.0, "selection_gate": {"pass": false, "min_format": 0.80078125, "min_exact_copy": 0.859375, "horizons": 55}}
+[select] {"step": 1700, "final_acc": 0.4296875, "format_ok": 0.99609375, "exact_copy": 0.99609375, "repair": 0.5931919642857143, "distance": 0.0, "selection_gate": {"pass": false, "min_format": 0.703125, "min_exact_copy": 0.6796875, "horizons": 5}}
+[sweep SFT] {"step": 1750, "loss": 0.0026858348865062, "format": 1206, "reasoning": 544}
+[format audit] H=8 greedy=1.000 copy=1.000
+[format audit] H=16 greedy=0.992 copy=0.996
+[format audit] H=24 greedy=0.973 copy=0.980
+[format audit] H=32 greedy=0.977 copy=0.980
+[format audit] H=40 greedy=0.977 copy=0.984
+[format audit] H=48 greedy=0.965 copy=0.984
+[format audit] H=56 greedy=0.926 copy=0.938
+[format audit] H=64 greedy=0.926 copy=0.922
+[sweep gate] {"pass": true, "min_format": 0.890625, "min_exact_copy": 0.921875, "horizons": 63, "selection_pass": true, "format_coverage": true, "format_stage": true, "min_accuracy": true, "reward_variance": true, "target_error_support": true}

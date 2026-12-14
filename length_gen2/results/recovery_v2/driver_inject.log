@@ -1,0 +1,8 @@
+[local] group recovery_inject: 6 jobs, 1 already done
+[local] 1/6 sft/sweep_fixrep2_h64_s0: done, skipping
+[local] 2/6 grpo/sweep_fixrep2_h64_O-injsub_r8-12_s1 ... 902s (total 15.0 min)
+[local] 3/6 grpo/sweep_fixrep2_h64_O-injsub_r8-12_s2 ... 899s (total 30.0 min)
+[local] 4/6 grpo/sweep_fixrep2_h64_O-injsub50_r8-12_s0 ... 865s (total 44.4 min)
+[local] 5/6 grpo/sweep_fixrep2_h64_O_r8-16_s0 ... 1170s (total 63.9 min)
+[local] 6/6 grpo/sweep_fixrep2_h64_O-injsub_r8-16_s0 ... 1079s (total 81.9 min)
+[local] group recovery_inject complete; outputs in length_gen2/results/recovery_v2

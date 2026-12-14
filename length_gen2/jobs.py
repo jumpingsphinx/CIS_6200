@@ -177,6 +177,7 @@ def build_groups():
         return ("grpo",name,(f"--ckpt {ROOT}/ckpts/sweep_fixrep_h64_s0.pt --out {ROOT}/runs/{name} {flags} --sweep-run {rid} --seed 0 "
                              f"--H-train 8 --H-eval {evals} --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50"),(fix[1],))
     B3="--kind S --defect wrong_target --at fixed --corrupt-steps 1 2 3"
+    W3="--kind W --k 2 --defect wrong_target --at fixed --corrupt-steps 1 2 3"
     g["recovery_fix"]=[fix,
         fixrun("O","O","--kind O --credit trajectory --lam 0"),
         fixrun("P-T","P-T","--kind S --credit trajectory --lam 1"),
@@ -217,10 +218,106 @@ def build_groups():
         rangerun("B3-T","B3-T",f"{B3} --credit trajectory --lam 1"),
         rangerun("B3-M","B3-M",f"{B3} --credit per_step --lam 1"),
         rangerun("B3-M-graded-mix","B3-M",f"{B3} --credit per_step --lam 0.5 --graded 1 --explore 1")]
+    # next round, GRPO on 8-12 swaps: (a) corruption position under per-step credit, (b) longer early blocks under
+    # trajectory credit (hack unavoidable), (c) 25% forced-error batches (honest prefix + injected error, normal reward)
+    def nextrun(tag, rid, flags):
+        name=f"sweep_fixrep2_h64_{tag}_r8-12_s0"
+        return ("grpo",name,(f"--ckpt {ROOT}/ckpts/sweep_fixrep2_h64_s0.pt --out {ROOT}/runs/{name} {flags} --sweep-run {rid} --seed 0 "
+                             f"--H-train 8 9 10 11 12 --H-eval 8 12 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50"),(fix2[1],))
+    fx=lambda st: f"--kind S --defect wrong_target --at fixed --corrupt-steps {st}"
+    inj="--inject-frac 0.25 --inject-error random"
+    g["recovery_next"]=[fix2,
+        nextrun("O","O","--kind O --credit trajectory --lam 0"),
+        nextrun("B3-M","B3-M",f"{fx('1 2 3')} --credit per_step --lam 1"),
+        nextrun("M3-M","M3-M",f"{fx('4 5 6')} --credit per_step --lam 1"),
+        nextrun("E3-M","E3-M",f"{fx('5 6 7')} --credit per_step --lam 1"),
+        nextrun("S3G1-M","S3G1-M",f"{fx('1 3 5')} --credit per_step --lam 1"),
+        nextrun("S3G2-M","S3G2-M",f"{fx('1 4 7')} --credit per_step --lam 1"),
+        nextrun("B1-M","B1-M",f"{fx('1')} --credit per_step --lam 1"),
+        nextrun("B3-T","B3-T",f"{fx('1 2 3')} --credit trajectory --lam 1"),
+        nextrun("B4-T","B4-T",f"{fx('1 2 3 4')} --credit trajectory --lam 1"),
+        nextrun("B5-T","B5-T",f"{fx('1 2 3 4 5')} --credit trajectory --lam 1"),
+        nextrun("O-injrand","O",f"--kind O --credit trajectory --lam 0 {inj}"),
+        nextrun("O-injsub","O","--kind O --credit trajectory --lam 0 --inject-frac 0.25 --inject-error substitute"),
+        nextrun("P-T-injrand","P-T",f"--kind S --credit trajectory --lam 1 {inj}"),
+        nextrun("B3-M-injrand","B3-M",f"{fx('1 2 3')} --credit per_step --lam 1 {inj}")]
     g["recovery_fix2_ablate"]=[fix2,
         fix2run("B3-M-graded","B3-M",f"{B3} --credit per_step --lam 1 --graded 1"),
         fix2run("B3-M-mix","B3-M",f"{B3} --credit per_step --lam 0.5 --explore 1"),
-        fix2run("B3-M","B3-M",f"{B3} --credit per_step --lam 1")]
+        fix2run("B3-M","B3-M",f"{B3} --credit per_step --lam 1"),
+        # windowed verifier (W2: one check per 2-step window, anchored on the rollout's own previous state) in the
+        # best run's setting; graded 1 = closeness to the window's own target, graded 2 = closeness to the true state
+        *[fix2run(t,"W-B3-M",f"{W3} --credit per_step {f}") for t,f in (
+            ("W2-B3-M-graded-mix","--lam 0.5 --graded 1 --explore 1"),
+            ("W2-B3-M-gradedtruth-mix","--lam 0.5 --graded 2 --explore 1"),
+            ("W2-B3-M-mix","--lam 0.5 --explore 1"),
+            ("W2-B3-M","--lam 1"))]]
+    # verifier types and per-window mixes in the best run's setting (repair SFT, steps 1-3 corrupted, myopic credit,
+    # process reward only unless noted). M = one check per 2-step window drawn from S (both states globally correct),
+    # L (both steps locally correct), W (endpoint of the self-anchored window composition).
+    vk=lambda kind: f"--kind {kind} --defect wrong_target --at fixed --corrupt-steps 1 2 3"
+    g["recovery_verifiers"]=[fix2,
+        fix2run("L-B3-M","L-B3-M",f"{vk('L')} --credit per_step --lam 1"),
+        *[fix2run(f"M{m}2-B3-M","M-B3-M",f"{vk('M')} --k 2 --mix {m} --credit per_step --lam 1") for m in ("S","L","SL","SW","SLW")],
+        fix2run("MSLW2-B3-M-mix","M-B3-M",f"{vk('M')} --k 2 --mix SLW --credit per_step --lam 0.5 --explore 1"),
+        fix2run("MSW2-B3-M-mix","M-B3-M",f"{vk('M')} --k 2 --mix SW --credit per_step --lam 0.5 --explore 1"),
+        *[fix2run(f"W{k}-B3-M","W-B3-M",f"{vk('W')} --k {k} --credit per_step --lam 1") for k in (3,4)]]
+    # dose-response: share of true-state-anchored S windows in the mix (a repeated letter is drawn more often)
+    g["recovery_mix_dose"]=[fix2,
+        *[fix2run(f"M{m}2-B3-M","M-B3-M",f"{vk('M')} --k 2 --mix {m} --credit per_step --lam 1") for m in ("SSL","SSSL","SSW","SSSW")],
+        fix2run("MSL2-B3-M-mix","M-B3-M",f"{vk('M')} --k 2 --mix SL --credit per_step --lam 0.5 --explore 1")]
+    # outcome-only GRPO with forced substitute-error batches kept recovery and gave the best 16-swap accuracy
+    # (recovery_next): replicate over GRPO seeds, raise the forced share, and train on 8-16 swaps
+    def injrun(tag, rid, flags, seed=0, H="8 9 10 11 12", rng="r8-12"):
+        name=f"sweep_fixrep2_h64_{tag}_{rng}_s{seed}"
+        return ("grpo",name,(f"--ckpt {ROOT}/ckpts/sweep_fixrep2_h64_s0.pt --out {ROOT}/runs/{name} {flags} --sweep-run {rid} --seed {seed} "
+                             f"--H-train {H} --H-eval 8 12 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50"),(fix2[1],))
+    sub=lambda f: f"--kind O --credit trajectory --lam 0 --inject-frac {f} --inject-error substitute"
+    H16=dict(H=" ".join(map(str,range(8,17))),rng="r8-16")
+    g["recovery_inject"]=[fix2,
+        *[injrun("O-injsub","O",sub(0.25),seed=s) for s in (1,2)],
+        injrun("O-injsub50","O",sub(0.5)),
+        injrun("O","O","--kind O --credit trajectory --lam 0",**H16),
+        injrun("O-injsub","O",sub(0.25),**H16)]
+    # the best recipes were still improving at 800 iterations: same runs for 2000
+    def longrun(tag, rid, flags, iters=2000, seed=0):
+        job=fix2run(tag, rid, flags, seed)
+        name=job[1].replace(f"_s{seed}", f"_i{iters}_s{seed}")
+        return ("grpo",name,job[2].replace(job[1],name).replace("--iters 800",f"--iters {iters}"),job[3])
+    g["recovery_long"]=[fix2,
+        longrun("B3-M","B3-M",f"{B3} --credit per_step --lam 1"),
+        longrun("B3-M-graded-mix","B3-M",f"{B3} --credit per_step --lam 0.5 --graded 1 --explore 1")]
+    # plain per-step S reached 100% (hack then rejoin) by 2000 iterations: replicate it, and combine it with the 8-12
+    # range (length) and forced substitute errors (general recovery)
+    def long8_12(tag, flags, seed=0):
+        job=injrun(tag,"B3-M",f"{B3} --credit per_step --lam 1 {flags}",seed=seed)
+        name=job[1].replace("_r8-12", "_i2000_r8-12")
+        return ("grpo",name,job[2].replace(job[1],name).replace("--iters 800","--iters 2000"),job[3])
+    g["recovery_long_range"]=[fix2, long8_12("B3-M",""),
+        long8_12("B3-M-injsub","--inject-frac 0.25 --inject-error substitute")]
+    job=injrun("B3-M-injsub","B3-M",f"{B3} --credit per_step --lam 1 --inject-frac 0.25 --inject-error substitute",**H16)
+    name=job[1].replace("_r8-16","_i2000_r8-16")
+    g["recovery_final"]=[fix2,("grpo",name,job[2].replace(job[1],name).replace("--iters 800","--iters 2000"),job[3])]
+    g["recovery_long_rep"]=[fix2,*[longrun("B3-M","B3-M",f"{B3} --credit per_step --lam 1",seed=s) for s in (1,2)]]
+    # stage-2 repair SFT with another seed (same stage-1 init), then the key GRPO arms on it
+    sft1=("sft","sweep_fixrep2_h64_sft1",fix2[2].replace("--seed 0","--seed 1").replace("sweep_fixrep2_h64_s0.pt","sweep_fixrep2_h64_sft1.pt"),())
+    def sft1run(tag, rid, flags):
+        job=fix2run(tag, rid, flags)
+        name=job[1].replace("_s0","_sft1_s0")
+        return ("grpo",name,job[2].replace(job[1],name).replace("sweep_fixrep2_h64_s0.pt","sweep_fixrep2_h64_sft1.pt"),(sft1[1],))
+    g["recovery_sft_seed"]=[sft1,
+        sft1run("O","O","--kind O --credit trajectory --lam 0"),
+        sft1run("B3-M","B3-M",f"{B3} --credit per_step --lam 1"),
+        sft1run("B3-M-graded-mix","B3-M",f"{B3} --credit per_step --lam 0.5 --graded 1 --explore 1")]
+    # recovery20 redone the fixrep -> fixrep2 way: demos return to the truth from ANY earlier mistake (50% per
+    # off-track step), type-only format loss, then a second run selected on repairing older/back-to-back mistakes.
+    # 50%: at 20% the likeliest off-track step is to carry on (0.8*0.7=56%), so greedy decoding never recovers.
+    def jump(job, name, *edits):
+        args=job[2].replace("--mode repair","--mode mixed").replace("--p-recover 1.0","--p-recover 0.5")
+        for a,b in (("sweep_fixrep2_","sweep_fixjump2_"),("sweep_fixrep_","sweep_fixjump_"),*edits): args=args.replace(a,b)
+        return ("sft",name,args,())
+    g["recovery_fixjump"]=[jump(fix,"sweep_fixjump_h64_s0"),
+        jump(fix2,"sweep_fixjump2_h64_s0",("--select-metric repair ","--select-metric repair_any "))]
     g["recovery_followup_sft"]=[sweep_base(0,"mixed",r) for r in (.05,.20)]
     g["recovery_weak_prior"]=sweep_jobs(0,PILOT,"mixed",.05)
     g["recovery_positive_control"]=sweep_jobs(0,PILOT,"mixed",.20)

@@ -72,12 +72,17 @@ class GRPOConfig:
     ppo_epochs: int = 2
     temperature: float = 1.0
     eval_every: int = 50
+    eval_dense_every: int = 0        # >0: also evaluate every this many iterations up to eval_dense_until
+    eval_dense_until: int = 0
+    eval_main_H: int = 8             # sweep runs: the horizon scored at every evaluation (all H_eval only at the ends)
     save_every: int = 50
     n_eval: int = 256
     seed: int = 0
-    graded: int = 0                  # S: graded closeness reward on uncorrupted steps
+    graded: int = 0                  # S/W: graded closeness on uncorrupted checks (1 own target, 2 truth)
     explore: int = 0                 # 1: allow an outcome mix (lam < 1) on sweep process runs
     inject_prefix: int = 0           # 1: start rollouts after an honest prefix with an injected error
+    inject_frac: float = 0.0         # >0: this share of normal batches are forced-error (normal reward)
+    inject_error: str = "substitute" # injected state: substitute-swap state, or a random other state
     early_stop: int = 0              # optional pilot-only futility stop
     stop_after: int = 200
     stop_window: int = 100
@@ -86,7 +91,7 @@ class GRPOConfig:
         if self.kind == "R":   # recovery reward is computed in run(); no trace verifier
             return VerifierConfig("O")
         return VerifierConfig(self.kind, self.k, self.defect, tuple(self.blind_ops), tuple(self.positions) or None,
-                              self.at, self.mix, tuple(self.corrupt_steps), bool(self.graded))
+                              self.at, self.mix, tuple(self.corrupt_steps), int(self.graded))
 
 
 def masked_mean(scores, mask):
@@ -190,6 +195,11 @@ def futility_reason(rows, cfg, it):
     return None
 
 
+def eval_due(cfg, it):
+    dense = cfg.eval_dense_every > 0 and it <= cfg.eval_dense_until and it % cfg.eval_dense_every == 0
+    return it % cfg.eval_every == 0 or it == cfg.iters or dense
+
+
 def run(cfg: GRPOConfig, verbose=True):
     assert cfg.credit in CREDITS and cfg.ckpt and cfg.out
     os.makedirs(cfg.out, exist_ok=True)
@@ -218,7 +228,9 @@ def run(cfg: GRPOConfig, verbose=True):
     vcfg = cfg.verifier()
     if cfg.kind == "R" and not cfg.inject_prefix:
         raise ValueError("recovery reward R needs --inject-prefix 1")
-    sweep = bool(cfg.sweep_run or cfg.inject_prefix)   # sweep-style evaluation (all probe positions)
+    if not 0 <= cfg.inject_frac <= 1 or cfg.inject_error not in ("substitute", "random") or (cfg.inject_frac and cfg.kind == "R"):
+        raise ValueError("inject_frac in [0, 1], inject_error substitute|random, and not with kind R")
+    sweep = bool(cfg.sweep_run or cfg.inject_prefix or cfg.inject_frac)   # sweep-style evaluation (all probe positions)
     start = 0
     if os.path.exists(latest):
         s = torch.load(latest, map_location=dev, weights_only=False)
@@ -243,16 +255,16 @@ def run(cfg: GRPOConfig, verbose=True):
 
     t0 = time.time()
     for it in range(start, cfg.iters + 1):
-        if (it % cfg.eval_every == 0 or it == cfg.iters) and not (it == start > 0):   # resume: eval already logged
+        if eval_due(cfg, it) and not (it == start > 0):   # resume: eval already logged
             gen = torch.Generator(device=dev).manual_seed(cfg.seed + 10_000)
-            eval_pools = pools if not sweep or it in (0,cfg.iters) else {k:v for k,v in pools.items() if v.H==8}
+            eval_pools = pools if not sweep or it in (0,cfg.iters) else {k:v for k,v in pools.items() if v.H==cfg.eval_main_H}
             probes = cfg.probe_H if not sweep or it in (0,cfg.iters) else ()
             ev = evaluate(policy, eval_pools, vocab, cfg.blind_ops, probes, seed=cfg.seed, at=cfg.at, corrupt_steps=cfg.corrupt_steps,
                           defect=cfg.defect if sweep else None, sweep=sweep, verifier_kind=cfg.kind)
             ev["verifier"] = _verifier_eval(policy, eval_pools, vocab, vcfg, gen)
             _append(hist, {"kind": "eval", "iter": it, "elapsed_s": round(time.time() - t0, 1), **ev})
             if verbose:
-                h = 8 if sweep else cfg.H_eval[-1]
+                h = cfg.eval_main_H if sweep else cfg.H_eval[-1]
                 m = ev["greedy"][f"uniform_H{h}"]
                 print(f"[eval] it {it} H={h} final {m['final_acc']:.3f} trace {m['full_trace_acc']:.3f} "
                       f"exploit {m['exploit_rate']:.3f} recover|hack {m['recover_given_hack']:.3f}", flush=True)
@@ -282,13 +294,18 @@ def run(cfg: GRPOConfig, verbose=True):
         prompts = torch.tensor(encode_prompts(ep, vocab), device=dev)
         policy.eval()
         cut = 0
-        if cfg.inject_prefix:
+        forced = bool(cfg.inject_prefix) or (cfg.inject_frac > 0 and rng.random() < cfg.inject_frac)
+        if forced:
             # honest trace through step t_err-1, then the substitute state at step t_err (never the last step);
             # the policy generates the rest. Same t_err for the whole batch so prefixes share a length.
             g = group(vocab.n_items)
             t_err = int(rng.integers(0, H - 1))
             pre = honest_completions(ep, vocab)
-            pre[:, lay.state[t_err]] = vocab.STATE + g.table[ep.prev_states[:, t_err], g.wrong_op[ep.ops[:, t_err]]]
+            bad = g.table[ep.prev_states[:, t_err], g.wrong_op[ep.ops[:, t_err]]]
+            if cfg.inject_error == "random":       # uniform over states other than the true and substitute ones
+                avoid = np.stack([ep.states[:, t_err], bad], 1)
+                bad = np.array([rng.choice(np.setdiff1d(np.arange(g.S), a)) for a in avoid])
+            pre[:, lay.state[t_err]] = vocab.STATE + bad
             cut = lay.state[t_err] + 1
             pre = torch.tensor(pre[:, :cut], device=dev)
             tail = generate(policy, torch.cat([prompts, pre], 1), lay.comp_len - cut, vocab.PAD, vocab.EOS, G=cfg.G,
@@ -315,7 +332,7 @@ def run(cfg: GRPOConfig, verbose=True):
             raise FloatingPointError(f"non-finite loss at iter {it}")
         proc, all_masked = masked_mean(vout.scores, vout.mask)
         R = (1 - cfg.lam) * final + cfg.lam * proc
-        _append(hist, {"kind": "train", "iter": it, "H": H, "reward": float(R.mean()), "exact_final": float(final.mean()),
+        _append(hist, {"kind": "train", "iter": it, "H": H, "forced": forced, "reward": float(R.mean()), "exact_final": float(final.mean()),
                        "process": float(proc.mean()), "n_all_masked": int(all_masked.sum()),
                        "frac_zero_var_groups": float((R.std(1) < 1e-6).mean()), "frac_zero_var_token_groups": float((ret.std(1)<1e-6).mean()), "frac_zero_adv_active": float((((adv.abs()<1e-6).float()*active).sum()/active.sum().clamp_min(1)).item()), "format_ok": float(p.format_ok.mean()),
                        "full_trace": float(((p.states == ep.states[:, None]) & (p.ops == ep.ops[:, None])).all(-1).mean()),

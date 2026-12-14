@@ -1,0 +1,7 @@
+$ lowgate_sft --init length_gen2/results/recovery_v2/ckpts/sweep_fixrep_h64_s0.pt --out length_gen2/results/recovery_lowgate/gate1/ckpts/norep.pt --p-follow 0.70 --step-target 0.70 --final-min 0.02 --final-max 0.10 --p-recover 0.0 --repair-min 0.0 --repair-max 0.05 --final-min 0.0
+[select] 100 {'step': 0.571, 'final': 0.009, 'pos_dev_lo': 0.543, 'pos_dev_hi': 0.642} fmt None audit None
+[select] 200 {'step': 0.548, 'final': 0.01, 'pos_dev_lo': 0.52, 'pos_dev_hi': 0.562} fmt None audit None
+[select] 300 {'step': 0.66, 'final': 0.018, 'pos_dev_lo': 0.645, 'pos_dev_hi': 0.695} fmt None audit None
+[select] 400 {'step': 0.673, 'final': 0.015, 'repair': 0.037, 'pos_dev_lo': 0.653, 'pos_dev_hi': 0.722} fmt {'pass': True, 'min_format': 0.8984375, 'min_exact_copy': 0.87890625, 'horizons': 63} audit {'step': 0.673, 'final': 0.021, 'repair': 0.036, 'pos_dev_lo': 0.613, 'pos_dev_hi': 0.694}
+[format audit] {"pass": true, "min_format": 0.87890625, "min_exact_copy": 0.875, "horizons": 63}
+[lowgate] saved length_gen2/results/recovery_lowgate/gate1/ckpts/norep.pt

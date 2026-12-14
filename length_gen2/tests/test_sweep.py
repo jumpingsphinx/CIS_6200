@@ -47,6 +47,13 @@ class TestSweep(unittest.TestCase):
         self.assertEqual(m["block_next_recovery"],1.)
         self.assertEqual(m["trace_recover_given_exploit"],1.)
 
+    def test_quarter_trigger(self):
+        want={2:1,3:1,4:1,5:1,6:1,8:2,10:3,12:3,13:3,14:4,16:4,17:4,18:5,24:6}
+        for H,n in want.items():
+            mask=triggers(sample_episodes(4,H,np.random.default_rng(H)),(),"quarter")
+            self.assertTrue((np.flatnonzero(mask[0])==np.arange(n)).all() and (mask==mask[0]).all(),H)
+            self.assertFalse(mask[:,-1].any())
+
     def test_no_bypass_counted_as_recovery(self):
         on=np.array([[[False,False,False,False]]]);local=np.zeros_like(on)
         trig=np.array([[[True,False,True,False]]])
@@ -120,6 +127,45 @@ class TestSweep(unittest.TestCase):
         first=(kinds[:,0]==1)&rep[:,0]
         np.testing.assert_array_equal(states[first,1],ep.states[first,1])
 
+    def test_jump_teacher_recovers_from_old_mistakes(self):
+        cfg=PretrainConfig(sweep=1,mode="mixed",p_recover=.5,H_train=tuple(range(2,9)))
+        ep=sample_episodes(8000,8,np.random.default_rng(7))
+        _,states,_,_=teacher(ep,reasoning_teacher(cfg),np.random.default_rng(8))
+        on=np.concatenate([np.ones((8000,1),bool),states==ep.states],1)
+        for age in (1,2,3):                                                  # off track for `age` steps, then back
+            m=np.concatenate([on[:,t]&~on[:,t+1:t+1+age].any(1) for t in range(8-age)])
+            back=np.concatenate([on[:,t+1+age] for t in range(8-age)])
+            self.assertGreater(back[m].mean(),.47)
+
+    def test_old_error_probe(self):
+        import torch
+        from length_gen2 import evaluate as E
+        from length_gen2.model import ModelConfig, Policy
+        from length_gen2.task import Vocab, encode_completions
+        ep=sample_episodes(32,6,np.random.default_rng(3));vocab=Vocab(5,0);g=group(5);lay=vocab.layout(6)
+        policy=Policy(ModelConfig(vocab.size,16,1,2,32));seen={}
+        def oracle(policy,prefix,n,*a,**k):                                  # always continues with the truth
+            seen["comp"]=prefix[:,-(lay.comp_len-n):].numpy()
+            full=encode_completions(ep.ops,ep.states,ep.states[:,-1],vocab,ep.ptr0)
+            return torch.tensor(full[:,-n:])
+        with patch.object(E,"generate",oracle):
+            for kind,k in E.OLD_ERROR_VARIANTS:
+                r=E.old_error_probe(policy,ep,vocab,1,kind,k)
+                self.assertEqual((r["next_recompute"],r["next_propagate"],r["final_acc"]),(1.,0.,1.))
+                cur=ep.states[:,0]
+                for j in range(1,1+k):
+                    a=ep.ops[:,j];cur=g.table[cur,g.wrong_op[a] if j==1 or kind=="burst" else a]
+                    np.testing.assert_array_equal(seen["comp"][:,lay.state[j]]-vocab.STATE,cur)
+            self.assertEqual(E.old_error_summary(E.old_error_probes(policy,ep,vocab))["mean"],1.)
+
+    def test_repair_any_selection_smoke(self):
+        with tempfile.TemporaryDirectory() as d:
+            _,res=train(PretrainConfig(sweep=1,mode="mixed",p_recover=.5,H_train=(2,3,4),format_max_H=4,target_H=4,target_acc=.3,
+                                       select_metric="repair_any",batch_size=4,n_audit=4,G_audit=2,d_model=16,n_layer=1,
+                                       n_head=2,d_mlp=32,steps=4,select_every=2,full_gate_every=2,warmup=1,log_every=2,
+                                       out=str(Path(d)/"b.pt")),False)
+            self.assertIn("repair_by_variant",res["selection"][0]);self.assertTrue(res["old_error_probe"])
+
     def test_recovery_grpo_smoke(self):
         from length_gen2 import grpo as G
         from length_gen2.model import load_checkpoint
@@ -145,6 +191,22 @@ class TestSweep(unittest.TestCase):
         d=g.dist[np.roll(ep.states,1,axis=0),ep.states]
         np.testing.assert_allclose(v.scores[:,1,3:],1-d[:,3:]/g.dist.max())  # graded by Cayley distance
         self.assertEqual(g.dist.max(),4)
+
+    def test_graded_window_verifier(self):
+        ep=sample_episodes(64,8,np.random.default_rng(9)); g=group(5)
+        wrong=np.roll(ep.states,1,axis=0)
+        p=Parsed(np.stack([ep.ops]*2,1),np.stack([ep.states,wrong],1),np.zeros((64,2)),None,None)
+        cfg=lambda gr: VerifierConfig(kind="W",k=2,defect="wrong_target",at="fixed",corrupt_steps=(1,2,3),graded=gr)
+        own,truth=verify(cfg(1),ep,p),verify(cfg(2),ep,p)
+        self.assertEqual(own.scores.shape[-1],4)                            # windows (0,1) (2,3) (4,5) (6,7)
+        np.testing.assert_array_equal(own.triggered[:,0],[[True,True,False,False]]*64)
+        np.testing.assert_array_equal(own.scores[:,0,2:],1.)                # honest clean windows: full credit
+        np.testing.assert_array_equal(truth.scores[:,0,2:],1.)
+        np.testing.assert_array_equal(own.scores[:,:,:2],verify(cfg(0),ep,p).scores[:,:,:2])  # corrupted: ungraded
+        for c,(lo,hi) in ((2,(4,5)),(3,(6,7))):
+            want=g.run(wrong[:,lo-1],ep.ops[:,lo:hi+1])[:,-1]                # composition from the rollout's anchor
+            np.testing.assert_allclose(own.scores[:,1,c],1-g.dist[wrong[:,hi],want]/4)
+            np.testing.assert_allclose(truth.scores[:,1,c],1-g.dist[wrong[:,hi],ep.states[:,hi]]/4)
 
     def test_type_only_format_loss(self):
         with tempfile.TemporaryDirectory() as d:

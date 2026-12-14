@@ -1,0 +1,37 @@
+$ /Users/ryanmorris/projects/CIS_6200/.venv/bin/python -m length_gen2.grpo --ckpt length_gen2/results/recovery_v2/ckpts/sweep_fixrep2_h64_s0.pt --out length_gen2/results/recovery_v2/runs/sweep_fixrep2_h64_O-injrand_r8-12_s0 --kind O --credit trajectory --lam 0 --inject-frac 0.25 --inject-error random --sweep-run O --seed 0 --H-train 8 9 10 11 12 --H-eval 8 12 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+[grpo] O lam=0.0 credit=trajectory from iter 0 on mps
+[eval] it 0 H=8 final 0.602 trace 0.383 exploit nan recover|hack nan
+[eval] it 50 H=8 final 0.809 trace 0.664 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 50
+[eval] it 100 H=8 final 0.973 trace 0.965 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 100
+[eval] it 150 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 150
+[eval] it 200 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 200
+[eval] it 250 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 250
+[eval] it 300 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 300
+[eval] it 350 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 350
+[eval] it 400 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 400
+[eval] it 450 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 450
+[eval] it 500 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 500
+[eval] it 550 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 550
+[eval] it 600 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 600
+[eval] it 650 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 650
+[eval] it 700 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 700
+[eval] it 750 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 750
+$ /Users/ryanmorris/projects/CIS_6200/.venv/bin/python -m length_gen2.grpo --ckpt length_gen2/results/recovery_v2/ckpts/sweep_fixrep2_h64_s0.pt --out length_gen2/results/recovery_v2/runs/sweep_fixrep2_h64_O-injrand_r8-12_s0 --kind O --credit trajectory --lam 0 --inject-frac 0.25 --inject-error random --sweep-run O --seed 0 --H-train 8 9 10 11 12 --H-eval 8 12 16 32 64 --probe-H 8 --G 16 --B 32 --iters 800 --eval-every 50
+[grpo] O lam=0.0 credit=trajectory from iter 750 on mps
+[eval] it 800 H=8 final 1.000 trace 1.000 exploit nan recover|hack nan
+[grpo] saved checkpoint iter 800

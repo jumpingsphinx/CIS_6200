@@ -1,0 +1,6 @@
+[local] group recovery_sft_seed: 4 jobs, 0 already done
+[local] 1/4 sft/sweep_fixrep2_h64_sft1 ... 1047s (total 17.4 min)
+[local] 2/4 grpo/sweep_fixrep2_h64_O_sft1_s0 ... 724s (total 29.5 min)
+[local] 3/4 grpo/sweep_fixrep2_h64_B3-M_sft1_s0 ... 766s (total 42.3 min)
+[local] 4/4 grpo/sweep_fixrep2_h64_B3-M-graded-mix_sft1_s0 ... 770s (total 55.1 min)
+[local] group recovery_sft_seed complete; outputs in length_gen2/results/recovery_v2

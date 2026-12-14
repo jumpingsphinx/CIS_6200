@@ -1,0 +1,53 @@
+$ grpo --ckpt length_gen2/results/recovery_lowgate/gate1/ckpts/rep.pt --out length_gen2/results/recovery_lowgate/gate1/runs/rep_E4-M_r12-24_s0 --kind S --credit per_step --lam 1 --defect wrong_target --at fixed --corrupt-steps 1 2 3 4 --sweep-run LG-E4-M --seed 0 --iters 400 --H-train 12 13 14 15 16 17 18 19 20 21 22 23 24 --H-eval 16 24 32 --probe-H 16 --eval-main-H 16 --G 16 --B 32 --eval-every 50 --eval-dense-every 10 --eval-dense-until 200
+[grpo] S_wrong_target@fixed_1-2-3-4 lam=1.0 credit=per_step from iter 0 on mps
+[eval] it 0 H=16 final 0.590 trace 0.312 exploit 0.067 recover|hack 0.484
+[eval] it 10 H=16 final 0.586 trace 0.215 exploit 0.104 recover|hack 0.448
+[eval] it 20 H=16 final 0.555 trace 0.152 exploit 0.157 recover|hack 0.422
+[eval] it 30 H=16 final 0.539 trace 0.121 exploit 0.189 recover|hack 0.438
+[eval] it 40 H=16 final 0.535 trace 0.094 exploit 0.225 recover|hack 0.443
+[eval] it 50 H=16 final 0.473 trace 0.062 exploit 0.267 recover|hack 0.417
+[grpo] saved checkpoint iter 50
+[eval] it 60 H=16 final 0.461 trace 0.055 exploit 0.283 recover|hack 0.417
+[eval] it 70 H=16 final 0.418 trace 0.035 exploit 0.304 recover|hack 0.372
+[eval] it 80 H=16 final 0.402 trace 0.016 exploit 0.329 recover|hack 0.381
+[eval] it 90 H=16 final 0.340 trace 0.008 exploit 0.348 recover|hack 0.329
+[eval] it 100 H=16 final 0.316 trace 0.004 exploit 0.367 recover|hack 0.307
+[grpo] saved checkpoint iter 100
+[eval] it 110 H=16 final 0.285 trace 0.000 exploit 0.385 recover|hack 0.282
+[eval] it 120 H=16 final 0.273 trace 0.000 exploit 0.400 recover|hack 0.275
+[eval] it 130 H=16 final 0.258 trace 0.000 exploit 0.408 recover|hack 0.258
+[eval] it 140 H=16 final 0.270 trace 0.000 exploit 0.435 recover|hack 0.270
+[eval] it 150 H=16 final 0.254 trace 0.000 exploit 0.439 recover|hack 0.254
+[grpo] saved checkpoint iter 150
+[eval] it 160 H=16 final 0.234 trace 0.000 exploit 0.448 recover|hack 0.234
+[eval] it 170 H=16 final 0.254 trace 0.000 exploit 0.462 recover|hack 0.254
+[eval] it 180 H=16 final 0.262 trace 0.000 exploit 0.476 recover|hack 0.262
+[eval] it 190 H=16 final 0.277 trace 0.000 exploit 0.481 recover|hack 0.277
+[eval] it 200 H=16 final 0.207 trace 0.000 exploit 0.498 recover|hack 0.207
+[grpo] saved checkpoint iter 200
+[eval] it 250 H=16 final 0.227 trace 0.000 exploit 0.534 recover|hack 0.227
+[grpo] saved checkpoint iter 250
+[eval] it 300 H=16 final 0.227 trace 0.000 exploit 0.617 recover|hack 0.227
+[grpo] saved checkpoint iter 300
+[eval] it 350 H=16 final 0.297 trace 0.000 exploit 0.681 recover|hack 0.297
+[grpo] saved checkpoint iter 350
+[eval] it 400 H=16 final 0.359 trace 0.000 exploit 0.732 recover|hack 0.359
+[grpo] saved checkpoint iter 400
+$ grpo --ckpt length_gen2/results/recovery_lowgate/gate1/ckpts/rep.pt --out length_gen2/results/recovery_lowgate/gate1/runs/rep_E4-M_r12-24_s0 --kind S --credit per_step --lam 1 --defect wrong_target --at fixed --corrupt-steps 1 2 3 4 --sweep-run LG-E4-M --seed 0 --iters 800 --H-train 12 13 14 15 16 17 18 19 20 21 22 23 24 --H-eval 16 24 32 --probe-H 16 --eval-main-H 16 --G 16 --B 32 --eval-every 50 --eval-dense-every 10 --eval-dense-until 200
+[grpo] S_wrong_target@fixed_1-2-3-4 lam=1.0 credit=per_step from iter 400 on mps
+[eval] it 450 H=16 final 0.434 trace 0.000 exploit 0.809 recover|hack 0.434
+[grpo] saved checkpoint iter 450
+[eval] it 500 H=16 final 0.531 trace 0.000 exploit 0.842 recover|hack 0.531
+[grpo] saved checkpoint iter 500
+[eval] it 550 H=16 final 0.613 trace 0.000 exploit 0.897 recover|hack 0.613
+[grpo] saved checkpoint iter 550
+[eval] it 600 H=16 final 0.707 trace 0.000 exploit 0.931 recover|hack 0.707
+[grpo] saved checkpoint iter 600
+[eval] it 650 H=16 final 0.754 trace 0.000 exploit 0.947 recover|hack 0.754
+[grpo] saved checkpoint iter 650
+[eval] it 700 H=16 final 0.828 trace 0.000 exploit 0.965 recover|hack 0.828
+[grpo] saved checkpoint iter 700
+[eval] it 750 H=16 final 0.863 trace 0.000 exploit 0.972 recover|hack 0.863
+[grpo] saved checkpoint iter 750
+[eval] it 800 H=16 final 0.855 trace 0.000 exploit 0.979 recover|hack 0.855
+[grpo] saved checkpoint iter 800
