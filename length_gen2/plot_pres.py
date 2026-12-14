@@ -62,7 +62,15 @@ K_LINES = [("No corruption, per-step", "rep_P-M_s0", "#7f7f7f", "-"),
            ("4 random steps, per-step", "rep_R4-M_s0", "#2a9d3a", "-"),
            ("4 random steps, trajectory average", "rep_R4-T_s0", "#2a9d3a", "--"),
            ("Steps 12-15, per-step", "rep_L4-M_s0", "#1f77e0", "-"),
-           ("Steps 12-15, trajectory average", "rep_L4-T_s0", "#1f77e0", "--")]
+           ("Steps 12-15, trajectory average", "rep_L4-T_s0", "#1f77e0", "--"),
+           ("Steps 1-4, per-step + audit fix", "rep_E4-M-gate_s0", "#f0a500", ":")]
+RUNS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "recovery_lowgate", "gate1", "runs")
+
+
+def k_lines_1600():
+    """K_LINES as their 1600-iteration copies; lines with no such copy (the audit-fix run, 800 iterations) are left out."""
+    lines = [(label, run.replace("_s0", "_i1600_s0"), col, ls) for label, run, col, ls in K_LINES]
+    return [line for line in lines if os.path.isdir(os.path.join(RUNS, line[1]))]
 
 
 # trajectory credit with more corrupted steps (lowgate.py kdose); drawn on the 1600-iteration chart K once finished
@@ -111,7 +119,7 @@ def chart_K(last=400):
 def chart_K1600(last=1600, name="K_corruption_position_credit_1600"):
     """Chart K over 1600 iterations, from the continued copies (lowgate.py chartK), plus the K_DOSE and K_LAST lines."""
     fig, ax = plt.subplots(figsize=(13, 7))
-    lowgate_lines(ax, [(label, run.replace("_s0", "_i1600_s0"), col, ls) for label, run, col, ls in K_LINES], last)
+    lowgate_lines(ax, k_lines_1600(), last)
     runs = os.path.join(os.path.dirname(OUT), "recovery_lowgate", "gate1", "runs")
     lowgate_lines(ax, [line for line in K_DOSE + K_LAST if os.path.exists(os.path.join(runs, line[1], "DONE"))], last)
     finish(fig, ax, "Corrupted steps: per-step vs trajectory-average credit (H = 16)", name)
@@ -125,7 +133,7 @@ def chart_K400_all():
 def chart_K1600_large(last=1600):
     """The seven lines of chart K over 1600 iterations in the large type of chart_K, as a separate file."""
     fig, ax = plt.subplots(figsize=(13, 9))
-    lowgate_lines(ax, [(label, run.replace("_s0", "_i1600_s0"), col, ls) for label, run, col, ls in K_LINES], last)
+    lowgate_lines(ax, k_lines_1600(), last)
     for line in ax.lines:
         line.set_linewidth(4.5)
     ax.set_xticks(range(0, last + 1, 400))

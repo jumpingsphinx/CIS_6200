@@ -1,0 +1,582 @@
+% =====================================================================
+%  CIS 6200: Emerging Theory of LLMs (Fall 2026)
+%  Final Report Template
+% ---------------------------------------------------------------------
+%  Due:     Monday, December 14, 2026
+%  Length:  At most 4 pages of main text. The AI use statement, What we learned, references, and appendix do not count toward the limit.
+%  Format:  ICLR 2027 (the closest venue you can submit a workshop paper to).
+%
+%  DO NOT CHANGE THE TEMPLATE. Do not edit the style files or change the margins, font size, or spacing. It is meant to be a tight template for you to learn to write concisely and effectively. Reports that change the formatting will lose points.
+%
+%  The sections below are suggestions. Feel free to change them to fit your project.
+%
+% =====================================================================
+
+\documentclass{article}
+\usepackage{iclr2027_conference,times}
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage{verbatim}
+\usepackage{xcolor}
+\usepackage{subcaption}
+\usepackage{float}
+
+
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\iclrfinalcopy % shows author names and removes line numbers
+
+% Gray placeholder text. Replace each \guide{...} with your own writing.
+\newcommand{\guide}[1]{{\leavevmode\color{black!55}\itshape #1\par}}
+\definecolor{tokbg}{gray}{0.90}
+\newcommand{\tok}[1]{{\setlength{\fboxsep}{2pt}\colorbox{tokbg}{\strut\texttt{#1}}}}
+
+\definecolor{swaponebg}{HTML}{DCEEFF}
+\definecolor{swaptwobg}{HTML}{A9CFF5}
+\definecolor{statebg}{HTML}{D9EFDF}
+
+% Packages required for appendix diagrams and tables
+\usepackage{booktabs}
+
+% Code pipeline colors
+\definecolor{codeblue}{HTML}{DCEEFF}
+\definecolor{codeblueborder}{HTML}{4779A7}
+\definecolor{codered}{HTML}{FCE3E3}
+\definecolor{coderedborder}{HTML}{B53A3A}
+\definecolor{codegray}{HTML}{EEEEEE}
+
+% Standard operation
+\newcommand{\codeop}[2]{%
+    \fcolorbox{codeblueborder}{codeblue}{%
+        \shortstack{\texttt{#1}\\\small\texttt{#2}}}}
+
+% Operation containing a verifier blind spot
+\newcommand{\blindop}[2]{%
+    \fcolorbox{coderedborder}{codered}{%
+        \shortstack{\textbf{\texttt{#1}}\\\small\texttt{#2}}}}
+
+% Input variable
+\newcommand{\codeinput}[1]{%
+    \fcolorbox{gray!70}{codegray}{\texttt{#1}}}
+
+\setlength{\intextsep}{4pt}
+\setlength{\textfloatsep}{4pt}
+\setlength{\floatsep}{4pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{0pt}
+
+
+\newcommand{\swapone}[1]{{\setlength{\fboxsep}{2pt}%
+    \colorbox{swaponebg}{\strut\texttt{#1}}}}
+\newcommand{\swaptwo}[1]{{\setlength{\fboxsep}{2pt}%
+    \colorbox{swaptwobg}{\strut\texttt{#1}}}}
+\newcommand{\state}[1]{{\setlength{\fboxsep}{2pt}%
+    \colorbox{statebg}{\strut\texttt{#1}}}}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\title{Which Process-Verifier Errors Hurt RL Training on Multi-Step Tasks?}
+
+\author{Ryan Morris \\
+\texttt{frmorris@upenn.edu}
+\And
+Laurentiu-Georgian Vasilescu \\
+\texttt{laurvas@upenn.edu}
+\And
+Ashwin Ranjan \\
+\texttt{aranjan@upenn.edu}
+}
+\begin{document}
+
+\maketitle
+\lhead{\small CIS 6200: Emerging Theory of LLMs \hfill Final Project Report}
+
+\begin{abstract}
+% \guide{Your question, what you did, and your main result.}
+Multi-step RL for LLMs is essential in enabling long-horizon capabilities for agents in domains such as coding, dialogue and research. Of particular interest are process verifiers that score each step and enable faster training convergence. While their usage is prevalent, training on signals provided by bad verifiers is known to collapse model performance on a task. In this work, we show that overall error rate can be a deceptive metric for grading these verifiers, since the same amount of error distributed uniformly across steps has no measurable impact on final performance (0.82 success on Qwen3-4B, as with a perfect verifier), but applied systematically on one kind of step it can induce a collapse in success (0.00). We call such a step, where the verifier prefers a wrong action, a blind spot. Specifically, the model reward hacks on a blind spot under a per-step credit scheme; however, trajectory-average credit provides protection as long as exploiting the blind spot makes later checks fail. Leveraging this insight, we provide an audit methodology that can identify, before training has begun, where blind spots may lie in an imperfect verifier, and a fix that keeps the speed of process supervision by using a trusted outcome signal only at the blind spots. We demonstrate our findings with a 2.7M-parameter transformer on a synthetic multi-step game and with Qwen3-4B on multi-step sequential coding tasks. Our findings underscore the need for more fine-grained scrutiny of process verifiers, and showcase how a better understanding of them can lead to practical methods for mitigating reward hacking.
+\end{abstract}
+
+\section{Introduction}
+% \guide{Motivate the problem you are addressing, why it matters, and then describe your main contributions.}
+
+Reinforcement learning with verifiable rewards (RLVR) \citep{lambert2024tulu3} is the crown jewel of LLM post-training. It first became popular as a way to nudge the output distribution of an LLM towards correct answers on problems with a single checkable result \citep{deepseek2025r1}. Then, as tasks got longer in domains like coding and math, the need for process verifiers, which score each step \citep{lightman2023verify}, became apparent \citep{cui2026swemile,yuan2026vpr}, since grading only the final result suffers from the well-known problems of sparse rewards and credit assignment \citep{sutton2018reinforcement}. Step-level rewards are now also used for agents that run experiments \citep{liu2025mlagent} and, in cases where no exact test exists, an LLM judge scores each turn of a dialogue \citep{abdulhai2025personas}. In practice, these verifiers are themselves imperfect \citep{vasilescu2026measuring}, and training on their outputs can induce reward hacking in the model \citep{gao2024designing,cheng2025pure,egashira2026delay}.
+
+Previous work has shown that, for single-answer tasks, whether success collapses depends on the pattern of verifier error and not on its average rate; random error only slows training \citep{egashira2026delay}. Audits run before training have also been introduced \citep{lyu2026which,arunkumar2026optimistic}, but they need hand-built probes or an explicit list of known loopholes. \citet{egashira2026delay} ask for diagnostics and mitigations that remain effective without full oracle access; their own mitigation, scoring every $k$-th update with the correct verifier, prevents a collapse only at $k=2$. None of this work covers multi-step tasks. This brings us to our research question: when a step-level process verifier is wrong, what decides whether training exploits the error, and can that be predicted and prevented before training? We first answer it in a synthetic permutation game, where we place blind spots at different positions and train a 2.7M-parameter transformer. We then move on to a coding task of sequential array manipulation operations, where the imperfect verifier includes misspecified unit tests and the model is Qwen3-4B.
+
+% Reduce length of main contributions here and cover in more detail later?
+Main contributions:
+
+\begin{enumerate}
+    \item The same overall error rate gives different training outcomes.
+    % Uniform error in a verifier at 23\% rate results in 0.82 task success, same as using correct tests; even one wrong operation test at the same rate (at $H=4$ this operation is about 1 step in 4, and its test is wrong about 9 times out of 10) results in 0.00 task success.
+
+    \item An analysis of how different credit assignment rules can protect against collapse when training with imperfect verifiers.
+    % A blind spot is exploited when the wrong step earns more credit than the right one. In the same setting with verifier blind spots, trajectory-average credit leads to 0.76 success, while per-step myopic credit collapses to 0.00. If the blind spot is moved to the end of the sequence then trajectory-average also collapses to 0.00, since no later check penalizes the wrong step.
+
+    \item A methodology for auditing imperfect verifiers before training, and a fix that uses a trusted outcome only at the flagged steps, while keeping training speed gains from process supervision. 
+    % Using only base model trajectory samples and trusted final outcomes, in both the toy setting and code task, the audit flagged all of the blind spots with 0 false positives. Training with the fix raises success under the wrong test from 0.01 to 0.86 at $H=8$, the same level as with correct tests.
+\end{enumerate}
+
+\section{Related Work}
+
+\citet{rad2026rate} show that under a bandit model of GRPO,
+the direction of learning is determined by the difference
+between the verifier's true positive and false positive
+rates ($\mathrm{TPR}-\mathrm{FPR}$). However, their assumption
+of shared error rates across reasoning modes overlooks
+verifiers for which this difference is positive overall
+but negative at particular steps. In the context of process
+supervision, \citet{cheng2025pure} demonstrate that replacing
+cumulative rewards with minimum future rewards can mitigate
+reward hacking. More closely related to our work,
+\citet{farquhar2025mona} show that myopic optimization can
+prevent reward hacking when earlier actions manipulate
+subsequent evaluations. We study the complementary setting
+in which immediate evaluation is flawed but subsequent
+evaluations are reliable, deriving conditions under which
+myopic credit encourages exploitation and trajectory-average
+credit prevents it.
+
+% \guide{The closest prior works and where your contribution fits relative to them. Make sure you actually briefly read the papers you add here.}
+% old longer version
+% \citet{rad2026rate} model a noisy verifier by one true-positive and one false-positive rate shared by every wrong answer, and show a sharp transition at $J=\mathrm{TPR}-\mathrm{FPR}=0$: above it, noise only rescales the speed of learning. This shared-rate assumption motivates our question, since a verifier can have high $J$ overall while accepting one particular wrong step more often than the correct one. \citet{egashira2026delay} and \citet{v2026optimistic} separate random from systematic verifier error, at the outcome level and for a process-level reward on single responses respectively. Neither matches the error rate across conditions, uses multi-step horizons, or varies the credit rule. Such blind spots occur in practice: 22.4\% of SWE-bench Verified tasks accept a wrong patch \citep{rajan2026auditing}. Usually, verifiers are judged by an overall metric \citep{zheng2024processbench,lambert2024rewardbench}; in our coding task, two verifiers with the same overall error rate train to 0.82 and 0.00 success, showing that one such metric is not enough to decide if a verifier is safe to train on.
+
+% Step-level feedback is attractive on long tasks because outcome-only signal decays with the horizon \citep{lightman2024verify, motwani2025h1}. \citet{setlur2025rewarding} argue that a step's reward should measure progress (its advantage) rather than the absolute value of the state reached, since absolute scores can favour a bad step taken from a promising state. In fact, \citet{jia2025verify} show that the advantage of any policy, estimated from outcomes, is a valid step reward; our audit compares the verifier against this quantity. \citet{balcan2026verify} separate soundness errors (accepting a wrong step) from completeness errors in learned step verifiers and use them to amplify a generator at inference time; we study the training-time counterpart, where RL can exploit soundness errors. How step verdicts become credit also matters: \citet{cheng2025pure} show that sum-form credit on a process reward model is hacked while min-form credit delays it, and \citet{farquhar2025mona} show that myopic credit prevents multi-step hacks in which an early action corrupts later evaluation, while noting that it does not help against single-step hacks. Our blind spot is such a single-step flaw with honest later verdicts, the case MONA leaves open. 
+
+% I think this belongs in setup agree
+\begin{comment}
+Our testbed is state tracking. Composing permutations in $S_5$ is $\mathrm{NC}^1$-complete, so constant-depth transformers cannot solve it in a single pass unless $\mathrm{TC}^0=\mathrm{NC}^1$ \citep{merrill2024illusion}, and transformers trained on such automata learn brittle shortcuts \citep{liu2023shortcuts}. In our hat-swap task the model writes the state after every swap, so each step is individually checkable and errors persist along the trace.
+\end{comment}
+
+% change from subsection to paragraph to preserve space?
+% \section{Experimental Framework}
+
+
+
+% \subsection{Process Verifiers and Blind Spots}
+
+
+
+% \subsection{Credit Assignment in GRPO}
+
+% \subsection{Pre-Training Verifier Audit and Mitigation}
+
+
+\section{Experimental Setup}
+We train with GRPO on two $H$-step tasks and measure held-out final-answer accuracy
+as we vary verifier errors and credit assignment. In \emph{hat-swap state tracking},
+the model predicts $s_H$ by applying swaps $(a_1,\ldots,a_H)$ to an initial permutation $s_0\in S_5$.
+Composing permutations in $S_5$ is $\mathrm{NC}^1$-complete
+\citep{merrill2024illusion}, motivating explicit intermediate states.
+Each swap and permutation is a single token. The model copies each swap, emits
+the updated state, then repeats the final state as its answer. For $H=2$,
+\[
+\resizebox{\linewidth}{!}{$
+\begin{aligned}
+\text{Input:}\quad &
+\tok{BOS}\;\state{ABCDE}\;\swapone{1,3}\;\swapone{2,5}\;\tok{THINK} \\
+\text{Output:}\quad &
+\underbrace{\swapone{1,3}\;\state{CBADE}}_{\text{Step 1}}\;
+\underbrace{\swapone{2,5}\;\state{CEADB}}_{\text{Step 2}}\;
+\tok{END\_THINK}\;
+\underbrace{\state{CEADB}}_{\text{Answer } \hat y}\;
+\tok{EOS}
+\end{aligned}
+\quad
+\left|
+\begin{array}{@{\;}l@{\;}l@{}}
+\swapone{1,3} & \text{Swap token } \\
+\state{CBADE} & \text{Permutation token} \\
+\tok{EOS} & \text{Special token}
+\end{array}
+\right.
+$}
+\]
+Before GRPO, we train a randomly initialized 2.7M-parameter decoder-only transformer with
+supervised fine-tuning (SFT) on correct trajectories alone or with additional
+examples of recovery from injected errors. SFT yields $\geq 85\%$ format compliance
+and $\sim 80\%$ per-step accuracy. At each corrupted step, the verifier rewards
+a fixed alternative swap (e.g., swapping 1 and 4 when asked to swap 1 and 3).
+
+In \emph{sequential Python coding}, Qwen3-4B writes $H\in\{4,8,16\}$ chained list
+functions in one completion (Appendix~\ref{app:code_setup}, Figure~\ref{fig:code_pipeline}).
+Each function applies one of 15 primitives to the preceding output. We test cumulative
+outputs on 16 inputs using correct, randomly flipped, incomplete, or systematically
+wrong tests (Table~\ref{tab:code_verifiers}). Wrong tests expect \texttt{int(x/k)}
+instead of \texttt{x//k} at the single \texttt{floor\_div} step. Later tests check
+the correct cumulative output. We train for 100 GRPO iterations with LoRA ($r=16$),
+no SFT, and one seed per configuration. We average the last three evaluations
+on 64 held-out tasks with four samples each and correct tests (standard error
+$\approx 3\%$).
+
+In both tasks, \emph{per-step credit} uses the local verdict $v_t$, while
+\emph{trajectory-average credit} assigns every step the mean verdict.
+For $\lambda\in[0,1]$, the resulting rewards are
+\[
+R^{\text{step}}_t(\tau)=(1-\lambda)r_{\text{final}}+\lambda v_t,
+\qquad
+R^{\text{traj}}(\tau)=(1-\lambda)r_{\text{final}}+
+\frac{\lambda}{H}\sum_{t=1}^{H}v_t.
+\]
+
+\section{Results}
+\label{sec:code}
+\paragraph{Systematic vs.\ Random Errors.}
+At matched error rates, systematic errors sharply reduce success under per-step credit.
+After 400 GRPO iterations on $H=16$ hat swaps, corrupting four random steps yields
+near-oracle success (94.9\%), compared with 12.1\% for fixed steps 1--4
+(Figure~\ref{fig:credit}). In coding ($H=4$), randomly flipping 23\% of verdicts
+matches correct tests at 82\% success. Wrong tests at the same error rate reduce
+success from 69\% before training to 0\%, with \texttt{int(x/k)} used at every
+\texttt{floor\_div} step (Table~\ref{tab:code}).
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{\textbf{Sequential coding success (\%) with Qwen3-4B.} The audit gate
+replaces flagged verdicts with the trusted final outcome.}
+\label{tab:code}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Training signal & $H=4$ & $H=8$ & $H=16$ \\
+\midrule
+Base model (no training)               & 69 & 46 & 24 \\
+Outcome only ($\lambda=0$)             & 84 & 81 & 50 \\
+Correct tests, per-step                & 82 & 83 & 61 \\
+Correct tests, trajectory-average      & 81 & 77 & 54 \\
+Random flips ($p=0.23$), per-step      & 82 & -- & -- \\
+\midrule
+Wrong tests, per-step                  & \textbf{0} & \textbf{1} & \textbf{7} \\
+Wrong tests, trajectory-average        & 76 & 79 & 50 \\
+Wrong tests, per-step + audit gate     & -- & \textbf{86} & 53 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Credit Assignment and Blind Spot Position.}
+Per-step credit generally learns faster, but early hat-swap corruption impedes
+learning immediately. Late corruption (steps 12--15) allows success to reach
+59.8\% at iteration 100 before falling to 2.7\% by iteration 400, consistent with
+our first-update analysis (Appendix~\ref{app:theory}). Trajectory-average credit
+reaches 96.5\% and 95.3\% under early and late corruption, respectively, and avoids
+collapse even with steps 1--12 (75\%) corrupted.
+
+In coding, per-step success falls to 0\%, 1\%, and 7\% at $H=4,8,16$, respectively.
+Trajectory-average success stays within eight points of correct tests because
+exploiting the blind spot lowers later scores. At $H=8$, the mean verifier reward
+falls from 62\% to 44\% as per-step training improves the blind step's score at
+the expense of every later test. In both tasks, corrupting the final step removes
+this protection. Placing \texttt{floor\_div} last ($V_H=0$) reduces
+trajectory-average success from 68\% to 0\%.
+
+\begin{figure}[!t]
+    \centering
+    \begin{minipage}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+        {img/K_corruption_position_credit.png}
+        \caption{\textbf{Blind spot position and credit assignment.}
+     }
+        \label{fig:credit}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.49\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+        {img/I_per_step_verifier_types_1600_large.png}
+        \caption{\textbf{Verifier choice and recovery.}}
+        \label{fig:verifier}
+    \end{minipage}
+\end{figure}
+
+\paragraph{Verifier Choice and Recovery.}
+With recovery SFT, per-step credit, and a global-state verifier corrupted at
+steps 1--4, hat-swap success rebounds from 12.1\% at iteration 400 to 95.7\% at
+iteration 1,600 (Figure~\ref{fig:verifier}). The model repairs errors after
+exploiting 99.2\% of corrupted checks, producing no fully correct traces.
+Qwen3-4B never repairs the blind step. At $H=8$, it uses the wrong interpretation
+98\% of the time and succeeds on 1\% of tasks. Incomplete \texttt{chunk\_sum}
+tests accept both interpretations and show no exploitation, but success plateaus
+at 74\% versus 89\% with complete tests.
+
+\paragraph{Pre-Training Audit.}
+We audit base-model samples using verifier verdicts and trusted final outcomes.
+Among samples passing all earlier checks, $d$ is the step's acceptance rate
+for incorrect final answers minus that for correct ones. A sound verifier
+should give $d<0$. For coding, we preset a threshold of
+$\mathrm{mean}(d)/\mathrm{SE}(d)\geq 3$ across at least 10 tasks per operation.
+On 200 fresh tasks at $H=8$ and $H=16$, the audit flags only \texttt{floor\_div}
+under wrong tests and nothing under correct tests. Replacing flagged verdicts
+with the trusted outcome raises success from 1\% to 86\% at $H=8$ (83\% with
+correct tests) and from 7\% to 53\% at $H=16$ (50\% outcome-only, 61\% with
+correct tests). \emph{[Insert hat-swap audit detections, false positives, and
+success before and after gating.]}
+
+\section{Discussion}
+% \guide{Add some discussion on the limitations of your work, and what are possible future directions. You can also use this section to discuss your key findings.}
+
+\section*{AI Use Statement}
+\guide{Concretely describe the AI tools you used and how. You are encouraged to use tools, the purpose of this is to understand where they were most helpful. This does not count towards the page limit.}
+
+AI Coding Agents (Claude Opus 5.5, primarily) were used with human direction to design and manage our toy and coding experiments. We found the use of AI coding agents to be very effective for quickly iterating experiments. For example, the SFT checkpoints were changed many times to allow for recovery to be properly explored in the toy task. We specified ideas for changing the SFT (adding different 
+
+Multiple AI models (OpenAI Astra 6.3, Claude Opus 5.5) were used for formatting, copy-editing, and providing content feedback this report. While we wrote first pass attempts, our initial writing was supplemented with AI-generated text bound by the restrict of what we had already wrote. All AI-assisted text in this report was thoroughly-reviewed by all three team members for accuracy to the experiment and our work.
+
+\section*{What We Learned}
+\guide{In a few sentences (or longer if you want), describe what you learned from this project (about the topic or about doing research). You can also add here anything you would like my help on to make this project into a workshop or conference paper. This does not count towards the page limit.}
+
+We learned a lot about RL for LLMs throughout this project. Different gradient estimators, including the math behind REINFORCE, were studied extensively for intuition regarding what is likely to happen in our experimental results. These proofs are very similar to what is in Rate or Fate and heavily involve the math we covered in class. This was important to helping solidify our understanding of the topic from class, and our further work here made its way into the appendix. 
+
+We also learned a lot about good experiment design in research. The final figures included in our report came through many iterations of tinkering, 
+
+We would like help on making this into a workshop paper, [finish]
+
+\bibliography{report} % Add references to report.bib
+\bibliographystyle{iclr2027_conference}
+\clearpage
+\appendix
+\section{Theoretical Analysis}
+\label{app:theory}
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.98\linewidth}
+
+\textbf{(a) Expected parameter update under per-step credit.}
+
+Let $a_i \sim \mathrm{Bernoulli}(p_i)$, where
+$p_i=\sigma(\theta_i)$ denotes the probability of taking
+the correct action at step $i$. Let $S_i$ denote the
+probability of reaching step $i$ on track, $\epsilon_i$
+the verifier's false negative rate, and $b_i$ its false
+positive rate conditional on being on track. We assume
+that off-track states receive zero reward.
+
+Under per-step REINFORCE, the parameter update is
+$\Delta\theta_i = \frac{\eta}{H}v_i
+\nabla_{\theta_i}\log q_\theta(a_i)$. Taking expectations,
+\begin{align*}
+\dot{\theta}_i
+&= \frac{\mathbb{E}[\Delta\theta_i]}{\eta} \\
+&= \frac{1}{H}\mathbb{E}_{a,v}
+    \left[v_i\nabla_{\theta_i}\log q_\theta(a_i)\right] \\
+&= \frac{1}{H}\mathbb{E}_{a,v}
+    \left[v_i\nabla_{\theta_i}
+    \left(a_i\log p_i+(1-a_i)\log(1-p_i)\right)\right] \\
+&= \frac{1}{H}\mathbb{E}_{a,v}
+    \left[v_i\left(\frac{a_i}{p_i}
+    -\frac{1-a_i}{1-p_i}\right)p_i(1-p_i)\right] \\
+&= \frac{1}{H}\mathbb{E}_{a,v}
+    \left[v_i(a_i-p_i)\right] \\
+&= \frac{S_i}{H}\mathbb{E}_{a_i}
+    \left[\left(a_i(1-\epsilon_i)+(1-a_i)b_i\right)
+    (a_i-p_i)\right] \\
+&= \frac{S_i}{H}
+    \left[p_i(1-\epsilon_i)(1-p_i)
+    -(1-p_i)b_ip_i\right].
+\end{align*}
+\[
+\boxed{
+\dot{\theta}_i
+= \frac{S_i}{H}p_i(1-p_i)(1-\epsilon_i-b_i)
+}
+\]
+
+\textbf{(b) Evolution of task success.}
+
+Task success requires all $H$ actions to be correct,
+giving $\alpha_\theta=\prod_{j=1}^{H}p_j$. Differentiating
+with respect to $\theta_i$ yields
+\[
+\frac{\partial\alpha_\theta}{\partial\theta_i}
+= \left(\prod_{j\neq i}p_j\right)p_i(1-p_i)
+= \alpha_\theta(1-p_i).
+\]
+Applying the chain rule and substituting the result from (a),
+\begin{align*}
+\frac{\mathrm{d}\alpha_\theta}{\mathrm{d}t}
+&= (\nabla_\theta\alpha_\theta)^\top\dot{\theta} \\
+&= \alpha_\theta\sum_{i=1}^{H}(1-p_i)\dot{\theta}_i.
+\end{align*}
+\[
+\boxed{
+\frac{\mathrm{d}\alpha_\theta}{\mathrm{d}t}
+= \frac{\alpha_\theta}{H}
+\sum_{i=1}^{H}S_i p_i(1-p_i)^2
+\underbrace{(1-\epsilon_i-b_i)}_{\text{Local signal}}
+}
+\]
+
+\textbf{(c) Extension to trajectory-average credit.}
+
+Under trajectory-average credit,
+$R(\tau)=\frac{1}{H}\sum_{k=1}^{H}v_k$.
+Past rewards ($k<i$) vanish in expectation by causality.
+Let $V_i$ denote the expected sum of future verifier
+rewards conditional on remaining on track after step $i$.
+Future rewards contribute an additional
+$S_i p_i(1-p_i)V_i/H$ to the expected parameter update,
+yielding
+\[
+\boxed{
+\frac{\mathrm{d}\alpha_\theta}{\mathrm{d}t}
+= \frac{\alpha_\theta}{H}
+\sum_{i=1}^{H}S_i p_i(1-p_i)^2
+\underbrace{(1-\epsilon_i-b_i+V_i)}_{\text{Local + downstream signal}}
+}
+\]
+
+\end{minipage}
+\caption{\textbf{Learning dynamics under imperfect process
+verification.} Under per-step credit, a blind spot reverses
+the local learning signal whenever $b_i>1-\epsilon_i$.
+Trajectory-average credit can offset this reversal through
+future rewards $V_i$. This protection disappears at the
+final step, where $V_H=0$.}
+\label{fig:credit_proof}
+\end{figure}
+
+
+\section{Length Generalization}
+\label{app:lengthgen}
+    \begin{minipage}[t]{0.75\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+        {img/E_length_generalization_wide.png}
+        \caption{\textbf{Length generalization.}}
+        \label{fig:length}
+    \end{minipage}
+% \section{Appendix}
+% \guide{Optional: Add any additional proofs, experiments, or details.}
+\paragraph{Length Generalization.}
+Despite near-perfect performance over the training horizon,
+generalization to longer sequences remains limited. Appendix figure \ref{fig:length} shows that when GRPO is extended to lengths 2-6 and 10-16, the internal unseen length (8) shows strong generalization across all verifiers, but generalization is limited for values of $H$ greater than 16 and approaching zero at $H = 24$, despite being trained on the correct format lengths up to 64. Importantly, training on the SFT run which was formatted to output only one correct token was not successful at all, showing the importance of the chain of thought approach for complex problems such as $S_5$ permutation composition.
+
+\section{Sequential Python Coding Experiment Setup}
+\label{app:code_setup}
+
+\paragraph{Task Construction.}
+Each task consists of $H \in \{4,8,16\}$ sequential Python
+list operations sampled from a vocabulary of 15 primitives,
+with no consecutive repetitions. The model generates all
+$H$ functions in a single completion, where each function
+takes the preceding function's output as its input.
+This construction allows intermediate errors to propagate
+through subsequent operations and provides a controlled
+setting for studying verifier blind spots.
+
+\begin{figure}[htbp]
+    \centering
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{@{}ccccccccc@{}}
+        & & & &
+        \textcolor{coderedborder}{
+            \shortstack{
+                \textbf{Two interpretations}\\
+                \texttt{x//k} vs.\ \texttt{int(x/k)}
+            }}
+        & & & & \\
+
+        & & & &
+        \textcolor{coderedborder}{$\downarrow$}
+        & & & & \\
+
+        \codeinput{xs} &
+        $\longrightarrow$ &
+        \codeop{step\_1}{keep\_ge} &
+        $\longrightarrow$ &
+        \blindop{step\_2}{floor\_div} &
+        \textcolor{coderedborder}{$\longrightarrow$} &
+        \codeop{step\_3}{run\_sum} &
+        \textcolor{coderedborder}{$\cdots\longrightarrow$} &
+        \codeop{step\_H}{rotate} \\
+
+        & & $\downarrow$ & &
+        \textcolor{coderedborder}{$\downarrow$} & &
+        $\downarrow$ & & $\downarrow$ \\
+
+        & & $v_1$: honest & &
+        \textcolor{coderedborder}{$v_2$: wrong target} & &
+        $v_3$: honest & & $v_H$: honest
+    \end{tabular}%
+    }
+    \caption{\textbf{Sequential Python coding task with a
+    verifier blind spot.} Each operation transforms the
+    preceding state. At step 2, the verifier rewards an
+    incorrect interpretation of integer division.
+    Subsequent verifiers evaluate against the correct
+    cumulative state, allowing errors introduced at the
+    blind spot to incur downstream penalties.}
+    \label{fig:code_pipeline}
+\end{figure}
+
+\paragraph{Model and Training.}
+We fine-tune Qwen3-4B using low-rank adaptation (LoRA)
+with rank $r=16$ and GRPO for 100 iterations. We use
+a batch size of $B=8$, group size of $G=8$, and KL
+regularization coefficient $\beta=0.02$.
+
+\paragraph{Process Verification and Credit Assignment.}
+At each step $t$, the verifier $v_t$ evaluates the
+cumulative program output on 16 test inputs. Under
+\emph{per-step credit}, the advantage $A_t$ is assigned
+to the tokens implementing \texttt{step\_t}. Under
+\emph{trajectory-average credit}, the mean verifier score
+$\bar{v}=\frac{1}{H}\sum_{t=1}^{H}v_t$ determines the
+advantage assigned to all tokens in the completion.
+
+\paragraph{Verifier Conditions.}
+We consider four verifier conditions that isolate the
+effects of random noise, incomplete test coverage, and
+systematically incorrect supervision. All models are
+evaluated against the complete, correct test suite,
+independently of the verifier used during training.
+
+\begin{table}[htbp]
+    \centering
+    \caption{\textbf{Verifier conditions for sequential
+    Python coding experiments.} Random flips are calibrated
+    to match the overall error rate of the systematically
+    incorrect verifier.}
+    \label{tab:code_verifiers}
+    \begin{tabular}{@{}p{0.22\linewidth}p{0.72\linewidth}@{}}
+        \toprule
+        \textbf{Verifier} & \textbf{Description} \\
+        \midrule
+        Oracle &
+        Complete and correct unit tests at every step. \\
+        \addlinespace
+        Random Flips &
+        Each oracle verdict is independently flipped with
+        probability $p=0.23$. \\
+        \addlinespace
+        Incomplete &
+        Boundary inputs are omitted from the
+        \texttt{chunk\_sum} tests, allowing both correct
+        and incorrect implementations to pass. \\
+        \addlinespace
+        Wrong &
+        The \texttt{floor\_div} tests reward an incorrect
+        interpretation of integer division. Subsequent
+        tests retain the correct cumulative target. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+\vspace{0.5in}
+
+\section{Figure 1 Through 1600 Iterations}
+\includegraphics[width=\linewidth]{img/K_corruption_position_credit_1600.png}
+
+%% Full ablations of hat experiment
+
+\end{document}

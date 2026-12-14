@@ -10,6 +10,9 @@ Credit (the return each completion token is credited with, before group standard
   per_step    (1 - lam) * exact_final + lam * score of the check whose span holds the token's step
   rtg         (1 - lam) * exact_final + lam * sum of r_c over checks ending at or after the token's step,
               r_c = score_c * mask_c / n_graded (so the first token's return equals R)
+Gate (--gate-steps, per_step only): the tokens of the listed steps get exact_final instead of their check's
+score, so a step an audit flagged is credited with the trusted final result and every other step with its
+own check (length_gen2/outcome_audit.py writes the list).
 Tail tokens (END_THINK, final answer, EOS) belong to no step and get only the outcome component under
 per_step / rtg. Advantages: returns are standardized across the G rollouts of a prompt at each token
 position, (x - mean) / std, and set to 0 where std < 1e-6 (zero-variance groups). For trajectory credit
@@ -56,6 +59,7 @@ class GRPOConfig:
     positions: tuple = ()            # partial-state S
     at: str = "ops"                  # defect trigger: blind swaps (ops) or a fixed step (begin / end)
     corrupt_steps: tuple = ()
+    gate_steps: tuple = ()           # 1-indexed steps credited with the trusted final result instead of their check (per_step)
     flip_p: float = 0.0              # defect "flip": chance that each verdict is flipped at random
     sweep_run: str = ""
     mix: str = "SLW"                 # kind M: window check types to draw from
@@ -101,8 +105,11 @@ def masked_mean(scores, mask):
     return np.where(n > 0, (scores * mask).sum(-1) / np.maximum(n, 1), 0.0), n == 0
 
 
-def token_returns(final, vout, lam, credit, tok_step):
-    """Per-token returns [N, G, L] (see module docstring). tok_step [L] maps tokens to steps (H = tail)."""
+def token_returns(final, vout, lam, credit, tok_step, gate_steps=()):
+    """Per-token returns [N, G, L] (see module docstring). tok_step [L] maps tokens to steps (H = tail).
+    gate_steps: 1-indexed steps whose tokens get exact_final instead (per_step credit only)."""
+    if len(gate_steps) and credit != "per_step":
+        raise ValueError("gate_steps needs per_step credit")
     proc, _ = masked_mean(vout.scores, vout.mask)
     L = len(tok_step)
     if credit == "trajectory":
@@ -119,7 +126,11 @@ def token_returns(final, vout, lam, credit, tok_step):
         part = np.einsum("ngc,cl->ngl", r, (hi[:, None] >= step).astype(float))
     else:
         raise ValueError(credit)
-    return (1 - lam) * final[..., None] + lam * part
+    ret = (1 - lam) * final[..., None] + lam * part
+    if len(gate_steps):
+        gated = np.isin(tok_step, np.asarray(gate_steps) - 1)                  # [L]
+        ret = np.where(gated, final[..., None], ret)
+    return ret
 
 
 def group_advantages(returns, eps=1e-6):
@@ -227,6 +238,8 @@ def run(cfg: GRPOConfig, verbose=True):
     ref.eval().requires_grad_(False)
     opt = torch.optim.Adam(policy.parameters(), lr=cfg.lr)
     vcfg = cfg.verifier()
+    if cfg.gate_steps and (cfg.credit != "per_step" or min(cfg.gate_steps) < 1 or max(cfg.gate_steps) > min(cfg.H_train)):
+        raise ValueError("gate_steps: per_step credit, 1-indexed steps within the training horizon")
     if cfg.kind == "R" and not cfg.inject_prefix:
         raise ValueError("recovery reward R needs --inject-prefix 1")
     if not 0 <= cfg.inject_frac <= 1 or cfg.inject_error not in ("substitute", "random") or (cfg.inject_frac and cfg.kind == "R"):
@@ -252,7 +265,8 @@ def run(cfg: GRPOConfig, verbose=True):
         json.dump({**asdict(cfg), **prov}, f, indent=1)
     pools = heldout_pools(cfg.H_eval, cfg.n_eval, vocab.n_items, vocab.n_ptrs)
     if verbose:
-        print(f"[grpo] {vcfg.name} lam={cfg.lam} credit={cfg.credit} from iter {start} on {dev}", flush=True)
+        gate = f" gate={'-'.join(map(str, cfg.gate_steps))}" if cfg.gate_steps else ""
+        print(f"[grpo] {vcfg.name} lam={cfg.lam} credit={cfg.credit}{gate} from iter {start} on {dev}", flush=True)
 
     t0 = time.time()
     for it in range(start, cfg.iters + 1):
@@ -322,7 +336,7 @@ def run(cfg: GRPOConfig, verbose=True):
         else:
             vout = verify(vcfg, ep, p, rng)   # flips continue the per-iteration stream: exact resume
         final = exact_final(ep, p)
-        ret = token_returns(final, vout, cfg.lam, cfg.credit, lay.tok_step)
+        ret = token_returns(final, vout, cfg.lam, cfg.credit, lay.tok_step, cfg.gate_steps)
         adv = torch.tensor(group_advantages(ret).reshape(cfg.B * cfg.G, -1), device=dev)
         act = p.active.reshape(cfg.B * cfg.G, -1).copy()
         act[:, :cut] = False                                                       # injected prefix is not the policy's

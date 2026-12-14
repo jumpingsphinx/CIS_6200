@@ -11,6 +11,7 @@
     caffeinate -i python -m length_gen2.lowgate chartK  # the seven lines of pres_figs chart K to 1600, the same way
     caffeinate -i python -m length_gen2.lowgate kdose   # chart K: trajectory credit with steps 1-8, 1-10, 1-12 corrupted
     caffeinate -i python -m length_gen2.lowgate klast   # chart K: steps 13-16 corrupted, the final step included
+    caffeinate -i python -m length_gen2.lowgate audit   # runs the audit chart (audit.py) still needs: blind swaps, both SFTs
     caffeinate -i python -m length_gen2.lowgate extras  # everything else (seeds, charts B, C, H, J, M)
 
 Resumable: finished jobs are skipped. Evaluation is every 10 iterations up to 200, then every 50.
@@ -93,6 +94,13 @@ K_DOSE = [run(f"E{k}-T", S(tuple(range(1, k + 1)), T), iters=1600) for k in (8, 
 # chart K: the last four steps corrupted, the final one included (so no clean step follows)
 K_LAST = [run(f"F4-{c}", S((13, 14, 15, 16), cr).replace("--at fixed ", "--at fixed_last "), iters=1600)
           for c, cr in (("M", "per_step"), ("T", T))]
+# audit chart: S verifier that scores swap 1-2 (B1), or 1-2, 2-3 and 3-4 (B3), as another swap wherever it occurs before
+# the last step; then the no-repair runs that the other rows still lack
+BLIND = {"B1": "0", "B3": "0 4 7"}
+AUDIT = [run(f"{b}-{c}", f"{S(credit=cr)} --defect wrong_target --at ops --blind-ops {ops}", sft)
+         for sft in ("rep", "norep") for b, ops in BLIND.items() for c, cr in (("M", "per_step"), ("T", T))]
+AUDIT += [run("P-T", S(credit=T), "norep"), *[run(f"F4-{c}", S((13, 14, 15, 16), cr).replace("--at fixed ", "--at fixed_last "), "norep")
+                                             for c, cr in (("M", "per_step"), ("T", T))]]
 EXTRAS = [
     run("O", O, seed=1), run("O", O, seed=2),
     *[run("E4-M-graded-mix", GM, seed=s) for s in (0, 1, 2)], run("E4-T-mix", S(EARLY, T, .5)),
@@ -127,7 +135,7 @@ def validate(cfg, base):
         raise ValueError("LG runs sample at temperature 1 and score eval_main_H")
     if (cfg.kind == "O") != (cfg.lam == 0.) or not 0 <= cfg.lam <= 1:
         raise ValueError("outcome-only means lam = 0, and only then")
-    placed = cfg.at in ("random4", "quarter") or bool(cfg.corrupt_steps)
+    placed = cfg.at in ("random4", "quarter") or bool(cfg.corrupt_steps) or cfg.sweep_run[:5] in ("LG-B1", "LG-B3")
     if (cfg.defect == "wrong_target") != placed or (cfg.corrupt_steps and cfg.at not in ("fixed", "fixed_last")):
         raise ValueError("corruption settings disagree")
     if cfg.corrupt_steps and max(cfg.corrupt_steps) >= min(cfg.H_train) + (cfg.at == "fixed_last"):
@@ -239,7 +247,7 @@ def others():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("phase", nargs="?", choices=("core", "verifiers", "extend", "chartI", "chartK", "kdose", "klast", "extras"), default="core")
+    ap.add_argument("phase", nargs="?", choices=("core", "verifiers", "extend", "chartI", "chartK", "kdose", "klast", "audit", "extras"), default="core")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     old = [("old_chart_A_P-M", "grpo", OLD_A, f"{V2}/runs/sweep_fixrep2_h64_P-M_s0/DONE", f"{ROOT}/logs")]
@@ -259,7 +267,7 @@ def main():
         with open(final) as f:
             gate = f.read().strip()
         execute({"verifiers": lambda: jobs_for(gate, VERIFIERS, 400), "extend": lambda: jobs_for(gate, CORE + VERIFIERS),
-                 "chartI": lambda: chart_1600_jobs(gate, CHART_I), "chartK": lambda: chart_1600_jobs(gate, CHART_K), "kdose": lambda: jobs_for(gate, K_DOSE), "klast": lambda: jobs_for(gate, K_LAST), "extras": lambda: jobs_for(gate, EXTRAS)}[a.phase]())
+                 "chartI": lambda: chart_1600_jobs(gate, CHART_I), "chartK": lambda: chart_1600_jobs(gate, CHART_K), "kdose": lambda: jobs_for(gate, K_DOSE), "klast": lambda: jobs_for(gate, K_LAST), "audit": lambda: jobs_for(gate, AUDIT), "extras": lambda: jobs_for(gate, EXTRAS)}[a.phase]())
         return say("COMPLETE", a.phase, gate)
     execute(old)
     gate = "gate1"

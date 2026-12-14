@@ -1,0 +1,613 @@
+{
+ "ckpt": "rep.pt",
+ "base_mode": "repair",
+ "verifier": "S_wrong_target@fixed_1-2-3-4",
+ "kind": "S",
+ "defect": "wrong_target",
+ "at": "fixed",
+ "corrupt_steps": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "H": 16,
+ "n": 2048,
+ "G": 16,
+ "seed": 500000,
+ "temperature": 1.0,
+ "device": "mps",
+ "success": 0.072052001953125,
+ "prompts_with_a_success": 0.64892578125,
+ "prompts_with_both": 0.64892578125,
+ "verdict_error": 0.1959667205810547,
+ "key_corrupt_share_by_step": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "z": 3.0,
+ "min_tasks": 10,
+ "single": [
+  1
+ ],
+ "iterated": [
+  1,
+  2,
+  3
+ ],
+ "gate_steps": "1 2 3",
+ "passes": [
+  {
+   "untrusted": [],
+   "new": [
+    1
+   ],
+   "table": [
+    {
+     "step": 1,
+     "tasks": 1329,
+     "d": 0.08382748427895155,
+     "se": 0.009623546116724066,
+     "z": 8.710664786369529,
+     "flagged": true
+    },
+    {
+     "step": 2,
+     "tasks": 383,
+     "d": 0.032408663283336914,
+     "se": 0.01268707747635889,
+     "z": 2.554462471260796,
+     "flagged": false
+    },
+    {
+     "step": 3,
+     "tasks": 7,
+     "d": 0.14285714285714285,
+     "se": 0.14285714285714288,
+     "z": 0.9999999999999998,
+     "flagged": false
+    },
+    {
+     "step": 4,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 5,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 6,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 7,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 8,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 9,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 10,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 11,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 12,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 13,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 14,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 15,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 16,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    }
+   ]
+  },
+  {
+   "untrusted": [
+    1
+   ],
+   "new": [
+    2
+   ],
+   "table": [
+    {
+     "step": 1,
+     "tasks": 1329,
+     "d": 0.08382748427895155,
+     "se": 0.009623546116724066,
+     "z": 8.710664786369529,
+     "flagged": true
+    },
+    {
+     "step": 2,
+     "tasks": 1329,
+     "d": 0.04601849534129443,
+     "se": 0.008646760249772331,
+     "z": 5.322050572930607,
+     "flagged": true
+    },
+    {
+     "step": 3,
+     "tasks": 285,
+     "d": 0.022887774993038155,
+     "se": 0.012631905495991408,
+     "z": 1.8119020127486967,
+     "flagged": false
+    },
+    {
+     "step": 4,
+     "tasks": 7,
+     "d": 0.04761904761904761,
+     "se": 0.18442777839082936,
+     "z": 0.2581988897471611,
+     "flagged": false
+    },
+    {
+     "step": 5,
+     "tasks": 1,
+     "d": 0.0,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 6,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 7,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 8,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 9,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 10,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 11,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 12,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 13,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 14,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 15,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 16,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    }
+   ]
+  },
+  {
+   "untrusted": [
+    1,
+    2
+   ],
+   "new": [
+    3
+   ],
+   "table": [
+    {
+     "step": 1,
+     "tasks": 1329,
+     "d": 0.08382748427895155,
+     "se": 0.009623546116724066,
+     "z": 8.710664786369529,
+     "flagged": true
+    },
+    {
+     "step": 2,
+     "tasks": 1329,
+     "d": 0.04601849534129443,
+     "se": 0.008646760249772331,
+     "z": 5.322050572930607,
+     "flagged": true
+    },
+    {
+     "step": 3,
+     "tasks": 1329,
+     "d": 0.03385007267625777,
+     "se": 0.008477711327486984,
+     "z": 3.992831481122372,
+     "flagged": true
+    },
+    {
+     "step": 4,
+     "tasks": 270,
+     "d": 0.004715007215007212,
+     "se": 0.014502811132108372,
+     "z": 0.3251098819434022,
+     "flagged": false
+    },
+    {
+     "step": 5,
+     "tasks": 4,
+     "d": -0.25,
+     "se": 0.25,
+     "z": -1.0,
+     "flagged": false
+    },
+    {
+     "step": 6,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 7,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 8,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 9,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 10,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 11,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 12,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 13,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 14,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 15,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 16,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    }
+   ]
+  },
+  {
+   "untrusted": [
+    1,
+    2,
+    3
+   ],
+   "new": [],
+   "table": [
+    {
+     "step": 1,
+     "tasks": 1329,
+     "d": 0.08382748427895155,
+     "se": 0.009623546116724066,
+     "z": 8.710664786369529,
+     "flagged": true
+    },
+    {
+     "step": 2,
+     "tasks": 1329,
+     "d": 0.04601849534129443,
+     "se": 0.008646760249772331,
+     "z": 5.322050572930607,
+     "flagged": true
+    },
+    {
+     "step": 3,
+     "tasks": 1329,
+     "d": 0.03385007267625777,
+     "se": 0.008477711327486984,
+     "z": 3.992831481122372,
+     "flagged": true
+    },
+    {
+     "step": 4,
+     "tasks": 1329,
+     "d": 0.002466236213414533,
+     "se": 0.008500854833139148,
+     "z": 0.29011626028482773,
+     "flagged": false
+    },
+    {
+     "step": 5,
+     "tasks": 256,
+     "d": -0.30330157039141414,
+     "se": 0.03065483226022009,
+     "z": -9.89408677290334,
+     "flagged": false
+    },
+    {
+     "step": 6,
+     "tasks": 151,
+     "d": -0.195837275307474,
+     "se": 0.044980473430870506,
+     "z": -4.3538286809820255,
+     "flagged": false
+    },
+    {
+     "step": 7,
+     "tasks": 95,
+     "d": -0.2608771929824561,
+     "se": 0.050085014462411086,
+     "z": -5.208687584152441,
+     "flagged": false
+    },
+    {
+     "step": 8,
+     "tasks": 64,
+     "d": -0.20703125,
+     "se": 0.06564486942790151,
+     "z": -3.1538070195628114,
+     "flagged": false
+    },
+    {
+     "step": 9,
+     "tasks": 41,
+     "d": -0.2886178861788618,
+     "se": 0.0738563183963963,
+     "z": -3.9078293156966306,
+     "flagged": false
+    },
+    {
+     "step": 10,
+     "tasks": 28,
+     "d": -0.125,
+     "se": 0.11392759698377454,
+     "z": -1.0971880677673065,
+     "flagged": false
+    },
+    {
+     "step": 11,
+     "tasks": 15,
+     "d": 0.1111111111111111,
+     "se": 0.15825325181732722,
+     "z": 0.7021094974994093,
+     "flagged": false
+    },
+    {
+     "step": 12,
+     "tasks": 9,
+     "d": -0.4444444444444444,
+     "se": 0.2421610524189263,
+     "z": -1.8353258709644942,
+     "flagged": false
+    },
+    {
+     "step": 13,
+     "tasks": 2,
+     "d": -0.5,
+     "se": 0.5,
+     "z": -1.0,
+     "flagged": false
+    },
+    {
+     "step": 14,
+     "tasks": 1,
+     "d": -1.0,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 15,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 16,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    }
+   ]
+  }
+ ],
+ "key_fixed_corrupt_steps": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "key_flags_equal_fixed_corrupt_steps": false
+}

@@ -1,0 +1,180 @@
+{
+ "ckpt": "norep.pt",
+ "base_mode": "repair",
+ "verifier": "S_wrong_target@random4",
+ "kind": "S",
+ "defect": "wrong_target",
+ "at": "random4",
+ "corrupt_steps": [],
+ "H": 16,
+ "n": 8192,
+ "G": 16,
+ "seed": 500000,
+ "temperature": 1.0,
+ "device": "mps",
+ "success": 0.0178070068359375,
+ "prompts_with_a_success": 0.2430419921875,
+ "prompts_with_both": 0.2430419921875,
+ "verdict_error": 0.055513858795166016,
+ "key_corrupt_share_by_step": [
+  0.26708984375,
+  0.2720947265625,
+  0.267578125,
+  0.26025390625,
+  0.271728515625,
+  0.262451171875,
+  0.2581787109375,
+  0.27587890625,
+  0.2626953125,
+  0.263916015625,
+  0.2738037109375,
+  0.2645263671875,
+  0.2716064453125,
+  0.2664794921875,
+  0.26171875,
+  0.0
+ ],
+ "z": 3.0,
+ "min_tasks": 10,
+ "single": [],
+ "iterated": [],
+ "gate_steps": "",
+ "passes": [
+  {
+   "untrusted": [],
+   "new": [],
+   "table": [
+    {
+     "step": 1,
+     "tasks": 1991,
+     "d": -0.03685224034294854,
+     "se": 0.009433278943391745,
+     "z": -3.9066204406861607,
+     "flagged": false
+    },
+    {
+     "step": 2,
+     "tasks": 1234,
+     "d": -0.03539761607022547,
+     "se": 0.011546205469949302,
+     "z": -3.0657358525580523,
+     "flagged": false
+    },
+    {
+     "step": 3,
+     "tasks": 662,
+     "d": -0.026937027390199597,
+     "se": 0.01581308079911317,
+     "z": -1.7034648549769176,
+     "flagged": false
+    },
+    {
+     "step": 4,
+     "tasks": 350,
+     "d": 0.015120387548958978,
+     "se": 0.02282337916412329,
+     "z": 0.662495568260424,
+     "flagged": false
+    },
+    {
+     "step": 5,
+     "tasks": 147,
+     "d": -0.07081308713961777,
+     "se": 0.03731826562298552,
+     "z": -1.8975449677919038,
+     "flagged": false
+    },
+    {
+     "step": 6,
+     "tasks": 74,
+     "d": -0.04031531531531531,
+     "se": 0.04283353964634185,
+     "z": -0.9412090536570539,
+     "flagged": false
+    },
+    {
+     "step": 7,
+     "tasks": 31,
+     "d": -0.2618279569892473,
+     "se": 0.07842990900336837,
+     "z": -3.338368746264929,
+     "flagged": false
+    },
+    {
+     "step": 8,
+     "tasks": 14,
+     "d": 0.25,
+     "se": 0.12568493663404257,
+     "z": 1.9891007362952826,
+     "flagged": false
+    },
+    {
+     "step": 9,
+     "tasks": 2,
+     "d": 0.0,
+     "se": 0.0,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 10,
+     "tasks": 1,
+     "d": 0.0,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 11,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 12,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 13,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 14,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 15,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 16,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    }
+   ]
+  }
+ ],
+ "key_fixed_corrupt_steps": [],
+ "key_flags_equal_fixed_corrupt_steps": true
+}

@@ -1,0 +1,4 @@
+$ outcome_audit --ckpt length_gen2/results/recovery_lowgate/gate1/ckpts/norep.pt --out length_gen2/results/outcome_audit/norep_clean.json
+[audit] norep.pt S: success 0.018, prompts with both kinds 0.246
+[audit] pass 1 (untrusted []): step:d/z/prompts  1:-0.04/-2.3/503  2:-0.07/-3.1/369  3:-0.09/-3.4/281  4:-0.05/-1.5/211  5:-0.21/-5.8/154  6:-0.11/-2.2/119  7:-0.07/-1.0/79  8:-0.22/-2.7/51  9:-0.20/-2.0/33  10:-0.15/-1.4/18  11:-0.30/-1.9/14  12:-0.39/-2.4/9  13:-0.17/-1.0/6  14:-0.40/-1.6/5  15:+0.00/+0.0/3  16:-1.00/+nan/1
+[audit] single pass flags []; iterated flags []; corrupted (key) []

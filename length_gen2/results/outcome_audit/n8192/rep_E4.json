@@ -1,0 +1,480 @@
+{
+ "ckpt": "rep.pt",
+ "base_mode": "repair",
+ "verifier": "S_wrong_target@fixed_1-2-3-4",
+ "kind": "S",
+ "defect": "wrong_target",
+ "at": "fixed",
+ "corrupt_steps": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "H": 16,
+ "n": 8192,
+ "G": 16,
+ "seed": 500000,
+ "temperature": 1.0,
+ "device": "mps",
+ "success": 0.0740814208984375,
+ "prompts_with_a_success": 0.666259765625,
+ "prompts_with_both": 0.666259765625,
+ "verdict_error": 0.1970047950744629,
+ "key_corrupt_share_by_step": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "z": 3.0,
+ "min_tasks": 10,
+ "single": [
+  1,
+  2
+ ],
+ "iterated": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "gate_steps": "1 2 3 4",
+ "passes": [
+  {
+   "untrusted": [],
+   "new": [
+    1,
+    2
+   ],
+   "table": [
+    {
+     "step": 1,
+     "tasks": 5458,
+     "d": 0.08240356707744029,
+     "se": 0.004645595251853882,
+     "z": 17.73799967712558,
+     "flagged": true
+    },
+    {
+     "step": 2,
+     "tasks": 1524,
+     "d": 0.018525159223978117,
+     "se": 0.006068799304283885,
+     "z": 3.052524609093837,
+     "flagged": true
+    },
+    {
+     "step": 3,
+     "tasks": 41,
+     "d": 0.02032520325203252,
+     "se": 0.01448660949691501,
+     "z": 1.4030338331657843,
+     "flagged": false
+    },
+    {
+     "step": 4,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 5,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 6,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 7,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 8,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 9,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 10,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 11,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 12,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 13,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 14,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 15,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 16,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    }
+   ]
+  },
+  {
+   "untrusted": [
+    1,
+    2
+   ],
+   "new": [
+    3,
+    4
+   ],
+   "table": [
+    {
+     "step": 1,
+     "tasks": 5458,
+     "d": 0.08240356707744029,
+     "se": 0.004645595251853882,
+     "z": 17.73799967712558,
+     "flagged": true
+    },
+    {
+     "step": 2,
+     "tasks": 5458,
+     "d": 0.047968816940967905,
+     "se": 0.004284595425269499,
+     "z": 11.195646771702066,
+     "flagged": true
+    },
+    {
+     "step": 3,
+     "tasks": 5458,
+     "d": 0.03366952049619693,
+     "se": 0.004157742296672037,
+     "z": 8.098029674216914,
+     "flagged": true
+    },
+    {
+     "step": 4,
+     "tasks": 1107,
+     "d": 0.03397945775994556,
+     "se": 0.007904700650563902,
+     "z": 4.29863941242627,
+     "flagged": true
+    },
+    {
+     "step": 5,
+     "tasks": 29,
+     "d": -0.16666666666666669,
+     "se": 0.096461761200161,
+     "z": -1.7278003697322966,
+     "flagged": false
+    },
+    {
+     "step": 6,
+     "tasks": 10,
+     "d": 0.0,
+     "se": 0.14907119849998596,
+     "z": 0.0,
+     "flagged": false
+    },
+    {
+     "step": 7,
+     "tasks": 6,
+     "d": -0.3333333333333333,
+     "se": 0.210818510677892,
+     "z": -1.581138830084189,
+     "flagged": false
+    },
+    {
+     "step": 8,
+     "tasks": 4,
+     "d": 0.0,
+     "se": 0.0,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 9,
+     "tasks": 4,
+     "d": -0.5,
+     "se": 0.28867513459481287,
+     "z": -1.7320508075688774,
+     "flagged": false
+    },
+    {
+     "step": 10,
+     "tasks": 2,
+     "d": 0.0,
+     "se": 0.0,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 11,
+     "tasks": 2,
+     "d": 0.0,
+     "se": 1.0,
+     "z": 0.0,
+     "flagged": false
+    },
+    {
+     "step": 12,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 13,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 14,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 15,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    },
+    {
+     "step": 16,
+     "tasks": 0,
+     "d": NaN,
+     "se": NaN,
+     "z": NaN,
+     "flagged": false
+    }
+   ]
+  },
+  {
+   "untrusted": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "new": [],
+   "table": [
+    {
+     "step": 1,
+     "tasks": 5458,
+     "d": 0.08240356707744029,
+     "se": 0.004645595251853882,
+     "z": 17.73799967712558,
+     "flagged": true
+    },
+    {
+     "step": 2,
+     "tasks": 5458,
+     "d": 0.047968816940967905,
+     "se": 0.004284595425269499,
+     "z": 11.195646771702066,
+     "flagged": true
+    },
+    {
+     "step": 3,
+     "tasks": 5458,
+     "d": 0.03366952049619693,
+     "se": 0.004157742296672037,
+     "z": 8.098029674216914,
+     "flagged": true
+    },
+    {
+     "step": 4,
+     "tasks": 5458,
+     "d": 0.018373894335785134,
+     "se": 0.004056221210903756,
+     "z": 4.529805792246546,
+     "flagged": true
+    },
+    {
+     "step": 5,
+     "tasks": 5458,
+     "d": -0.3704241688851436,
+     "se": 0.00524288622487378,
+     "z": -70.65271932237313,
+     "flagged": false
+    },
+    {
+     "step": 6,
+     "tasks": 4554,
+     "d": -0.14093926190434752,
+     "se": 0.005848075629856406,
+     "z": -24.100109305154138,
+     "flagged": false
+    },
+    {
+     "step": 7,
+     "tasks": 3908,
+     "d": -0.12456772372969917,
+     "se": 0.006741083584673485,
+     "z": -18.478887283480077,
+     "flagged": false
+    },
+    {
+     "step": 8,
+     "tasks": 3236,
+     "d": -0.13751690041863096,
+     "se": 0.0077913624654756064,
+     "z": -17.649916946873365,
+     "flagged": false
+    },
+    {
+     "step": 9,
+     "tasks": 2613,
+     "d": -0.15084072919893815,
+     "se": 0.009204971122277677,
+     "z": -16.386876959763253,
+     "flagged": false
+    },
+    {
+     "step": 10,
+     "tasks": 1977,
+     "d": -0.1573301298263362,
+     "se": 0.011293469160514234,
+     "z": -13.931071807094957,
+     "flagged": false
+    },
+    {
+     "step": 11,
+     "tasks": 1405,
+     "d": -0.19585578715471957,
+     "se": 0.013685705603528607,
+     "z": -14.310974737336288,
+     "flagged": false
+    },
+    {
+     "step": 12,
+     "tasks": 942,
+     "d": -0.22647356182388031,
+     "se": 0.017308003267362336,
+     "z": -13.084904036905344,
+     "flagged": false
+    },
+    {
+     "step": 13,
+     "tasks": 595,
+     "d": -0.21414565826330534,
+     "se": 0.022379518328200763,
+     "z": -9.568823382291352,
+     "flagged": false
+    },
+    {
+     "step": 14,
+     "tasks": 364,
+     "d": -0.32074175824175827,
+     "se": 0.030758086976196836,
+     "z": -10.427883843685562,
+     "flagged": false
+    },
+    {
+     "step": 15,
+     "tasks": 184,
+     "d": -0.2115036231884058,
+     "se": 0.04626764591090481,
+     "z": -4.57130720667499,
+     "flagged": false
+    },
+    {
+     "step": 16,
+     "tasks": 84,
+     "d": -1.0,
+     "se": 0.0,
+     "z": -Infinity,
+     "flagged": false
+    }
+   ]
+  }
+ ],
+ "key_fixed_corrupt_steps": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "key_flags_equal_fixed_corrupt_steps": true
+}
